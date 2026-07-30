@@ -250,9 +250,11 @@ function calculateDiscountedPrice() {
 //---------------------------------------------------------KITCHEN CODE-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // Build repeated dropdown options programmatically
+// Clears any pre-existing non-placeholder options first to avoid duplicates with HTML fallbacks.
 function buildPriceListSelect(id) {
   const sel = document.getElementById(id);
   if (!sel) return;
+  Array.from(sel.options).filter(o => o.value !== '').forEach(o => o.remove());
   for (let i = 0; i <= 10; i++) {
     const opt = document.createElement('option');
     opt.value = i;
@@ -263,6 +265,7 @@ function buildPriceListSelect(id) {
 function buildStyleSelect(id) {
   const sel = document.getElementById(id);
   if (!sel) return;
+  Array.from(sel.options).filter(o => o.value !== '').forEach(o => o.remove());
   [['handles', 'Handles'], ['profiles', 'Profiles']].forEach(([val, label]) => {
     const opt = document.createElement('option');
     opt.value = val;
