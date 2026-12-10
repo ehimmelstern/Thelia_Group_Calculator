@@ -56,6 +56,10 @@
    "label": "Living room"
   },
   {
+   "id": "sideboard",
+   "label": "Sideboards"
+  },
+  {
    "id": "filler",
    "label": "Fillers"
   },
@@ -84,6 +88,74 @@
   },
   "feetCm": 2.2,
   "hungBottomCm": 40
+ },
+ "materialSets": {
+  "sideboard": [
+   "Microtec matt lacquer (F3)",
+   "Gloss lacquer (F5)",
+   "Metal lacquer (F6)",
+   "Satin lacquer (F6)",
+   "Vintage lacquer (F6)",
+   "Matt metallic lacquer (F6)",
+   "Cannetè, Microtec matt lacquer (F5)",
+   "Cannetè, matt metallic lacquer (F8)",
+   "Cannetè oak / walnut (F7)"
+  ]
+ },
+ "plinth": {
+  "source": "Novacucina 2026 list p.108 (front plinth, per metre; magnetic hook ZGCMGZC, 1 per metre)",
+  "finishes": [
+   "Aluminium champagne",
+   "Aluminium matt white",
+   "Aluminium matt black",
+   "Burnished brass",
+   "Microtec matt lacquer",
+   "Gloss lacquer",
+   "Metal / matt metallic lacquer (door colour)",
+   "Satin / vintage lacquer (door colour)",
+   "Stained oak veneer"
+  ],
+  "codes": {
+   "6": "ZCB006001N",
+   "8": "ZCB008001N",
+   "10": "ZCB010001N"
+  },
+  "perMetre": {
+   "6": [
+    27,
+    27,
+    27,
+    31,
+    54,
+    72,
+    81,
+    81,
+    81
+   ],
+   "8": [
+    29,
+    29,
+    29,
+    37,
+    56,
+    73,
+    83,
+    83,
+    83
+   ],
+   "10": [
+    31,
+    31,
+    31,
+    43,
+    57,
+    75,
+    84,
+    84,
+    84
+   ]
+  },
+  "hook": 5
  },
  "items":[
   {"id":"RB82-5","code":"RB82","category":"filler","name":"Base filler (2–15 cm)","kind":"filler","widthCm":5,"heightCm":79,"depth":"57/61","mount":"floor","page":124,"prices":[72.0,86.0,97.0,110.0,131.0,152.0,183.0,198.0,232.0,269.0,336.0],"note":"Same price for any filler width 2–15 cm"},
@@ -1636,6 +1708,31 @@
   {"id":"NC85H3","code":"NC85H3","category":"living","name":"Living wall unit H48, 1 flap door","kind":"wlift","widthCm":90,"heightCm":48,"depth":"34","mount":"wall","page":392,"prices":[197.0,218.0,238.0,273.0,321.0,373.0,428.0,473.0,544.0,624.0,767.0]},
   {"id":"NC85K3","code":"NC85K3","category":"living","name":"Living wall unit H48, 1 flap door","kind":"wlift","widthCm":105,"heightCm":48,"depth":"34","mount":"wall","page":392,"prices":[239.0,260.0,280.0,315.0,363.0,415.0,470.0,515.0,586.0,666.0,809.0],"note":"Not available in FRAME Rovere"},
   {"id":"NC85N3","code":"NC85N3","category":"living","name":"Living wall unit H48, 1 flap door","kind":"wlift","widthCm":120,"heightCm":48,"depth":"34","mount":"wall","page":392,"prices":[256.0,281.0,308.0,355.0,421.0,491.0,563.0,624.0,720.0,826.0,1017.0]},
+  {"id":"SBU6K6","code":"SBU6K6","category":"sideboard","name":"Sideboard H65.2 on feet, with 1.8 cm top","kind":"door2","widthCm":105,"heightCm":65.2,"depth":"49","mount":"feet","feetCm":17.2,"page":397,"materials":"sideboard","prices":[1603,1809,2484,2484,2484,2484,1976,2829,2991],"note":"Price = module SBU6K6 + top PM10618 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBU6N6","code":"SBU6N6","category":"sideboard","name":"Sideboard H65.2 on feet, with 1.8 cm top","kind":"door2","widthCm":120,"heightCm":65.2,"depth":"49","mount":"feet","feetCm":17.2,"page":397,"materials":"sideboard","prices":[1630,1849,2543,2543,2543,2543,2004,2887,3043],"note":"Price = module SBU6N6 + top PM12118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBU6T6","code":"SBU6T6","category":"sideboard","name":"Sideboard H65.2 on feet, with 1.8 cm top","kind":"door2","widthCm":150,"heightCm":65.2,"depth":"49","mount":"feet","feetCm":17.2,"page":397,"materials":"sideboard","prices":[1748,2009,2774,2774,2774,2774,2160,3161,3281],"note":"Price = module SBU6T6 + top PM15118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBU6V6","code":"SBU6V6","category":"sideboard","name":"Sideboard H65.2 on feet, with 1.8 cm top","kind":"door2","widthCm":165,"heightCm":65.2,"depth":"49","mount":"feet","feetCm":17.2,"page":397,"materials":"sideboard","prices":[1894,2173,2976,2976,2976,2976,2313,3373,3473],"note":"Price = module SBU6V6 + top PM16618 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBU6Y6","code":"SBU6Y6","category":"sideboard","name":"Sideboard H65.2 on feet, with 1.8 cm top","kind":"door2","widthCm":210,"heightCm":65.2,"depth":"49","mount":"feet","feetCm":17.2,"page":397,"materials":"sideboard","prices":[2049,2389,3301,3301,3301,3301,2513,3751,3796],"note":"Price = module SBU6Y6 + top PM21118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBU7K6","code":"SBU7K6","category":"sideboard","name":"Sideboard H77.2 on feet, with 1.8 cm top","kind":"door2","widthCm":105,"heightCm":77.2,"depth":"49","mount":"feet","feetCm":17.2,"page":398,"materials":"sideboard","prices":[1833,2073,2916,2916,2916,2916,2322,3367,3085],"note":"Price = module SBU7K6 + top PM10618 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBU7N6","code":"SBU7N6","category":"sideboard","name":"Sideboard H77.2 on feet, with 1.8 cm top","kind":"door2","widthCm":120,"heightCm":77.2,"depth":"49","mount":"feet","feetCm":17.2,"page":398,"materials":"sideboard","prices":[1860,2112,2974,2974,2974,2974,2349,3426,3136],"note":"Price = module SBU7N6 + top PM12118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBU7T6","code":"SBU7T6","category":"sideboard","name":"Sideboard H77.2 on feet, with 1.8 cm top","kind":"door2","widthCm":150,"heightCm":77.2,"depth":"49","mount":"feet","feetCm":17.2,"page":398,"materials":"sideboard","prices":[1985,2286,3228,3228,3228,3228,2521,3732,3399],"note":"Price = module SBU7T6 + top PM15118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBU7V6","code":"SBU7V6","category":"sideboard","name":"Sideboard H77.2 on feet, with 1.8 cm top","kind":"door2","widthCm":165,"heightCm":77.2,"depth":"49","mount":"feet","feetCm":17.2,"page":398,"materials":"sideboard","prices":[2143,2462,3445,3445,3445,3445,2691,3965,3612],"note":"Price = module SBU7V6 + top PM16618 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBU7Y6","code":"SBU7Y6","category":"sideboard","name":"Sideboard H77.2 on feet, with 1.8 cm top","kind":"door2","widthCm":210,"heightCm":77.2,"depth":"49","mount":"feet","feetCm":17.2,"page":398,"materials":"sideboard","prices":[2312,2698,3803,3803,3803,3803,2919,4391,3974],"note":"Price = module SBU7Y6 + top PM21118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUBK6","code":"SBUBK6","category":"sideboard","name":"Sideboard H113.2 on feet, with 1.8 cm top","kind":"door2","widthCm":105,"heightCm":113.2,"depth":"49","mount":"feet","feetCm":17.2,"page":399,"materials":"sideboard","prices":[2451,2784,4005,4005,4005,4005,3140,4460,3957],"note":"Price = module SBUBK6 + top PM10618 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUBN6","code":"SBUBN6","category":"sideboard","name":"Sideboard H113.2 on feet, with 1.8 cm top","kind":"door2","widthCm":120,"heightCm":113.2,"depth":"49","mount":"feet","feetCm":17.2,"page":399,"materials":"sideboard","prices":[2483,2827,4067,4067,4067,4067,3172,4523,4013],"note":"Price = module SBUBN6 + top PM12118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUBT6","code":"SBUBT6","category":"sideboard","name":"Sideboard H113.2 on feet, with 1.8 cm top","kind":"door2","widthCm":150,"heightCm":113.2,"depth":"49","mount":"feet","feetCm":17.2,"page":399,"materials":"sideboard","prices":[2670,3075,4421,4421,4421,4421,3434,4965,4392],"note":"Price = module SBUBT6 + top PM15118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUBV6","code":"SBUBV6","category":"sideboard","name":"Sideboard H113.2 on feet, with 1.8 cm top","kind":"door2","widthCm":165,"heightCm":113.2,"depth":"49","mount":"feet","feetCm":17.2,"page":399,"materials":"sideboard","prices":[2846,3276,4677,4677,4677,4677,3634,5247,4646],"note":"Price = module SBUBV6 + top PM16618 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUBY6","code":"SBUBY6","category":"sideboard","name":"Sideboard H113.2 on feet, with 1.8 cm top","kind":"door2","widthCm":210,"heightCm":113.2,"depth":"49","mount":"feet","feetCm":17.2,"page":399,"materials":"sideboard","prices":[3070,3586,5149,5149,5149,5149,3958,5834,5142],"note":"Price = module SBUBY6 + top PM21118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUDK6","code":"SBUDK6","category":"sideboard","name":"Sideboard H137.2 on feet, with 1.8 cm top","kind":"door2","widthCm":105,"heightCm":137.2,"depth":"49","mount":"feet","feetCm":17.2,"page":400,"materials":"sideboard","prices":[3011,3436,5112,5112,5112,5112,4086,6104,5109],"note":"Price = module SBUDK6 + top PM10618 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUDN6","code":"SBUDN6","category":"sideboard","name":"Sideboard H137.2 on feet, with 1.8 cm top","kind":"door2","widthCm":120,"heightCm":137.2,"depth":"49","mount":"feet","feetCm":17.2,"page":400,"materials":"sideboard","prices":[3043,3481,5176,5176,5176,5176,4119,6167,5166],"note":"Price = module SBUDN6 + top PM12118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUDT6","code":"SBUDT6","category":"sideboard","name":"Sideboard H137.2 on feet, with 1.8 cm top","kind":"door2","widthCm":150,"heightCm":137.2,"depth":"49","mount":"feet","feetCm":17.2,"page":400,"materials":"sideboard","prices":[3249,3755,5573,5573,5573,5573,4420,6671,5598],"note":"Price = module SBUDT6 + top PM15118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUDV6","code":"SBUDV6","category":"sideboard","name":"Sideboard H137.2 on feet, with 1.8 cm top","kind":"door2","widthCm":165,"heightCm":137.2,"depth":"49","mount":"feet","feetCm":17.2,"page":400,"materials":"sideboard","prices":[3444,3980,5863,5863,5863,5863,4646,7000,5889],"note":"Price = module SBUDV6 + top PM16618 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUDY6","code":"SBUDY6","category":"sideboard","name":"Sideboard H137.2 on feet, with 1.8 cm top","kind":"door2","widthCm":210,"heightCm":137.2,"depth":"49","mount":"feet","feetCm":17.2,"page":400,"materials":"sideboard","prices":[3694,4330,6401,6401,6401,6401,5023,7684,6463],"note":"Price = module SBUDY6 + top PM21118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUFK6","code":"SBUFK6","category":"sideboard","name":"Sideboard H156.2 on feet, with 1.8 cm top","kind":"door2","widthCm":105,"heightCm":156.2,"depth":"49","mount":"feet","feetCm":17.2,"page":401,"materials":"sideboard","prices":[3173,3618,5331,5331,5331,5331,4297,6371,5352],"note":"Price = module SBUFK6 + top PM10618 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUFN6","code":"SBUFN6","category":"sideboard","name":"Sideboard H156.2 on feet, with 1.8 cm top","kind":"door2","widthCm":120,"heightCm":156.2,"depth":"49","mount":"feet","feetCm":17.2,"page":401,"materials":"sideboard","prices":[3206,3663,5395,5395,5395,5395,4330,6435,5409],"note":"Price = module SBUFN6 + top PM12118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUFT6","code":"SBUFT6","category":"sideboard","name":"Sideboard H156.2 on feet, with 1.8 cm top","kind":"door2","widthCm":150,"heightCm":156.2,"depth":"49","mount":"feet","feetCm":17.2,"page":401,"materials":"sideboard","prices":[3424,3958,5826,5826,5826,5826,4658,6992,5884],"note":"Price = module SBUFT6 + top PM15118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUFV6","code":"SBUFV6","category":"sideboard","name":"Sideboard H156.2 on feet, with 1.8 cm top","kind":"door2","widthCm":165,"heightCm":156.2,"depth":"49","mount":"feet","feetCm":17.2,"page":401,"materials":"sideboard","prices":[3638,4203,6144,6144,6144,6144,4911,7354,6205],"note":"Price = module SBUFV6 + top PM16618 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
+  {"id":"SBUFY6","code":"SBUFY6","category":"sideboard","name":"Sideboard H156.2 on feet, with 1.8 cm top","kind":"door2","widthCm":210,"heightCm":156.2,"depth":"49","mount":"feet","feetCm":17.2,"page":401,"materials":"sideboard","prices":[3906,4580,6731,6731,6731,6731,5328,8111,6838],"note":"Price = module SBUFY6 + top PM21118 (1.8 cm, 52 cm deep, door finish). Push-pull opening and the optional feet frame are extra"},
   {"id":"SPACE-RANGE76","code":"—","category":"space","name":"Range / cooker space (not priced)","kind":"range","widthCm":76,"heightCm":91,"depth":"57/61","mount":"floor","prices":null},
   {"id":"SPACE-RANGE91","code":"—","category":"space","name":"Range / cooker space (not priced)","kind":"range","widthCm":91,"heightCm":91,"depth":"57/61","mount":"floor","prices":null},
   {"id":"SPACE-FRIDGE91","code":"—","category":"space","name":"Freestanding fridge space (not priced)","kind":"fridge","widthCm":91,"heightCm":178,"depth":"57/61","mount":"floor","prices":null},

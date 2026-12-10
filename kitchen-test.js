@@ -62,6 +62,8 @@
     widthFilter: 'all',
     heightFilter: 'all',
     style: 'handles',
+    plinthFin: 2,
+    plinthH: 10,
     counter: 'none',
     splash: 'none',
     splashH: 18,
@@ -248,6 +250,12 @@
     return state.style === 'profiles' ? pricingProfiles : pricingHandles; // from data/kitchen.json
   }
   function levelOf(it) { return (it && it.level !== undefined && it.level !== null && it.level !== '') ? +it.level : +state.level; }
+  // Items priced by material (sideboards) pick a material instead of a finish level; it.level holds the material index.
+  const hasOwn = it => it && it.level !== undefined && it.level !== null && it.level !== '';
+  function priceIndex(it, d) {
+    if (d && d.matLabels) return hasOwn(it) ? Math.min(+it.level, d.prices.length - 1) : 0;
+    return levelOf(it);
+  }
   // Catalog (EUR) price of one cabinet.
   function itemEuro(d, wall, level) {
     if (!d.prices) return 0;
@@ -270,7 +278,7 @@
     const lines = [];
     placed.forEach(it => {
       const d = itemDef(it);
-      const eur = itemEuro(d, it.wall, levelOf(it));
+      const eur = itemEuro(d, it.wall, priceIndex(it, d));
       cabinets += eur;
       if (isFloorCabinet(d)) floorInches += d.widthIn;
       if (d.countertop) { counterRun += d.widthIn; if (it.wall !== 'island') splashRun += d.widthIn; }
@@ -283,7 +291,13 @@
     });
     const t = pricingTable();
     const lvl = +state.level;
-    const toeKick = kitchenReady ? Math.ceil(floorInches * 1.2) * toekickPrice : 0;
+    // Plinth: Novacucina list price per metre of front plinth (finish x height) + 1 magnetic hook per metre.
+    // Falls back to the Kitchen tab's toe-kick rate when the catalog has no plinth table.
+    const P = catalog && catalog.plinth;
+    const plinthM = Math.ceil(floorInches * 2.54 / 10) / 10;
+    const toeKick = P
+      ? (floorInches > 0 ? plinthM * ((P.perMetre[String(state.plinthH)] || [])[+state.plinthFin] || 0) + Math.ceil(plinthM) * P.hook : 0)
+      : (kitchenReady ? Math.ceil(floorInches * 1.2) * toekickPrice : 0);
     const profiles = kitchenReady && state.style === 'profiles' ? Math.ceil(floorInches * 1.2) * profilePrice : 0;
     const islandPanel = kitchenReady && islandRun > 0 ? islandRun * dims.islandBackPanelHeightIn * (fridgePanels[lvl] || 0) : 0;
     const counterSq = counterRun * dims.countertopDepthIn;
@@ -302,7 +316,7 @@
     const dutyHigh = dutyLow;
     const inEuro = state.dealer === 'none';
     return {
-      ready: !!t, lines, lin, floorInches, counterSq, splashSq, islandRun,
+      ready: !!t, lines, lin, floorInches, plinthM, counterSq, splashSq, islandRun,
       euro: { cabinets, toeKick, profiles, islandPanel, counter, splash },
       m, f, cabLow, cabHigh, surface, dutyLow, dutyHigh, inEuro,
       totalLow: cabLow + surface + (inEuro ? 0 : dutyLow),
@@ -359,7 +373,8 @@
 
     // carcass
     rect(x, b, w, h, COLORS.carcass, `stroke="${COLORS.frontStroke}" stroke-width="0.4"`);
-    if (toe) rect(x + 0.6, b, w - 1.2, toe, COLORS.toe);
+    if (toe && toe > 4) { rect(x + 1.5, b, 1.2, toe, COLORS.toe); rect(x + w - 2.7, b, 1.2, toe, COLORS.toe); } // tall feet (sideboards)
+    else if (toe) rect(x + 0.6, b, w - 1.2, toe, COLORS.toe);
 
     switch (k) {
       case 'door1': doorRow(x, fy, w, fh, 1, true); break;
@@ -679,8 +694,8 @@
       if (!groups[c.id]) return;
       out.push(`<div class="kt-cat-head">${esc(c.label)}</div>`);
       groups[c.id].forEach(d => {
-        const eur = itemEuro(d, wall, +state.level);
-        const price = !d.prices ? 'not priced' : kitchenReady ? `${money(eur * m.cab * f, m.sym)}` : '…';
+        const eur = d.matLabels ? Math.min(...d.prices) : itemEuro(d, wall, +state.level);
+        const price = !d.prices ? 'not priced' : kitchenReady ? `${d.matLabels ? 'from ' : ''}${money(eur * m.cab * f, m.sym)}` : '…';
         const dis = !allowedOn(d, wall);
         out.push(`<div class="kt-cab${dis ? ' kt-dis' : ''}" data-cat-id="${esc(d.id)}" title="${esc(d.note || d.name)}${dis ? ' (not for the island)' : ''}">
           <div class="kt-thumb">${thumbSVG(d)}</div>
@@ -706,7 +721,7 @@
     const rows = [];
     rows.push(row('Cabinets', range(T.cabLow, T.cabHigh)));
     rows.push(sub('Cabinet units', money(u(T.euro.cabinets), sym)));
-    if (T.euro.toeKick) rows.push(sub(`Toe kick (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.toeKick), sym)));
+    if (T.euro.toeKick) rows.push(sub(catalog && catalog.plinth ? `Plinth (${T.plinthM.toFixed(1)} m, H${state.plinthH} cm)` : `Toe kick (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.toeKick), sym)));
     if (T.euro.profiles) rows.push(sub(`Profiles (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.profiles), sym)));
     if (T.euro.islandPanel) rows.push(sub(`Island back panel (${inch(T.islandRun)} × 30")`, money(u(T.euro.islandPanel), sym)));
     if (state.style === 'handles' && T.lines.some(l => l.d.prices)) rows.push(sub('Handles', 'not included'));
@@ -734,7 +749,7 @@
       if (!its.length) return;
       out.push(`<div class="kt-items-wall">${esc(WALLS[w].name)}</div>`);
       its.forEach(l => {
-        const lv = l.it.level !== undefined && l.it.level !== null && l.it.level !== '' ? ` · PL ${l.it.level}` : '';
+        const lv = l.d.matLabels ? ` · ${l.d.matLabels[priceIndex(l.it, l.d)]}` : hasOwn(l.it) ? ` · PL ${l.it.level}` : '';
         out.push(`<div class="kt-line${state.selected === l.it.uid ? ' on' : ''}" data-uid="${l.it.uid}"><span>${esc(l.d.code)} <em>${esc(l.d.name)}${lv}</em></span><span>${!l.d.prices ? '—' : money(u(l.eur), sym)}</span></div>`);
       });
     });
@@ -748,23 +763,25 @@
     if (!it || !itemDef(it)) { host.innerHTML = ''; host.style.display = 'none'; return; }
     const d = itemDef(it);
     const L = wallLength(it.wall);
-    const levels = ['<option value="">Same as overall</option>'].concat([...Array(11).keys()].map(i => `<option value="${i}" ${String(it.level) === String(i) ? 'selected' : ''}>Price List ${i}</option>`)).join('');
+    const levels = d.matLabels
+      ? d.matLabels.map((lab, i) => `<option value="${i}" ${priceIndex(it, d) === i ? 'selected' : ''}>${esc(lab)}</option>`).join('')
+      : ['<option value="">Same as overall</option>'].concat([...Array(11).keys()].map(i => `<option value="${i}" ${String(it.level) === String(i) ? 'selected' : ''}>Price List ${i}</option>`)).join('');
     host.style.display = 'flex';
     host.innerHTML = `
       <div class="kt-sel-name"><b>${esc(d.code)}</b> ${esc(d.name)}<br><span class="kt-muted">${d.widthCm} × ${d.heightCm} cm${d.prices ? `, depth ${esc(d.depth)}` : ''} (${r1(d.widthIn)}" W × ${r1(d.heightIn)}" H incl. plinth) · ${esc(WALLS[it.wall].name)}${d.page ? ` · list p. ${d.page}` : ''}${d.note ? ` · ${esc(d.note)}` : ''}</span></div>
       <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em></span></label>
       <label>Gap to right <span class="kt-muted">${inch(Math.max(0, L - it.x - d.widthIn))}</span></label>
-      ${d.prices ? `<label>Finish <select id="kt-sel-level">${levels}</select></label>` : ''}
+      ${d.prices ? `<label>${d.matLabels ? 'Material' : 'Finish'} <select id="kt-sel-level">${levels}</select></label>` : ''}
       <button type="button" id="kt-sel-dup">Duplicate</button>
       <button type="button" id="kt-sel-del" class="kt-danger">Remove</button>
-      ${d.prices ? priceTable(d, levelOf(it)) : ''}`;
+      ${d.prices ? priceTable(d, priceIndex(it, d)) : ''}`;
   }
 
   // Price of one cabinet at every finish level, in the selected sale group.
   function priceTable(d, cur) {
     const m = multipliers(), f = discountFactor();
-    const cells = d.prices.map((p, i) => `<td class="${i === cur ? 'on' : ''}"><span>PL ${i}</span>${money(p * m.cab * f, m.sym)}</td>`).join('');
-    return `<div class="kt-ptable"><div class="kt-muted">Price by finish level (${m.sym === '€' ? 'catalog' : esc($('kt-dealer-type').selectedOptions[0].textContent)}${f < 1 ? ', after discount' : ''}):</div><table><tr>${cells}</tr></table></div>`;
+    const cells = d.prices.map((p, i) => `<td class="${i === cur ? 'on' : ''}"><span>${d.matLabels ? esc(d.matLabels[i]) : `PL ${i}`}</span>${money(p * m.cab * f, m.sym)}</td>`).join('');
+    return `<div class="kt-ptable${d.matLabels ? ' kt-ptable-mat' : ''}"><div class="kt-muted">Price by ${d.matLabels ? 'material' : 'finish level'} (${m.sym === '€' ? 'catalog' : esc($('kt-dealer-type').selectedOptions[0].textContent)}${f < 1 ? ', after discount' : ''}):</div><table><tr>${cells}</tr></table></div>`;
   }
 
   function renderAll() {
@@ -943,6 +960,9 @@
     lvl.innerHTML = [...Array(11).keys()].map(i => `<option value="${i}">Price List ${i}</option>`).join('');
     const simple = [['kt-level', 'level'], ['kt-style', 'style'], ['kt-counter', 'counter'], ['kt-splash', 'splash'], ['kt-dealer-type', 'dealer']];
     simple.forEach(([id, key]) => { const el = $(id); el.value = state[key]; el.addEventListener('change', () => { state[key] = el.value; renderAll(); }); });
+    const pf = $('kt-plinth-fin'), ph = $('kt-plinth-h');
+    pf.addEventListener('change', () => { state.plinthFin = +pf.value; renderAll(); });
+    ph.addEventListener('change', () => { state.plinthH = +ph.value; onData(); });
     const sh = $('kt-splash-h'); sh.value = state.splashH;
     sh.addEventListener('input', () => { state.splashH = Math.max(0, parseFloat(sh.value) || 0); renderAll(); });
     const disc = $('kt-discount'); disc.value = state.discount || '';
@@ -1065,17 +1085,18 @@
     if (!catalog) return;
     byId = {};
     const dm = catalog.dimensions;
-    const plinth = dm.plinthCm / 2.54;
+    const plinth = (catalog.plinth ? +state.plinthH : dm.plinthCm) / 2.54;
     catalog.items.forEach(d => {
       d.widthIn = d.widthCm / 2.54;
       d.depthIn = (dm.depthCm[d.depth] || 60) / 2.54;
       d.rate = d.prices ? 'list' : 'none';
+      d.matLabels = d.materials && catalog.materialSets ? catalog.materialSets[d.materials] : null;
       const box = d.heightCm / 2.54;
       if (d.mount === 'wall') { d.heightIn = box; d.bottomIn = r1(dm.wallTopCm / 2.54 - box); }
       else if (d.mount === 'window') { d.heightIn = box; d.bottomIn = dm.windowSillCm / 2.54; }
       else if (d.mount === 'stack') { d.heightIn = box; d.bottomIn = r1(dm.wallTopCm / 2.54); }
       else if (d.mount === 'hung') { d.heightIn = box; d.bottomIn = r1((dm.hungBottomCm || 40) / 2.54); }
-      else if (d.mount === 'feet') { const f = (dm.feetCm || 2.2) / 2.54; d.heightIn = box + f; d.bottomIn = 0; d.toeIn = f; d.noPlinth = true; }
+      else if (d.mount === 'feet') { const f = (d.feetCm || dm.feetCm || 2.2) / 2.54; d.heightIn = box + f; d.bottomIn = 0; d.toeIn = f; d.noPlinth = true; }
       else if (d.prices) { d.heightIn = box + plinth; d.bottomIn = 0; d.toeIn = plinth; }
       else { d.heightIn = box; d.bottomIn = 0; }
       if (d.kind === 'lcorner') d.depthIn = d.widthIn;
@@ -1083,6 +1104,11 @@
       byId[d.id] = d;
     });
     state.items = state.items.filter(it => byId[it.id]);
+    const pf = $('kt-plinth-fin'), ph = $('kt-plinth-h'), prow = $('kt-plinth-row');
+    if (catalog.plinth) {
+      if (pf.options.length !== catalog.plinth.finishes.length) pf.innerHTML = catalog.plinth.finishes.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+      pf.value = state.plinthFin; ph.value = state.plinthH; prow.style.display = '';
+    } else prow.style.display = 'none';
     $('kt-placeholder-note').style.display = catalog.placeholder ? '' : 'none';
     $('kt-source-note').style.display = catalog.placeholder ? 'none' : '';
     renderAll();

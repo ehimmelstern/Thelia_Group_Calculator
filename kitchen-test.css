@@ -151,3 +151,6 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt-size-filters .kt-dim-label { margin: 4px 0 2px; }
 #kitchen-test-calculator .kt-size-filters select { padding: 6px 4px; font-size: 0.82rem; }
 .kt-std-hint { margin: 2px 0 6px; font-size: 0.74rem; }
+.kt .kt-plinth { display: flex; gap: 6px; }
+.kt .kt-plinth select:first-child { flex: 1 1 auto; min-width: 0; }
+.kt .kt-ptable-mat td span { white-space: normal; line-height: 1.15; }

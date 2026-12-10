@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>Calculator</title>
   <link rel="stylesheet" href="styles.css" >
-  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-10d" >
+  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-10h" >
 </head>
 
 <body>
@@ -1429,6 +1429,11 @@
               <option value="handles">Handles</option>
               <option value="profiles">Profiles</option>
             </select>
+            <div id="kt-plinth-row" style="display:none">
+              <label for="kt-plinth-fin" class="kt-dim-label">Plinth</label>
+              <span class="kt-plinth"><select id="kt-plinth-fin"></select>
+              <select id="kt-plinth-h" aria-label="Plinth height"><option value="6">H 6 cm</option><option value="8">H 8 cm</option><option value="10">H 10 cm</option></select></span>
+            </div>
             <label for="kt-counter" class="kt-dim-label">Countertop</label>
             <select id="kt-counter">
               <option value="none">Not included</option>
@@ -1508,7 +1513,7 @@
       
  
 <script src="script.js?v=2026-12-10b"></script> <!-- ✅ Place this last -->
-<script src="kitchen-test.js?v=2026-12-10g"></script> <!-- Kitchen (test) planner; loads after script.js -->    
+<script src="kitchen-test.js?v=2026-12-10h"></script> <!-- Kitchen (test) planner; loads after script.js -->    
 </body>
 </html>
     
