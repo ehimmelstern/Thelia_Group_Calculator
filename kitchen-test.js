@@ -387,6 +387,16 @@
         rect(x + 3, fy + lowH + 3, w - 6, ovenH - 9, '#2a2e33', 'rx="0.5"');
         doorRow(x, fy + lowH + ovenH, w, fh - lowH - ovenH, 1, false); break;
       }
+      case 'ovenmicro1': {
+        const lowH = 26, ovenH = 23.5, microH = 17.7;
+        doorRow(x, fy, w, lowH, 1, true);
+        rect(x + 0.8, fy + lowH + 0.4, w - 1.6, ovenH - 0.8, COLORS.applianceDark, 'rx="0.6"');
+        rect(x + 3, fy + lowH + 3, w - 6, ovenH - 9, '#2a2e33', 'rx="0.5"');
+        rect(x + 0.8, fy + lowH + ovenH + 0.4, w - 1.6, microH - 0.8, COLORS.applianceDark, 'rx="0.6"');
+        rect(x + 3, fy + lowH + ovenH + 3, w - 9, microH - 6, '#2a2e33', 'rx="0.5"');
+        const upY = fy + lowH + ovenH + microH; doorRow(x, upY, w, fh - (upY - fy), 1, false); break;
+      }
+      case 'pantry': front(x, fy, w, fh); handle(x + 2, fy + fh * 0.55, true); break;
       case 'hood2': doorRow(x, b, w, h, 2, false);
         s.push(`<path d="M ${x + w * 0.12} ${Y(b)} L ${x + w * 0.88} ${Y(b)} L ${x + w * 0.8} ${Y(b - 3)} L ${x + w * 0.2} ${Y(b - 3)} Z" fill="${COLORS.appliance}" stroke="${COLORS.applianceDark}" stroke-width="0.3"/>`); break;
       case 'hoodlift': front(x, b, w, h); handle(x + w / 2, b + 2, false);
