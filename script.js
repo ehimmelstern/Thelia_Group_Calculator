@@ -1653,7 +1653,7 @@ function filterDoorFrames() {
     } else if (opt.value === 'secret-twin-frame') {
       available = doorPricing.some(r => r.model === model && r.frame === 'secret-frame' && r.finishes[finish] !== undefined);
     } else if (opt.value === 'ng-frame') {
-      if (finish === 'you' || finish === 'glossy' || finish === 'canaletto') {
+      if (finish === 'you' || finish === 'glossy') {
         available = false;
       } else {
         available = doorPricing.some(r => r.model === model && r.frame === 'ng-frame'     && r.finishes[finish] !== undefined)
@@ -1742,8 +1742,8 @@ function filterDoorSizes() {
 
   // KIN, KV, I1, I2, Q2, Q3, 2Q2: max 3000mm
   if (SMALL_DOOR_MODELS.has(model)) {
-    availableHeights.delete('3010-to-3400-height');
-    availableHeights.delete('3410-to-4000-height');
+    availableHeights.delete('3010-to-3200-height');
+    availableHeights.delete('3210-to-4000-height');
   }
 
   Array.from(heightSelect.options).forEach(opt => {
@@ -1826,8 +1826,8 @@ function calculateDoorPrice() {
 
   const errorBox = document.getElementById('door-error-message');
 
-  // NG frame: block glossy, "you", and canaletto finishes
-  if (frame === "ng-frame" && (finish === "you" || finish === "glossy" || finish === "canaletto")) {
+  // NG frame: block glossy and "you" finishes
+  if (frame === "ng-frame" && (finish === "you" || finish === "glossy")) {
     if (allSelected) {
       errorBox.textContent = "This finish is not available for the NG frame.";
       errorBox.style.display = "block";
