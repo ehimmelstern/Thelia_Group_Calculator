@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>Calculator</title>
   <link rel="stylesheet" href="styles.css" >
-  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-10i" >
+  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-10k" >
 </head>
 
 <body>
@@ -1430,8 +1430,9 @@
               <option value="profiles">Groove (gola)</option>
             </select>
             <div id="kt-handle-row" style="display:none">
-              <span class="kt-plinth"><select id="kt-handle" aria-label="Handle model"></select>
-              <select id="kt-handle-fin" aria-label="Handle finish"></select></span>
+              <div id="kt-handle-grid" class="kt-hgrid" role="group" aria-label="Handle model"></div>
+              <p id="kt-handle-info" class="kt-hint"></p>
+              <span class="kt-plinth"><select id="kt-handle-fin" aria-label="Handle finish"></select></span>
             </div>
             <div id="kt-groove-row" style="display:none">
               <span class="kt-plinth"><select id="kt-groove-type" aria-label="Groove type"><option value="classic">Classic groove</option><option value="flat">Flat groove</option></select>
@@ -1521,7 +1522,7 @@
       
  
 <script src="script.js?v=2026-12-10b"></script> <!-- ✅ Place this last -->
-<script src="kitchen-test.js?v=2026-12-10i"></script> <!-- Kitchen (test) planner; loads after script.js -->    
+<script src="kitchen-test.js?v=2026-12-10k"></script> <!-- Kitchen (test) planner; loads after script.js -->    
 </body>
 </html>
     
