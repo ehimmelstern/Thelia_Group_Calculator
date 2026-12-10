@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>Calculator</title>
   <link rel="stylesheet" href="styles.css" >
-  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-10h" >
+  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-10i" >
 </head>
 
 <body>
@@ -1424,11 +1424,19 @@
             <h3>Finish</h3>
             <label for="kt-level" class="kt-dim-label">Price list level</label>
             <select id="kt-level"></select>
-            <label for="kt-style" class="kt-dim-label">Handles or profiles?</label>
+            <label for="kt-style" class="kt-dim-label">Handles or groove?</label>
             <select id="kt-style">
               <option value="handles">Handles</option>
-              <option value="profiles">Profiles</option>
+              <option value="profiles">Groove (gola)</option>
             </select>
+            <div id="kt-handle-row" style="display:none">
+              <span class="kt-plinth"><select id="kt-handle" aria-label="Handle model"></select>
+              <select id="kt-handle-fin" aria-label="Handle finish"></select></span>
+            </div>
+            <div id="kt-groove-row" style="display:none">
+              <span class="kt-plinth"><select id="kt-groove-type" aria-label="Groove type"><option value="classic">Classic groove</option><option value="flat">Flat groove</option></select>
+              <select id="kt-groove-fin" aria-label="Groove finish"></select></span>
+            </div>
             <div id="kt-plinth-row" style="display:none">
               <label for="kt-plinth-fin" class="kt-dim-label">Plinth</label>
               <span class="kt-plinth"><select id="kt-plinth-fin"></select>
@@ -1513,7 +1521,7 @@
       
  
 <script src="script.js?v=2026-12-10b"></script> <!-- ✅ Place this last -->
-<script src="kitchen-test.js?v=2026-12-10h"></script> <!-- Kitchen (test) planner; loads after script.js -->    
+<script src="kitchen-test.js?v=2026-12-10i"></script> <!-- Kitchen (test) planner; loads after script.js -->    
 </body>
 </html>
     

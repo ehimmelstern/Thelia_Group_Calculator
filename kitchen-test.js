@@ -63,6 +63,10 @@
     heightFilter: 'all',
     style: 'handles',
     plinthFin: 2,
+    handle: 'M1138',
+    handleFin: 0,
+    grooveType: 'classic',
+    grooveFin: 2,
     plinthH: 10,
     counter: 'none',
     splash: 'none',
@@ -269,6 +273,28 @@
   }
   const discountFactor = () => 1 - Math.min(100, Math.max(0, +state.discount || 0)) / 100;
 
+  // Fronts that take a handle, as front widths in cm (an estimate from the cabinet type).
+  function frontsOf(d) {
+    const w = d.widthCm, half = w / 2;
+    const n = (k, ww) => Array(k).fill(ww);
+    switch (d.kind) {
+      case 'door1': case 'wdoor1': case 'wlift': case 'stack': case 'hood': case 'hoodlift': case 'dishwasher': case 'pantry': case 'fridgecol1': case 'ovenbase': return [w];
+      case 'door2': case 'sink': case 'wdoor2': case 'hood2': case 'tall2w': return w >= 60 ? n(2, half) : [w];
+      case 'drawers2': case 'drawers2b': case 'dishwasher2': case 'wlift2': case 'tall1': case 'tall2': case 'fridgecol': case 'ovencol1': case 'ovenmicro1': return n(2, w);
+      case 'drawers3': case 'tall4': case 'ovencol': case 'cooktop': return n(3, w);
+      case 'drawers4': return n(4, w);
+      case 'corner': return [w > 120 ? 60 : 45];
+      case 'lcorner': return n(2, 45);
+      case 'corner-tall': case 'ovencorner': return n(2, 60);
+      default: return [];
+    }
+  }
+  function handlePrice(frontCm) {
+    const H = catalog.handles.models.find(m => m.id === state.handle) || catalog.handles.models[0];
+    const mm = frontCm * 10;
+    const row = H.table.find(r => r[0] >= mm - 1) || H.table[H.table.length - 1];
+    return row[1][Math.min(+state.handleFin, row[1].length - 1)] || 0;
+  }
   function computeTotals() {
     const walls = activeWalls();
     const placed = state.items.filter(it => walls.includes(it.wall) && itemDef(it));
@@ -298,14 +324,35 @@
     const toeKick = P
       ? (floorInches > 0 ? plinthM * ((P.perMetre[String(state.plinthH)] || [])[+state.plinthFin] || 0) + Math.ceil(plinthM) * P.hook : 0)
       : (kitchenReady ? Math.ceil(floorInches * 1.2) * toekickPrice : 0);
-    const profiles = kitchenReady && state.style === 'profiles' ? Math.ceil(floorInches * 1.2) * profilePrice : 0;
+    const HG = catalog && catalog.handles;
+    let profiles = 0, handles = 0, wallDeduct = 0, fronts = 0, grooveM = { top: 0, mid: 0 };
+    if (HG) {
+      placed.forEach(it => {
+        const d = itemDef(it); if (!d.prices) return;
+        if (state.style === 'handles') {
+          const fw = frontsOf(d); fronts += fw.length;
+          fw.forEach(w => { handles += handlePrice(w); });
+          if (d.mount === 'wall' && ['wall', 'wallhood', 'usa'].includes(d.category)) wallDeduct += HG.wallGrooveDeduct[String(Math.round(d.widthCm))] || 0;
+        } else if (d.countertop) {
+          grooveM.top += d.widthCm / 100;
+          const n = frontsOf(d).length;
+          if (/^drawers/.test(d.kind) && n > 1) grooveM.mid += (n - 1) * d.widthCm / 100;
+        }
+      });
+      if (state.style !== 'handles') {
+        const G = HG.grooves[state.grooveType] || HG.grooves.classic, fi = +state.grooveFin;
+        const metres = m => m > 0 ? Math.max(2, Math.ceil(m * 10) / 10) : 0; // list: minimum billable 2 m
+        grooveM.top = metres(grooveM.top); grooveM.mid = metres(grooveM.mid);
+        profiles = grooveM.top * G.top[fi] + grooveM.mid * G.mid[fi] + (grooveM.top ? G.caps[fi] : 0);
+      }
+    } else profiles = kitchenReady && state.style === 'profiles' ? Math.ceil(floorInches * 1.2) * profilePrice : 0;
     const islandPanel = kitchenReady && islandRun > 0 ? islandRun * dims.islandBackPanelHeightIn * (fridgePanels[lvl] || 0) : 0;
     const counterSq = counterRun * dims.countertopDepthIn;
     const counter = kitchenReady && state.counter !== 'none' ? counterSq * (countertopPrices[state.counter] || 0) : 0;
     const splashSq = splashRun * (+state.splashH || 0);
     const splash = kitchenReady && state.splash !== 'none' ? splashSq * (backsplashPrices[state.splash] || 0) : 0;
 
-    const cabinetEUR = cabinets + toeKick + profiles + islandPanel;
+    const cabinetEUR = cabinets + toeKick + profiles + handles - wallDeduct + islandPanel;
     const surfaceEUR = counter + splash;
     const m = multipliers(), f = discountFactor();
     // Exact list pricing: no customization range (unlike the Kitchen tab's per-inch estimate).
@@ -317,7 +364,7 @@
     const inEuro = state.dealer === 'none';
     return {
       ready: !!t, lines, lin, floorInches, plinthM, counterSq, splashSq, islandRun,
-      euro: { cabinets, toeKick, profiles, islandPanel, counter, splash },
+      euro: { cabinets, toeKick, profiles, handles, wallDeduct, islandPanel, counter, splash }, fronts, grooveM,
       m, f, cabLow, cabHigh, surface, dutyLow, dutyHigh, inEuro,
       totalLow: cabLow + surface + (inEuro ? 0 : dutyLow),
       totalHigh: cabHigh + surface + (inEuro ? 0 : dutyHigh),
@@ -722,9 +769,11 @@
     rows.push(row('Cabinets', range(T.cabLow, T.cabHigh)));
     rows.push(sub('Cabinet units', money(u(T.euro.cabinets), sym)));
     if (T.euro.toeKick) rows.push(sub(catalog && catalog.plinth ? `Plinth (${T.plinthM.toFixed(1)} m, H${state.plinthH} cm)` : `Toe kick (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.toeKick), sym)));
-    if (T.euro.profiles) rows.push(sub(`Profiles (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.profiles), sym)));
+    if (T.euro.profiles) rows.push(sub(catalog && catalog.handles ? `Groove (${[T.grooveM.top ? `${T.grooveM.top.toFixed(1)} m under top` : '', T.grooveM.mid ? `${T.grooveM.mid.toFixed(1)} m between drawers` : ''].filter(Boolean).join(', ')})` : `Profiles (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.profiles), sym)));
+    if (T.euro.handles) rows.push(sub(`Handles (${T.fronts} × ${esc(state.handle)})`, money(u(T.euro.handles), sym)));
+    if (T.euro.wallDeduct) rows.push(sub('Wall units without groove', `−${money(u(T.euro.wallDeduct), sym)}`));
     if (T.euro.islandPanel) rows.push(sub(`Island back panel (${inch(T.islandRun)} × 30")`, money(u(T.euro.islandPanel), sym)));
-    if (state.style === 'handles' && T.lines.some(l => l.d.prices)) rows.push(sub('Handles', 'not included'));
+    if (state.style === 'handles' && !(catalog && catalog.handles) && T.lines.some(l => l.d.prices)) rows.push(sub('Handles', 'not included'));
     rows.push(row('Countertop & Backsplash', money(T.surface, sym)));
     if (T.counterSq && state.counter !== 'none') rows.push(sub(`Countertop ${Math.round(T.counterSq).toLocaleString()} sq in`, ''));
     if (T.splashSq && state.splash !== 'none') rows.push(sub(`Backsplash ${Math.round(T.splashSq).toLocaleString()} sq in`, ''));
@@ -960,6 +1009,12 @@
     lvl.innerHTML = [...Array(11).keys()].map(i => `<option value="${i}">Price List ${i}</option>`).join('');
     const simple = [['kt-level', 'level'], ['kt-style', 'style'], ['kt-counter', 'counter'], ['kt-splash', 'splash'], ['kt-dealer-type', 'dealer']];
     simple.forEach(([id, key]) => { const el = $(id); el.value = state[key]; el.addEventListener('change', () => { state[key] = el.value; renderAll(); }); });
+    const hm = $('kt-handle'), hf = $('kt-handle-fin'), gt = $('kt-groove-type'), gf = $('kt-groove-fin');
+    hm.addEventListener('change', () => { state.handle = hm.value; state.handleFin = 0; fillHandleUI(); renderAll(); });
+    hf.addEventListener('change', () => { state.handleFin = +hf.value; renderAll(); });
+    gt.addEventListener('change', () => { state.grooveType = gt.value; renderAll(); });
+    gf.addEventListener('change', () => { state.grooveFin = +gf.value; renderAll(); });
+    $('kt-style').addEventListener('change', fillHandleUI);
     const pf = $('kt-plinth-fin'), ph = $('kt-plinth-h');
     pf.addEventListener('change', () => { state.plinthFin = +pf.value; renderAll(); });
     ph.addEventListener('change', () => { state.plinthH = +ph.value; onData(); });
@@ -1080,6 +1135,24 @@
     }
   }
 
+  function fillHandleUI() {
+    const HG = catalog && catalog.handles;
+    const hr = $('kt-handle-row'), gr = $('kt-groove-row');
+    if (!HG) { hr.style.display = gr.style.display = 'none'; return; }
+    const hm = $('kt-handle'), hf = $('kt-handle-fin'), gt = $('kt-groove-type'), gf = $('kt-groove-fin');
+    if (hm.options.length !== HG.models.length) hm.innerHTML = HG.models.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+    if (!HG.models.some(m => m.id === state.handle)) state.handle = HG.models[0].id;
+    hm.value = state.handle;
+    const M = HG.models.find(m => m.id === state.handle);
+    hf.innerHTML = M.finishes.map((f, i) => `<option value="${i}">${esc(f)}</option>`).join('');
+    hf.value = Math.min(+state.handleFin, M.finishes.length - 1);
+    hf.style.display = M.finishes.length > 1 ? '' : 'none';
+    if (gf.options.length !== HG.grooveFinishes.length) gf.innerHTML = HG.grooveFinishes.map((f, i) => `<option value="${i}">${esc(f)}</option>`).join('');
+    gf.value = state.grooveFin; gt.value = state.grooveType;
+    const isH = state.style === 'handles';
+    hr.style.display = isH ? '' : 'none'; gr.style.display = isH ? 'none' : '';
+  }
+
   // ---------------------------------------------------------------- data loading
   function onData() {
     if (!catalog) return;
@@ -1104,6 +1177,7 @@
       byId[d.id] = d;
     });
     state.items = state.items.filter(it => byId[it.id]);
+    fillHandleUI();
     const pf = $('kt-plinth-fin'), ph = $('kt-plinth-h'), prow = $('kt-plinth-row');
     if (catalog.plinth) {
       if (pf.options.length !== catalog.plinth.finishes.length) pf.innerHTML = catalog.plinth.finishes.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
