@@ -1,0 +1,60 @@
+{
+  "discountMatrix": {
+    "advanced": {
+      "novacucina": 0.2,
+      "puntotre": 0.32,
+      "pianca": 0.29,
+      "barausse": 0.3,
+      "lecomfort": 0.27,
+      "lagunasuperfici": 0.3
+    },
+    "preferred": {
+      "novacucina": 0.27,
+      "puntotre": 0.35,
+      "pianca": 0.34,
+      "barausse": 0.35,
+      "lecomfort": 0.32,
+      "lagunasuperfici": 0.3
+    },
+    "elite": {
+      "novacucina": 0.35,
+      "puntotre": 0.37,
+      "pianca": 0.38,
+      "barausse": 0.37,
+      "lecomfort": 0.36,
+      "lagunasuperfici": 0.3
+    }
+  },
+  "retailMultipliers": {
+    "novacucina": 2,
+    "puntotre": 1.6,
+    "pianca": 1.6,
+    "barausse": 1,
+    "lecomfort": 2,
+    "lagunasuperfici": 1
+  },
+  "designerMultipliers": {
+    "novacucina": 1.6,
+    "puntotre": 1.28,
+    "pianca": 1.28,
+    "barausse": 0.88,
+    "lecomfort": 1.4,
+    "lagunasuperfici": 0.88
+  },
+  "builderMultipliers": {
+    "novacucina": 1.4,
+    "puntotre": 1.12,
+    "pianca": 1.12,
+    "barausse": 0.85,
+    "lecomfort": 1.2,
+    "lagunasuperfici": 0.85
+  },
+  "dutyBrandMultipliers": {
+    "novacucina": 0.475,
+    "puntotre": 0.425,
+    "pianca": 0.5,
+    "lagunasuperfici": 0.5,
+    "barausse": 0.45,
+    "lecomfort": 0.45
+  }
+}
