@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>Calculator</title>
   <link rel="stylesheet" href="styles.css" >
-  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-10a" >
+  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-10b" >
 </head>
 
 <body>
@@ -1371,7 +1371,8 @@
     <div class="section-header">
       <h2>Kitchen Planner (test)</h2>
       <p class="calculator-intro">Set your room, pick a wall layout, then drag cabinets onto the walls. The elevation, floor plan and price update as you build. For general guidance only.</p>
-      <p class="kt-placeholder-note" id="kt-placeholder-note"><strong>Test version:</strong> the cabinet sizes below are a placeholder list, priced from the current Kitchen per-inch rates. They are not yet Thelia's confirmed standard sizes.</p>
+      <p class="kt-placeholder-note" id="kt-placeholder-note" style="display: none;"><strong>Test version:</strong> the cabinet sizes below are a placeholder list. They are not yet Thelia's confirmed standard sizes.</p>
+      <p class="kt-placeholder-note" id="kt-source-note" style="display: none;"><strong>Test version:</strong> cabinets, sizes and prices per finish level come from the Novacucina 2026 price list. List prices exclude plinth, handles and groove.</p>
     </div>
 
     <div class="kt-layout">
@@ -1382,6 +1383,14 @@
           <p class="kt-hint">Drag a cabinet onto a wall, or click it to add it to the selected wall.</p>
           <input type="search" id="kt-search" placeholder="Search: drawer, sink, 24, 60 cm, B3K…" autocomplete="off">
           <div class="kt-chips" id="kt-chips"></div>
+          <label for="kt-depth" class="kt-dim-label">Depth</label>
+          <select id="kt-depth">
+            <option value="std">Standard (base &amp; tall 57/61 cm, wall 34 cm)</option>
+            <option value="34">34 cm</option>
+            <option value="57/61">57/61 cm</option>
+            <option value="67">67 cm</option>
+            <option value="all">All depths</option>
+          </select>
           <div class="kt-catalog" id="kt-catalog"><p class="kt-hint">Loading cabinets…</p></div>
         </div>
       </aside>
@@ -1475,6 +1484,7 @@
         </select>
         <label for="kt-discount" class="kt-dim-label">Additional discount</label>
         <span class="kt-ftin kt-discount"><input type="number" id="kt-discount" min="0" max="100" step="0.5" placeholder="0"><em>%</em></span>
+        <label class="kt-check"><input type="checkbox" id="kt-buffer" checked> Add customization range (+15–30%, as in the Kitchen tab)</label>
         <div class="result-card">
           <div class="total-line"><span>Total Price</span><span id="kt-total" class="total-price">$0</span></div>
           <div id="kt-breakdown" class="breakdown-list"></div>
@@ -1495,7 +1505,7 @@
       
  
 <script src="script.js?v=2026-12-10b"></script> <!-- ✅ Place this last -->
-<script src="kitchen-test.js?v=2026-12-10a"></script> <!-- Kitchen (test) planner; loads after script.js -->    
+<script src="kitchen-test.js?v=2026-12-10b"></script> <!-- Kitchen (test) planner; loads after script.js -->    
 </body>
 </html>
     

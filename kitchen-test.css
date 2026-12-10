@@ -138,3 +138,12 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
   .kt-layout { grid-template-columns: 1fr; }
   .kt-left { position: static; max-height: none; }
 }
+
+/* price-by-finish table in the selection bar */
+.kt-ptable { flex: 1 1 100%; }
+.kt-ptable table { border-collapse: collapse; width: 100%; margin-top: 4px; font-size: 0.8rem; }
+.kt-ptable td { border: 1px solid #ecdcae; padding: 3px 4px; text-align: center; background: #fff; color: #463930; }
+.kt-ptable td span { display: block; font-size: 0.7rem; color: #7d7065; }
+.kt-ptable td.on { background: #E1B12C; color: #fff; font-weight: 700; }
+.kt-ptable td.on span { color: #fff; }
+#kt-depth { margin-bottom: 6px; }

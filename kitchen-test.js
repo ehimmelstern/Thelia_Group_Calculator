@@ -3,8 +3,10 @@
 // A visual, drag-and-drop kitchen planner. Self-contained: it only reads the shared price data
 // (data/kitchen.json via PriceData) and the shared rates from script.js, and never changes the
 // variables, inputs or results of any other tab.
-//   - Cabinet catalog (sizes):  data/kitchen-test.json   (PLACEHOLDER list for now)
-//   - Cabinet prices:           data/kitchen.json         (same per-inch rates as the Kitchen tab)
+//   - Cabinet catalog + prices: data/kitchen-test.json (Novacucina 2026 list: sizes and the
+//                               catalog price for each finish level 0-10)
+//   - Add-ons and multipliers:  data/kitchen.json (toe kick, profiles, countertop, backsplash,
+//                               island back panel, dealer multipliers; same as the Kitchen tab)
 // All lengths are in inches.
 // ==================================================================================================
 (function () {
@@ -18,7 +20,7 @@
   ['input', 'change'].forEach(evt => root.addEventListener(evt, e => e.stopPropagation()));
 
   const $ = id => document.getElementById(id);
-  const STORAGE_KEY = 'thelia-kitchen-test-plan-v1';
+  const STORAGE_KEY = 'thelia-kitchen-test-plan-v2';
   const SNAP_IN = 6;            // snap when an edge is within this many inches
   const CORNER_STRIP_IN = 23.6; // depth of the band along a wall used to detect corner overlaps (standard base depth)
   const ISLAND_DEPTH_IN = 36;   // footprint depth of the island on the floor plan
@@ -58,6 +60,8 @@
     layout: 'L',
     island: { on: false, len: 72 },
     level: 0,
+    buffer: true,
+    depthFilter: 'std',
     style: 'handles',
     counter: 'none',
     splash: 'none',
@@ -122,7 +126,7 @@
 
   function allowedOn(d, wall) {
     if (wall !== 'island') return true;
-    return d.bottomIn === 0 && d.heightIn <= 40 && d.category !== 'room' && d.category !== 'corner';
+    return d.bottomIn === 0 && d.heightIn <= 40 && d.category !== 'room' && d.category !== 'corner' && d.category !== 'space';
   }
 
   // Footprint of a placed item in room coordinates (x to the right, y down, origin = back-left corner).
@@ -247,13 +251,8 @@
   function levelOf(it) { return (it && it.level !== undefined && it.level !== null && it.level !== '') ? +it.level : +state.level; }
   // Catalog (EUR) price of one cabinet.
   function itemEuro(d, wall, level) {
-    const t = pricingTable();
-    if (!t || d.rate === 'none') return 0;
-    const key = (wall === 'island' && d.rate === 'base') ? 'islandBase' : d.rate;
-    const arr = t[key];
-    if (!arr) return 0;
-    const v = arr[level] || 0;
-    return d.perInch ? v * d.widthIn : v;
+    if (!d.prices) return 0;
+    return d.prices[level] || 0; // Novacucina list price for this finish level (EUR)
   }
   function multipliers() {
     const dealer = state.dealer;
@@ -278,7 +277,7 @@
       if (d.countertop) { counterRun += d.widthIn; if (it.wall !== 'island') splashRun += d.widthIn; }
       if (it.wall === 'island' && isCabinet(d)) islandRun += d.widthIn;
       if (isCabinet(d)) {
-        const k = d.category === 'tall' || d.kind === 'corner-tall' ? 'tall' : d.category === 'wall' ? 'wall' : d.category === 'stack' ? 'stack' : (d.bottomIn === 0 ? 'base' : null);
+        const k = d.category === 'tall' || d.category === 'tallapp' ? 'tall' : d.category === 'wall' ? 'wall' : d.category === 'stack' ? 'stack' : (d.bottomIn === 0 ? 'base' : null);
         if (k) lin[k] += d.widthIn;
       }
       lines.push({ it, d, eur });
@@ -296,11 +295,12 @@
     const cabinetEUR = cabinets + toeKick + profiles + islandPanel;
     const surfaceEUR = counter + splash;
     const m = multipliers(), f = discountFactor();
-    const cabLow = cabinetEUR * RATE.low * m.cab * f, cabHigh = cabinetEUR * RATE.high * m.cab * f;
+    const bLow = state.buffer ? RATE.low : 1, bHigh = state.buffer ? RATE.high : 1;
+    const cabLow = cabinetEUR * bLow * m.cab * f, cabHigh = cabinetEUR * bHigh * m.cab * f;
     const surface = surfaceEUR * m.small * f;
     const dutyFactor = 0.5 * 0.95 * RATE.duty * RATE.usd; // same formula as the Kitchen tab
-    const dutyLow = (cabinetEUR * RATE.low + surfaceEUR) * dutyFactor;
-    const dutyHigh = (cabinetEUR * RATE.high + surfaceEUR) * dutyFactor;
+    const dutyLow = (cabinetEUR * bLow + surfaceEUR) * dutyFactor;
+    const dutyHigh = (cabinetEUR * bHigh + surfaceEUR) * dutyFactor;
     const inEuro = state.dealer === 'none';
     return {
       ready: !!t, lines, lin, floorInches, counterSq, splashSq, islandRun,
@@ -324,7 +324,7 @@
   function cabinetSVG(d, x, Y, opts) {
     const b = d.bottomIn, w = d.widthIn, h = d.heightIn;
     const k = d.kind, style = state.style;
-    const toe = (d.bottomIn === 0 && isCabinet(d) && !['range', 'fridge'].includes(k)) ? 4.7 : 0;
+    const toe = d.toeIn || 0;
     const s = [];
     const rect = (rx, ry, rw, rh, fill, extra) =>
       s.push(`<rect x="${rx}" y="${Y(ry + rh)}" width="${Math.max(0, rw)}" height="${Math.max(0, rh)}" fill="${fill}" ${extra || ''}/>`);
@@ -367,14 +367,36 @@
       case 'door2': case 'sink': doorRow(x, fy, w, fh, 2, true); break;
       case 'drawers3': drawers(x, fy, w, fh, [1, 1.6, 1.6]); break;
       case 'drawers2': case 'cooktop': drawers(x, fy, w, fh, [1, 1]); break;
+      case 'drawers2b': drawers(x, fy, w, fh, [1, 2.6]); break;
+      case 'drawers4': drawers(x, fy, w, fh, [1, 1, 1, 1]); break;
+      case 'dishwasher2': drawers(x, fy, w, fh, [1, 1]); s.push(`<text x="${x + w / 2}" y="${Y(fy + fh * 0.75)}" class="kt-svg-sub" text-anchor="middle">DW</text>`); break;
+      case 'lcorner': doorRow(x, fy, w, fh, 2, true); line(x + w / 2, fy + 1, x + w / 2, fy + fh - 1, COLORS.bad, 0.25); break;
+      case 'ovenbase': {
+        const ovH = 23.5; const lo = (fh - ovH) * 0.35;
+        front(x, fy, w, lo);
+        rect(x + 0.8, fy + lo + 0.3, w - 1.6, ovH - 0.6, COLORS.applianceDark, 'rx="0.6"');
+        rect(x + 3, fy + lo + 3, w - 6, ovH - 9, '#2a2e33', 'rx="0.5"');
+        front(x, fy + lo + ovH, w, fh - lo - ovH); break;
+      }
+      case 'tall1': { const lowH = fh * 0.6; doorRow(x, fy, w, lowH, 1, true); doorRow(x, fy + lowH, w, fh - lowH, 1, false); break; }
+      case 'tall2w': doorRow(x, fy, w, fh, 2, true); break;
+      case 'fridgecol1': doorRow(x, fy, w, fh, 1, true); s.push(`<text x="${x + w / 2}" y="${Y(fy + fh / 2)}" class="kt-svg-sub" text-anchor="middle">fridge</text>`); break;
+      case 'ovencol1': {
+        const lowH = 26, ovenH = 23.5;
+        doorRow(x, fy, w, lowH, 1, true);
+        rect(x + 0.8, fy + lowH + 0.4, w - 1.6, ovenH - 0.8, COLORS.applianceDark, 'rx="0.6"');
+        rect(x + 3, fy + lowH + 3, w - 6, ovenH - 9, '#2a2e33', 'rx="0.5"');
+        doorRow(x, fy + lowH + ovenH, w, fh - lowH - ovenH, 1, false); break;
+      }
+      case 'wlift2': front(x, b + h / 2, w, h / 2); front(x, b, w, h / 2); handle(x + w / 2, b + 2, false); break;
       case 'filler': front(x, fy, w, fh); for (let i = 1; i < 3; i++) line(x + w * i / 3, fy + 2, x + w * i / 3, fy + fh - 2, '#b9ab9e', 0.3); break;
-      case 'corner': doorRow(x, fy, w, fh, 2, true); line(x + w / 2, fy + 1, x + w / 2, fy + fh - 1, COLORS.bad, 0.25); break;
+      case 'corner': { const dw = Math.min(w * 0.55, 23.6); doorRow(x, fy, dw, fh, 1, true); rect(x + dw + g, fy + g, w - dw - 2 * g, fh - 2 * g, '#e4ddd3', `stroke="${COLORS.frontStroke}" stroke-width="0.3"`); line(x + dw + 1, fy + 1, x + w - 1, fy + fh - 1, '#b9ab9e', 0.3); break; }
       case 'corner-tall': { const lowH = fh * 0.62; doorRow(x, fy, w, lowH, 2, true); doorRow(x, fy + lowH, w, fh - lowH, 2, false); break; }
       case 'dishwasher':
         front(x, fy, w, fh); handle(x + w / 2, fy + fh - 2.2, false);
         s.push(`<text x="${x + w / 2}" y="${Y(fy + fh / 2)}" class="kt-svg-sub" text-anchor="middle">DW</text>`); break;
       case 'tall2': { const lowH = fh * 0.62; doorRow(x, fy, w, lowH, 1, true); doorRow(x, fy + lowH, w, fh - lowH, 1, false); break; }
-      case 'tall4': { const lowH = fh * 0.62; doorRow(x, fy, w, lowH, 2, true); doorRow(x, fy + lowH, w, fh - lowH, 2, false); break; }
+      case 'tall4': { const dH = 30; drawers(x, fy, w, dH, [1, 1]); doorRow(x, fy + dH, w, fh - dH, 1, true); break; }
       case 'ovencol': {
         const lowH = 24, ovenH = 23.5, microH = 17.7;
         drawers(x, fy, w, lowH, [1, 1]);
@@ -384,7 +406,7 @@
         rect(x + 3, fy + lowH + ovenH + 3, w - 9, microH - 6, '#2a2e33', 'rx="0.5"');
         const upY = fy + lowH + ovenH + microH; doorRow(x, upY, w, fh - (upY - fy), 1, false); break;
       }
-      case 'fridgecol': { const lowH = fh * 0.66; doorRow(x, fy, w, lowH, 1, true); doorRow(x, fy + lowH, w, fh - lowH, 1, false); break; }
+      case 'fridgecol': { const lowH = fh * 0.55; doorRow(x, fy, w, lowH, 1, true); doorRow(x, fy + lowH, w, fh - lowH, 1, false); break; }
       case 'wdoor1': doorRow(x, b, w, h, 1, false); break;
       case 'wdoor2': doorRow(x, b, w, h, 2, false); break;
       case 'wlift': case 'stack': front(x, b, w, h); handle(x + w / 2, b + 2, false); break;
@@ -417,7 +439,7 @@
     if (w >= fs * 2.2 && d.category !== 'room') {
       const ly = d.bottomIn === 0 ? Math.min(b + h - fs * 1.4, b + toe + fs * 2.6) : b + h / 2;
       s.push(`<text x="${x + w / 2}" y="${Y(ly)}" class="kt-svg-w" text-anchor="middle" style="font-size:${fs}px">${r1(w)}"</text>`);
-      if (h > fs * 4) s.push(`<text x="${x + w / 2}" y="${Y(ly) + fs * 1.05}" class="kt-svg-code" text-anchor="middle" style="font-size:${fs * 0.72}px">${esc(d.id)}</text>`);
+      if (h > fs * 4) s.push(`<text x="${x + w / 2}" y="${Y(ly) + fs * 1.05}" class="kt-svg-code" text-anchor="middle" style="font-size:${fs * 0.72}px">${esc(d.code)}</text>`);
     } else if (d.category === 'room') {
       s.push(`<text x="${x + w / 2}" y="${Y(b + h / 2)}" class="kt-svg-code" text-anchor="middle" style="font-size:${fs * 0.8}px">${d.kind === 'door' ? 'Door' : 'Window'}</text>`);
     }
@@ -464,7 +486,7 @@
       items.forEach(it => {
         const d = itemDef(it);
         if (!d.countertop) return;
-        const ct = catalog.dimensions.countertopThicknessIn;
+        const ct = catalog.dimensions.countertopCm / 2.54;
         s.push(`<rect x="${it.x - 0.2}" y="${Y(top(d) + ct)}" width="${d.widthIn + 0.4}" height="${ct}" fill="${COUNTER_COLORS[state.counter] || COUNTER_COLORS.none}" stroke="#6f6760" stroke-width="0.25"/>`);
         if (state.splash !== 'none' && w !== 'island' && +state.splashH > 0) {
           s.push(`<rect x="${it.x}" y="${Y(top(d) + ct + +state.splashH)}" width="${d.widthIn}" height="${+state.splashH}" fill="${COUNTER_COLORS[state.splash]}" opacity="0.45"/>`);
@@ -553,7 +575,7 @@
       let fill = '#e9e1d6', stroke = '#5b4d43', extra = '';
       if (d.category === 'room') { fill = d.kind === 'window' ? COLORS.glass : '#cdb79e'; f.h = 3; if (it.wall === 'w2') { f.w = 3; } if (it.wall === 'w3') { f.x = W - 3; f.w = 3; } if (it.wall === 'w4') { f.y = D - 3; } }
       else if (d.bottomIn > 0) { fill = 'none'; stroke = '#7d7065'; extra = 'stroke-dasharray="3 2"'; }
-      else if (d.rate === 'none' || d.category === 'appliance') fill = COLORS.appliance;
+      else if (d.rate === 'none' || d.category === 'space') fill = COLORS.appliance;
       const sel = state.selected === it.uid;
       s.push(`<rect class="kt-fp-item" data-uid="${it.uid}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${fill}" stroke="${sel ? COLORS.select : stroke}" stroke-width="${sel ? 2 : 0.7}" ${extra}/>`);
     });
@@ -586,9 +608,14 @@
   function catalogMatches(d) {
     const f = state.filter;
     if (f.cat !== 'all' && d.category !== f.cat) return false;
+    const df = state.depthFilter;
+    if (d.prices && df !== 'all') {
+      if (df === 'std' && d.depth !== (d.mount === 'wall' ? '34' : '57/61')) return false;
+      if (df !== 'std' && d.depth !== df) return false;
+    }
     const q = f.q.trim().toLowerCase();
     if (!q) return true;
-    const hay = [d.name, d.id, d.category, `${r1(d.widthIn)}"`, `${r1(d.widthIn)} in`, `${Math.round(d.widthIn)}`, d.widthCm ? `${d.widthCm} cm` : '', d.widthCm ? `${d.widthCm}cm` : ''].join(' ').toLowerCase();
+    const hay = [d.name, d.code, d.category, `${r1(d.widthIn)}"`, `${r1(d.widthIn)} in`, `${Math.round(d.widthIn)}`, `${d.widthCm} cm`, `${d.widthCm}cm`, `h${d.heightCm}`, `d${d.depth}`].join(' ').toLowerCase();
     return q.split(/\s+/).every(t => hay.includes(t));
   }
   function thumbSVG(d) {
@@ -604,7 +631,9 @@
     if (!catalog) return;
     renderChips();
     const m = multipliers(), f = discountFactor();
-    const list = catalog.items.filter(catalogMatches);
+    const all = catalog.items.filter(catalogMatches);
+    const MAX = 150;
+    const list = all.slice(0, MAX);
     const wall = state.activeWall;
     const groups = {};
     list.forEach(d => (groups[d.category] = groups[d.category] || []).push(d));
@@ -614,15 +643,16 @@
       out.push(`<div class="kt-cat-head">${esc(c.label)}</div>`);
       groups[c.id].forEach(d => {
         const eur = itemEuro(d, wall, +state.level);
-        const price = d.rate === 'none' ? 'not priced' : kitchenReady ? `${money(eur * m.cab * f, m.sym)}` : '…';
+        const price = !d.prices ? 'not priced' : kitchenReady ? `${money(eur * m.cab * f, m.sym)}` : '…';
         const dis = !allowedOn(d, wall);
         out.push(`<div class="kt-cab${dis ? ' kt-dis' : ''}" data-cat-id="${esc(d.id)}" title="${esc(d.note || d.name)}${dis ? ' (not for the island)' : ''}">
           <div class="kt-thumb">${thumbSVG(d)}</div>
           <div class="kt-cab-info"><div class="kt-cab-name">${esc(d.name)}</div>
-          <div class="kt-cab-size">${r1(d.widthIn)}" wide${d.widthCm ? ` (${d.widthCm} cm)` : ''} · ${r1(d.heightIn)}" high</div>
-          <div class="kt-cab-meta"><span>${esc(d.id)}</span><b>${price}</b></div></div></div>`);
+          <div class="kt-cab-size">${d.widthCm} cm (${r1(d.widthIn)}") W · H ${d.heightCm}${d.prices ? ` · D ${esc(d.depth)}` : ''}</div>
+          <div class="kt-cab-meta"><span>${esc(d.code)}</span><b>${price}</b></div></div></div>`);
       });
     });
+    if (all.length > MAX) out.push(`<p class="kt-hint">Showing ${MAX} of ${all.length}. Search or pick a category to narrow the list.</p>`);
     $('kt-catalog').innerHTML = out.length ? out.join('') : '<p class="kt-hint">No cabinet matches that search.</p>';
   }
 
@@ -630,7 +660,7 @@
   function renderSummary() {
     const T = computeTotals();
     const sym = T.m.sym;
-    const range = (a, b) => `${money(a, sym)} – ${money(b, sym)}`;
+    const range = (a, b) => Math.round(a) === Math.round(b) ? money(a, sym) : `${money(a, sym)} – ${money(b, sym)}`;
     if (!T.ready) { $('kt-total').textContent = '…'; $('kt-breakdown').innerHTML = '<p class="kt-hint">Loading prices…</p>'; return; }
     $('kt-total').textContent = range(T.totalLow, T.totalHigh);
     const row = (l, v, cls) => `<div class="breakdown-row ${cls || ''}"><span>${l}</span><span>${v}</span></div>`;
@@ -638,17 +668,19 @@
     const u = T.unit;
     const rows = [];
     rows.push(row('Cabinets', range(T.cabLow, T.cabHigh)));
-    rows.push(sub('Cabinets as listed', money(u(T.euro.cabinets), sym)));
+    rows.push(sub('Cabinets at list price', money(u(T.euro.cabinets), sym)));
     if (T.euro.toeKick) rows.push(sub(`Toe kick (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.toeKick), sym)));
     if (T.euro.profiles) rows.push(sub(`Profiles (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.profiles), sym)));
     if (T.euro.islandPanel) rows.push(sub(`Island back panel (${inch(T.islandRun)} × 30")`, money(u(T.euro.islandPanel), sym)));
-    rows.push(sub(`Customization range (+${Math.round((RATE.low - 1) * 100)}–${Math.round((RATE.high - 1) * 100)}%)`, 'included above'));
+    if (state.buffer) rows.push(sub(`Customization range (+${Math.round((RATE.low - 1) * 100)}–${Math.round((RATE.high - 1) * 100)}%)`, 'included above'));
+    if (state.style === 'handles' && T.lines.some(l => l.d.prices)) rows.push(sub('Handles', 'not included'));
     rows.push(row('Countertop & Backsplash', money(T.surface, sym)));
     if (T.counterSq && state.counter !== 'none') rows.push(sub(`Countertop ${Math.round(T.counterSq).toLocaleString()} sq in`, ''));
     if (T.splashSq && state.splash !== 'none') rows.push(sub(`Backsplash ${Math.round(T.splashSq).toLocaleString()} sq in`, ''));
     if (T.f < 1) rows.push(row('Additional discount', `${r1((1 - T.f) * 100)}% applied`));
     rows.push(row(T.inEuro ? 'Est. Custom Duties (not in € total)' : 'Estimated Custom Duties', `$${Math.round(T.dutyLow).toLocaleString()} – $${Math.round(T.dutyHigh).toLocaleString()}`));
     $('kt-breakdown').innerHTML = rows.join('');
+    $('kt-range-note').style.display = state.buffer ? '' : 'none';
 
     // size card
     const walls = activeWalls();
@@ -668,7 +700,7 @@
       out.push(`<div class="kt-items-wall">${esc(WALLS[w].name)}</div>`);
       its.forEach(l => {
         const lv = l.it.level !== undefined && l.it.level !== null && l.it.level !== '' ? ` · PL ${l.it.level}` : '';
-        out.push(`<div class="kt-line${state.selected === l.it.uid ? ' on' : ''}" data-uid="${l.it.uid}"><span>${esc(l.d.id)} <em>${esc(l.d.name)}${lv}</em></span><span>${l.d.rate === 'none' ? '—' : money(u(l.eur), sym)}</span></div>`);
+        out.push(`<div class="kt-line${state.selected === l.it.uid ? ' on' : ''}" data-uid="${l.it.uid}"><span>${esc(l.d.code)} <em>${esc(l.d.name)}${lv}</em></span><span>${!l.d.prices ? '—' : money(u(l.eur), sym)}</span></div>`);
       });
     });
     if (out.length === 1) out.push('<p class="kt-hint">No cabinets yet. Drag one from the list onto a wall.</p>');
@@ -684,12 +716,20 @@
     const levels = ['<option value="">Same as overall</option>'].concat([...Array(11).keys()].map(i => `<option value="${i}" ${String(it.level) === String(i) ? 'selected' : ''}>Price List ${i}</option>`)).join('');
     host.style.display = 'flex';
     host.innerHTML = `
-      <div class="kt-sel-name"><b>${esc(d.id)}</b> ${esc(d.name)}<br><span class="kt-muted">${r1(d.widthIn)}" W × ${r1(d.heightIn)}" H × ${r1(d.depthIn)}" D · ${esc(WALLS[it.wall].name)}</span></div>
+      <div class="kt-sel-name"><b>${esc(d.code)}</b> ${esc(d.name)}<br><span class="kt-muted">${d.widthCm} × ${d.heightCm} cm${d.prices ? `, depth ${esc(d.depth)}` : ''} (${r1(d.widthIn)}" W × ${r1(d.heightIn)}" H incl. plinth) · ${esc(WALLS[it.wall].name)}${d.page ? ` · list p. ${d.page}` : ''}${d.note ? ` · ${esc(d.note)}` : ''}</span></div>
       <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em></span></label>
       <label>Gap to right <span class="kt-muted">${inch(Math.max(0, L - it.x - d.widthIn))}</span></label>
-      ${isCabinet(d) && d.rate !== 'none' ? `<label>Finish <select id="kt-sel-level">${levels}</select></label>` : ''}
+      ${d.prices ? `<label>Finish <select id="kt-sel-level">${levels}</select></label>` : ''}
       <button type="button" id="kt-sel-dup">Duplicate</button>
-      <button type="button" id="kt-sel-del" class="kt-danger">Remove</button>`;
+      <button type="button" id="kt-sel-del" class="kt-danger">Remove</button>
+      ${d.prices ? priceTable(d, levelOf(it)) : ''}`;
+  }
+
+  // Price of one cabinet at every finish level, in the selected sale group.
+  function priceTable(d, cur) {
+    const m = multipliers(), f = discountFactor();
+    const cells = d.prices.map((p, i) => `<td class="${i === cur ? 'on' : ''}"><span>PL ${i}</span>${money(p * m.cab * f, m.sym)}</td>`).join('');
+    return `<div class="kt-ptable"><div class="kt-muted">Price by finish level (${m.sym === '€' ? 'catalog' : esc($('kt-dealer-type').selectedOptions[0].textContent)}${f < 1 ? ', after discount' : ''}):</div><table><tr>${cells}</tr></table></div>`;
   }
 
   function renderAll() {
@@ -773,7 +813,7 @@
       if (drag.kind === 'new') {
         const g = document.createElement('div');
         g.className = 'kt-ghost';
-        g.innerHTML = `${thumbSVG(drag.d)}<span>${esc(drag.d.id)}</span>`;
+        g.innerHTML = `${thumbSVG(drag.d)}<span>${esc(drag.d.code)}</span>`;
         document.body.appendChild(g); drag.ghost = g;
       }
     }
@@ -882,6 +922,10 @@
       toast('Plan cleared. Use Undo to bring it back.');
     });
 
+    const depthSel = $('kt-depth'); depthSel.value = state.depthFilter;
+    depthSel.addEventListener('change', () => { state.depthFilter = depthSel.value; renderCatalog(); save(); });
+    const buf = $('kt-buffer'); buf.checked = state.buffer;
+    buf.addEventListener('change', () => { state.buffer = buf.checked; renderAll(); });
     const search = $('kt-search'); search.value = state.filter.q;
     search.addEventListener('input', () => { state.filter.q = search.value; renderCatalog(); });
     $('kt-chips').addEventListener('click', e => {
@@ -983,9 +1027,24 @@
   function onData() {
     if (!catalog) return;
     byId = {};
-    catalog.items.forEach(d => { byId[d.id] = d; });
+    const dm = catalog.dimensions;
+    const plinth = dm.plinthCm / 2.54;
+    catalog.items.forEach(d => {
+      d.widthIn = d.widthCm / 2.54;
+      d.depthIn = (dm.depthCm[d.depth] || 60) / 2.54;
+      d.rate = d.prices ? 'list' : 'none';
+      const box = d.heightCm / 2.54;
+      if (d.mount === 'wall') { d.heightIn = box; d.bottomIn = r1(dm.wallTopCm / 2.54 - box); }
+      else if (d.mount === 'window') { d.heightIn = box; d.bottomIn = dm.windowSillCm / 2.54; }
+      else if (d.prices) { d.heightIn = box + plinth; d.bottomIn = 0; d.toeIn = plinth; }
+      else { d.heightIn = box; d.bottomIn = 0; }
+      if (d.kind === 'lcorner') d.depthIn = d.widthIn;
+      d.countertop = !!d.prices && d.mount === 'floor' && d.heightCm < 100;
+      byId[d.id] = d;
+    });
     state.items = state.items.filter(it => byId[it.id]);
     $('kt-placeholder-note').style.display = catalog.placeholder ? '' : 'none';
+    $('kt-source-note').style.display = catalog.placeholder ? 'none' : '';
     renderAll();
   }
   function kitchenLoaded() {
@@ -996,7 +1055,7 @@
   initControls();
   if (typeof PriceData !== 'undefined') {
     // Opening the tab calls PriceData.load('kitchen-test'); this applier receives the catalog.
-    PriceData.register('kitchen-test', d => { catalog = d; setTimeout(onData, 0); });
+    PriceData.register('kitchen-test', d => { catalog = d; onData(); });
     const loadPrices = () => { if (PriceData.ready('kitchen', loadPrices)) kitchenLoaded(); };
     // Load the shared kitchen price list the first time this tab is opened.
     document.querySelectorAll('.nav-button[onclick*="kitchen-test"]').forEach(btn =>
