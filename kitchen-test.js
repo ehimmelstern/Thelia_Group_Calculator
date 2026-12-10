@@ -276,7 +276,7 @@
       if (d.countertop) { counterRun += d.widthIn; if (it.wall !== 'island') splashRun += d.widthIn; }
       if (it.wall === 'island' && isCabinet(d)) islandRun += d.widthIn;
       if (isCabinet(d)) {
-        const k = d.category === 'tall' || d.category === 'tallapp' ? 'tall' : d.category === 'wall' ? 'wall' : d.category === 'stack' ? 'stack' : (d.bottomIn === 0 ? 'base' : null);
+        const k = ['tall', 'tallapp', 'tallcorner'].includes(d.category) ? 'tall' : d.category === 'wallhood' ? 'wall' : d.category === 'wall' ? 'wall' : d.category === 'stack' ? 'stack' : (d.bottomIn === 0 ? 'base' : null);
         if (k) lin[k] += d.widthIn;
       }
       lines.push({ it, d, eur });
@@ -386,6 +386,18 @@
         rect(x + 0.8, fy + lowH + 0.4, w - 1.6, ovenH - 0.8, COLORS.applianceDark, 'rx="0.6"');
         rect(x + 3, fy + lowH + 3, w - 6, ovenH - 9, '#2a2e33', 'rx="0.5"');
         doorRow(x, fy + lowH + ovenH, w, fh - lowH - ovenH, 1, false); break;
+      }
+      case 'hood2': doorRow(x, b, w, h, 2, false);
+        s.push(`<path d="M ${x + w * 0.12} ${Y(b)} L ${x + w * 0.88} ${Y(b)} L ${x + w * 0.8} ${Y(b - 3)} L ${x + w * 0.2} ${Y(b - 3)} Z" fill="${COLORS.appliance}" stroke="${COLORS.applianceDark}" stroke-width="0.3"/>`); break;
+      case 'hoodlift': front(x, b, w, h); handle(x + w / 2, b + 2, false);
+        s.push(`<path d="M ${x + w * 0.12} ${Y(b)} L ${x + w * 0.88} ${Y(b)} L ${x + w * 0.8} ${Y(b - 3)} L ${x + w * 0.2} ${Y(b - 3)} Z" fill="${COLORS.appliance}" stroke="${COLORS.applianceDark}" stroke-width="0.3"/>`); break;
+      case 'ovencorner': {
+        const dw = Math.min(w * 0.55, 23.6), lowH = 26, ovenH = 23.5;
+        doorRow(x, fy, dw, lowH, 1, true);
+        rect(x + 0.8, fy + lowH + 0.4, dw - 1.6, ovenH - 0.8, COLORS.applianceDark, 'rx="0.6"');
+        rect(x + 3, fy + lowH + 3, dw - 6, ovenH - 9, '#2a2e33', 'rx="0.5"');
+        doorRow(x, fy + lowH + ovenH, dw, fh - lowH - ovenH, 1, false);
+        rect(x + dw + g, fy + g, w - dw - 2 * g, fh - 2 * g, '#e4ddd3', `stroke="${COLORS.frontStroke}" stroke-width="0.3"`); break;
       }
       case 'wlift2': front(x, b + h / 2, w, h / 2); front(x, b, w, h / 2); handle(x + w / 2, b + 2, false); break;
       case 'filler': front(x, fy, w, fh); for (let i = 1; i < 3; i++) line(x + w * i / 3, fy + 2, x + w * i / 3, fy + fh - 2, '#b9ab9e', 0.3); break;
