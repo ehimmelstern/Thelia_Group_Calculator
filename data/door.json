@@ -65,6 +65,26 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2387,
+        "tortora": 2822,
+        "soft": 2860,
+        "dark": 3169,
+        "metal": 3453,
+        "nodato": 3146,
+        "vanilla": 3146,
+        "coloroc": 3504,
+        "masai": 3504,
+        "tabacco": 3587,
+        "canaletto": 3278
+      }
+    },
+    {
+      "model": "2Q2",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2275,
@@ -78,6 +98,26 @@
         "masai": 3392,
         "tabacco": 3475,
         "canaletto": 3166
+      }
+    },
+    {
+      "model": "2Q2",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2486,
+        "tortora": 2953,
+        "soft": 2953,
+        "dark": 3332,
+        "metal": 3627,
+        "nodato": 3249,
+        "vanilla": 3249,
+        "coloroc": 3748,
+        "masai": 3748,
+        "tabacco": 3810,
+        "canaletto": 3485
       }
     },
     {
@@ -162,6 +202,25 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2559,
+        "tortora": 3235,
+        "soft": 3283,
+        "dark": 3449,
+        "metal": 3902,
+        "vanilla": 3271,
+        "coloroc": 3633,
+        "masai": 3633,
+        "tabacco": 3719,
+        "canaletto": 3455
+      }
+    },
+    {
+      "model": "2Q2",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2447,
@@ -174,6 +233,25 @@
         "masai": 3521,
         "tabacco": 3607,
         "canaletto": 3343
+      }
+    },
+    {
+      "model": "2Q2",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2725,
+        "tortora": 3348,
+        "soft": 3397,
+        "dark": 3580,
+        "metal": 4045,
+        "vanilla": 3449,
+        "coloroc": 3848,
+        "masai": 3848,
+        "tabacco": 3910,
+        "canaletto": 3698
       }
     },
     {
@@ -266,6 +344,28 @@
       "frame": "ng-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2387,
+        "tortora": 2822,
+        "soft": 2860,
+        "dark": 3169,
+        "metal": 3453,
+        "nodato": 3146,
+        "vanilla": 3146,
+        "olmo": 3146,
+        "jazz": 3146,
+        "coloroc": 3504,
+        "masai": 3504,
+        "tabacco": 3587,
+        "canaletto": 3278
+      }
+    },
+    {
+      "model": "2Q2",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2275,
@@ -281,6 +381,28 @@
         "masai": 3392,
         "tabacco": 3475,
         "canaletto": 3166
+      }
+    },
+    {
+      "model": "2Q2",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2486,
+        "tortora": 2953,
+        "soft": 2953,
+        "dark": 3332,
+        "metal": 3627,
+        "nodato": 3249,
+        "vanilla": 3249,
+        "olmo": 3249,
+        "jazz": 3249,
+        "coloroc": 3748,
+        "masai": 3748,
+        "tabacco": 3810,
+        "canaletto": 3485
       }
     },
     {
@@ -376,6 +498,28 @@
       "frame": "ng-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2559,
+        "tortora": 3235,
+        "soft": 3283,
+        "dark": 3449,
+        "metal": 3902,
+        "nodato": 3271,
+        "vanilla": 3271,
+        "olmo": 3271,
+        "jazz": 3271,
+        "coloroc": 3633,
+        "masai": 3633,
+        "tabacco": 3719,
+        "canaletto": 3455
+      }
+    },
+    {
+      "model": "2Q2",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2447,
@@ -391,6 +535,28 @@
         "masai": 3521,
         "tabacco": 3607,
         "canaletto": 3343
+      }
+    },
+    {
+      "model": "2Q2",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2725,
+        "tortora": 3348,
+        "soft": 3397,
+        "dark": 3580,
+        "metal": 4045,
+        "nodato": 3449,
+        "vanilla": 3449,
+        "olmo": 3449,
+        "jazz": 3449,
+        "coloroc": 3848,
+        "masai": 3848,
+        "tabacco": 3910,
+        "canaletto": 3698
       }
     },
     {
@@ -492,31 +658,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "blanc": 2362,
-        "tortora": 2826,
-        "soft": 2873,
-        "dark": 3053,
-        "metal": 3143,
-        "nodato": 2950,
-        "vanilla": 2950,
-        "olmo": 2950,
-        "jazz": 2950,
-        "carruba": 2950,
-        "sesamo": 2950,
-        "coloroc": 3397,
-        "masai": 3397,
-        "tabacco": 3134,
-        "canaletto": 3089
-      }
-    },
-    {
-      "model": "2Q2",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "blanc": 2362,
         "tortora": 2826,
@@ -579,12 +721,38 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2474,
+        "soft": 2916,
+        "dark": 3195,
+        "metal": 3519
+      }
+    },
+    {
+      "model": "AURA",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2362,
         "soft": 2804,
         "dark": 3083,
         "metal": 3407
+      }
+    },
+    {
+      "model": "AURA",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2645,
+        "soft": 3119,
+        "dark": 3425,
+        "metal": 3763
       }
     },
     {
@@ -644,12 +812,38 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2713,
+        "soft": 3240,
+        "dark": 3466,
+        "metal": 3917
+      }
+    },
+    {
+      "model": "AURA",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2601,
         "soft": 3128,
         "dark": 3354,
         "metal": 3805
+      }
+    },
+    {
+      "model": "AURA",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2947,
+        "soft": 3532,
+        "dark": 3781,
+        "metal": 4119
       }
     },
     {
@@ -709,20 +903,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "blanc": 2696,
-        "soft": 3080,
-        "dark": 3269,
-        "metal": 3360
-      }
-    },
-    {
-      "model": "AURA",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "blanc": 2696,
         "soft": 3080,
@@ -787,12 +968,38 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2677,
+        "soft": 3118,
+        "dark": 3344,
+        "metal": 3662
+      }
+    },
+    {
+      "model": "COLONIALE",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2565,
         "soft": 3006,
         "dark": 3232,
         "metal": 3550
+      }
+    },
+    {
+      "model": "COLONIALE",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2872,
+        "soft": 3405,
+        "dark": 3658,
+        "metal": 3995
       }
     },
     {
@@ -852,12 +1059,38 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2868,
+        "soft": 3385,
+        "dark": 3668,
+        "metal": 3986
+      }
+    },
+    {
+      "model": "COLONIALE",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2756,
         "soft": 3273,
         "dark": 3556,
         "metal": 3874
+      }
+    },
+    {
+      "model": "COLONIALE",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 3125,
+        "soft": 3695,
+        "dark": 4012,
+        "metal": 4350
       }
     },
     {
@@ -917,20 +1150,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "blanc": 2733,
-        "soft": 3091,
-        "dark": 3446,
-        "metal": 3535
-      }
-    },
-    {
-      "model": "COLONIALE",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "blanc": 2733,
         "soft": 3091,
@@ -992,6 +1212,18 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 3122,
+        "soft": 3532,
+        "metal": 4409
+      }
+    },
+    {
+      "model": "DOGE PP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 3010,
@@ -1033,6 +1265,18 @@
         "blanc": 2639,
         "soft": 2983,
         "metal": 3718
+      }
+    },
+    {
+      "model": "DOGE PPP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 3403,
+        "soft": 3814,
+        "metal": 4691
       }
     },
     {
@@ -1088,6 +1332,18 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 3122,
+        "soft": 3532,
+        "metal": 4409
+      }
+    },
+    {
+      "model": "DOGE PU",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 3010,
@@ -1136,6 +1392,18 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 3404,
+        "soft": 3829,
+        "metal": 4738
+      }
+    },
+    {
+      "model": "DOGE VP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 3292,
@@ -1184,6 +1452,18 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 3404,
+        "soft": 3829,
+        "metal": 4738
+      }
+    },
+    {
+      "model": "DOGE VPP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 3292,
@@ -1225,6 +1505,18 @@
         "blanc": 2543,
         "soft": 2886,
         "metal": 3622
+      }
+    },
+    {
+      "model": "DOGE VU",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 3404,
+        "soft": 3829,
+        "metal": 4738
       }
     },
     {
@@ -1283,12 +1575,38 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2677,
+        "soft": 3118,
+        "dark": 3344,
+        "metal": 3662
+      }
+    },
+    {
+      "model": "EAN",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2565,
         "soft": 3006,
         "dark": 3232,
         "metal": 3550
+      }
+    },
+    {
+      "model": "EAN",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2872,
+        "soft": 3405,
+        "dark": 3658,
+        "metal": 3995
       }
     },
     {
@@ -1348,12 +1666,38 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2868,
+        "soft": 3385,
+        "dark": 3668,
+        "metal": 3986
+      }
+    },
+    {
+      "model": "EAN",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2756,
         "soft": 3273,
         "dark": 3556,
         "metal": 3874
+      }
+    },
+    {
+      "model": "EAN",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 3125,
+        "soft": 3695,
+        "dark": 4012,
+        "metal": 4350
       }
     },
     {
@@ -1413,20 +1757,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "blanc": 2733,
-        "soft": 3091,
-        "dark": 3446,
-        "metal": 3535
-      }
-    },
-    {
-      "model": "EAN",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "blanc": 2733,
         "soft": 3091,
@@ -1485,6 +1816,17 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2436,
+        "soft": 2900
+      }
+    },
+    {
+      "model": "GIOTTO 02 PP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2324,
@@ -1522,6 +1864,17 @@
       "finishes": {
         "blanc": 1705,
         "soft": 2082
+      }
+    },
+    {
+      "model": "GIOTTO 02 PU",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2369,
+        "soft": 2834
       }
     },
     {
@@ -1573,6 +1926,17 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2635,
+        "soft": 3100
+      }
+    },
+    {
+      "model": "GIOTTO 02 VP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2523,
@@ -1617,6 +1981,17 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2635,
+        "soft": 3100
+      }
+    },
+    {
+      "model": "GIOTTO 02 VU",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2523,
@@ -1661,6 +2036,17 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2539,
+        "soft": 2966
+      }
+    },
+    {
+      "model": "GIOTTO 11G",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2427,
@@ -1705,6 +2091,17 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2539,
+        "soft": 2966
+      }
+    },
+    {
+      "model": "GIOTTO 12G",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2427,
@@ -1742,6 +2139,17 @@
       "finishes": {
         "blanc": 1944,
         "soft": 2190
+      }
+    },
+    {
+      "model": "GIOTTO 13G",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2539,
+        "soft": 2966
       }
     },
     {
@@ -1820,6 +2228,26 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2067,
+        "tortora": 2502,
+        "soft": 2540,
+        "dark": 2849,
+        "metal": 3133,
+        "nodato": 2826,
+        "vanilla": 2826,
+        "coloroc": 3184,
+        "masai": 3184,
+        "tabacco": 3267,
+        "canaletto": 2958
+      }
+    },
+    {
+      "model": "I1",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 1955,
@@ -1833,6 +2261,26 @@
         "masai": 3072,
         "tabacco": 3155,
         "canaletto": 2846
+      }
+    },
+    {
+      "model": "I1",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2166,
+        "tortora": 2633,
+        "soft": 2633,
+        "dark": 3012,
+        "metal": 3307,
+        "nodato": 2929,
+        "vanilla": 2929,
+        "coloroc": 3428,
+        "masai": 3428,
+        "tabacco": 3490,
+        "canaletto": 3165
       }
     },
     {
@@ -1917,6 +2365,25 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2239,
+        "tortora": 2915,
+        "soft": 2963,
+        "dark": 3129,
+        "metal": 3582,
+        "vanilla": 2951,
+        "coloroc": 3313,
+        "masai": 3313,
+        "tabacco": 3399,
+        "canaletto": 3135
+      }
+    },
+    {
+      "model": "I1",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2127,
@@ -1929,6 +2396,25 @@
         "masai": 3201,
         "tabacco": 3287,
         "canaletto": 3023
+      }
+    },
+    {
+      "model": "I1",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2405,
+        "tortora": 3028,
+        "soft": 3077,
+        "dark": 3260,
+        "metal": 3725,
+        "vanilla": 3129,
+        "coloroc": 3528,
+        "masai": 3528,
+        "tabacco": 3590,
+        "canaletto": 3378
       }
     },
     {
@@ -2021,6 +2507,28 @@
       "frame": "ng-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2067,
+        "tortora": 2502,
+        "soft": 2540,
+        "dark": 2849,
+        "metal": 3133,
+        "nodato": 2826,
+        "vanilla": 2826,
+        "olmo": 2826,
+        "jazz": 2826,
+        "coloroc": 3184,
+        "masai": 3184,
+        "tabacco": 3267,
+        "canaletto": 2958
+      }
+    },
+    {
+      "model": "I1",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 1955,
@@ -2036,6 +2544,28 @@
         "masai": 3072,
         "tabacco": 3155,
         "canaletto": 2846
+      }
+    },
+    {
+      "model": "I1",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2166,
+        "tortora": 2633,
+        "soft": 2633,
+        "dark": 3012,
+        "metal": 3307,
+        "nodato": 2929,
+        "vanilla": 2929,
+        "olmo": 2929,
+        "jazz": 2929,
+        "coloroc": 3428,
+        "masai": 3428,
+        "tabacco": 3490,
+        "canaletto": 3165
       }
     },
     {
@@ -2131,6 +2661,28 @@
       "frame": "ng-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2239,
+        "tortora": 2915,
+        "soft": 2963,
+        "dark": 3129,
+        "metal": 3582,
+        "nodato": 2951,
+        "vanilla": 2951,
+        "olmo": 2951,
+        "jazz": 2951,
+        "coloroc": 3313,
+        "masai": 3313,
+        "tabacco": 3399,
+        "canaletto": 3135
+      }
+    },
+    {
+      "model": "I1",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2127,
@@ -2146,6 +2698,28 @@
         "masai": 3201,
         "tabacco": 3287,
         "canaletto": 3023
+      }
+    },
+    {
+      "model": "I1",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2405,
+        "tortora": 3028,
+        "soft": 3077,
+        "dark": 3260,
+        "metal": 3725,
+        "nodato": 3129,
+        "vanilla": 3129,
+        "olmo": 3129,
+        "jazz": 3129,
+        "coloroc": 3528,
+        "masai": 3528,
+        "tabacco": 3590,
+        "canaletto": 3378
       }
     },
     {
@@ -2247,31 +2821,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "blanc": 2042,
-        "tortora": 2506,
-        "soft": 2553,
-        "dark": 2733,
-        "metal": 2823,
-        "nodato": 2630,
-        "vanilla": 2630,
-        "olmo": 2630,
-        "jazz": 2630,
-        "carruba": 2630,
-        "sesamo": 2630,
-        "coloroc": 3077,
-        "masai": 3077,
-        "tabacco": 2814,
-        "canaletto": 2769
-      }
-    },
-    {
-      "model": "I1",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "blanc": 2042,
         "tortora": 2506,
@@ -2355,6 +2905,26 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2199,
+        "tortora": 2634,
+        "soft": 2672,
+        "dark": 2981,
+        "metal": 3265,
+        "nodato": 2958,
+        "vanilla": 2958,
+        "coloroc": 3316,
+        "masai": 3316,
+        "tabacco": 3399,
+        "canaletto": 3090
+      }
+    },
+    {
+      "model": "I2",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2087,
@@ -2368,6 +2938,26 @@
         "masai": 3204,
         "tabacco": 3287,
         "canaletto": 2978
+      }
+    },
+    {
+      "model": "I2",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2298,
+        "tortora": 2765,
+        "soft": 2765,
+        "dark": 3144,
+        "metal": 3439,
+        "nodato": 3061,
+        "vanilla": 3061,
+        "coloroc": 3560,
+        "masai": 3560,
+        "tabacco": 3622,
+        "canaletto": 3297
       }
     },
     {
@@ -2452,6 +3042,25 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2371,
+        "tortora": 3047,
+        "soft": 3095,
+        "dark": 3261,
+        "metal": 3714,
+        "vanilla": 3083,
+        "coloroc": 3445,
+        "masai": 3445,
+        "tabacco": 3531,
+        "canaletto": 3267
+      }
+    },
+    {
+      "model": "I2",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2259,
@@ -2464,6 +3073,25 @@
         "masai": 3333,
         "tabacco": 3419,
         "canaletto": 3155
+      }
+    },
+    {
+      "model": "I2",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2537,
+        "tortora": 3160,
+        "soft": 3209,
+        "dark": 3392,
+        "metal": 3857,
+        "vanilla": 3261,
+        "coloroc": 3660,
+        "masai": 3660,
+        "tabacco": 3722,
+        "canaletto": 3510
       }
     },
     {
@@ -2556,6 +3184,28 @@
       "frame": "ng-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2199,
+        "tortora": 2634,
+        "soft": 2672,
+        "dark": 2981,
+        "metal": 3265,
+        "nodato": 2958,
+        "vanilla": 2958,
+        "olmo": 2958,
+        "jazz": 2958,
+        "coloroc": 3316,
+        "masai": 3316,
+        "tabacco": 3399,
+        "canaletto": 3090
+      }
+    },
+    {
+      "model": "I2",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2087,
@@ -2571,6 +3221,28 @@
         "masai": 3204,
         "tabacco": 3287,
         "canaletto": 2978
+      }
+    },
+    {
+      "model": "I2",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2298,
+        "tortora": 2765,
+        "soft": 2765,
+        "dark": 3144,
+        "metal": 3439,
+        "nodato": 3061,
+        "vanilla": 3061,
+        "olmo": 3061,
+        "jazz": 3061,
+        "coloroc": 3560,
+        "masai": 3560,
+        "tabacco": 3622,
+        "canaletto": 3297
       }
     },
     {
@@ -2666,6 +3338,28 @@
       "frame": "ng-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2371,
+        "tortora": 3047,
+        "soft": 3095,
+        "dark": 3261,
+        "metal": 3714,
+        "nodato": 3083,
+        "vanilla": 3083,
+        "olmo": 3083,
+        "jazz": 3083,
+        "coloroc": 3445,
+        "masai": 3445,
+        "tabacco": 3531,
+        "canaletto": 3267
+      }
+    },
+    {
+      "model": "I2",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2259,
@@ -2681,6 +3375,28 @@
         "masai": 3333,
         "tabacco": 3419,
         "canaletto": 3155
+      }
+    },
+    {
+      "model": "I2",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2537,
+        "tortora": 3160,
+        "soft": 3209,
+        "dark": 3392,
+        "metal": 3857,
+        "nodato": 3261,
+        "vanilla": 3261,
+        "olmo": 3261,
+        "jazz": 3261,
+        "coloroc": 3660,
+        "masai": 3660,
+        "tabacco": 3722,
+        "canaletto": 3510
       }
     },
     {
@@ -2782,31 +3498,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "blanc": 2174,
-        "tortora": 2638,
-        "soft": 2685,
-        "dark": 2865,
-        "metal": 2955,
-        "nodato": 2762,
-        "vanilla": 2762,
-        "olmo": 2762,
-        "jazz": 2762,
-        "carruba": 2762,
-        "sesamo": 2762,
-        "coloroc": 3209,
-        "masai": 3209,
-        "tabacco": 2946,
-        "canaletto": 2901
-      }
-    },
-    {
-      "model": "I2",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "blanc": 2174,
         "tortora": 2638,
@@ -2875,6 +3567,21 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "nodato": 2716,
+        "vanilla": 2716,
+        "coloroc": 3074,
+        "masai": 3074,
+        "tabacco": 3157,
+        "canaletto": 2848
+      }
+    },
+    {
+      "model": "KIN",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "nodato": 2604,
@@ -2883,6 +3590,21 @@
         "masai": 2962,
         "tabacco": 3045,
         "canaletto": 2736
+      }
+    },
+    {
+      "model": "KIN",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "nodato": 2819,
+        "vanilla": 2819,
+        "coloroc": 3318,
+        "masai": 3318,
+        "tabacco": 3380,
+        "canaletto": 3055
       }
     },
     {
@@ -2947,6 +3669,20 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "vanilla": 2841,
+        "coloroc": 3203,
+        "masai": 3203,
+        "tabacco": 3289,
+        "canaletto": 3025
+      }
+    },
+    {
+      "model": "KIN",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "vanilla": 2729,
@@ -2954,6 +3690,20 @@
         "masai": 3091,
         "tabacco": 3177,
         "canaletto": 2913
+      }
+    },
+    {
+      "model": "KIN",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "vanilla": 3019,
+        "coloroc": 3418,
+        "masai": 3418,
+        "tabacco": 3480,
+        "canaletto": 3268
       }
     },
     {
@@ -3026,6 +3776,23 @@
       "frame": "ng-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "nodato": 2716,
+        "vanilla": 2716,
+        "olmo": 2716,
+        "jazz": 2716,
+        "coloroc": 3074,
+        "masai": 3074,
+        "tabacco": 3157,
+        "canaletto": 2848
+      }
+    },
+    {
+      "model": "KIN",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "nodato": 2604,
@@ -3036,6 +3803,23 @@
         "masai": 2962,
         "tabacco": 3045,
         "canaletto": 2736
+      }
+    },
+    {
+      "model": "KIN",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "nodato": 2819,
+        "vanilla": 2819,
+        "olmo": 2819,
+        "jazz": 2819,
+        "coloroc": 3318,
+        "masai": 3318,
+        "tabacco": 3380,
+        "canaletto": 3055
       }
     },
     {
@@ -3111,6 +3895,23 @@
       "frame": "ng-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "nodato": 2841,
+        "vanilla": 2841,
+        "olmo": 2841,
+        "jazz": 2841,
+        "coloroc": 3203,
+        "masai": 3203,
+        "tabacco": 3289,
+        "canaletto": 3025
+      }
+    },
+    {
+      "model": "KIN",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "nodato": 2729,
@@ -3121,6 +3922,23 @@
         "masai": 3091,
         "tabacco": 3177,
         "canaletto": 2913
+      }
+    },
+    {
+      "model": "KIN",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "nodato": 3019,
+        "vanilla": 3019,
+        "olmo": 3019,
+        "jazz": 3019,
+        "coloroc": 3418,
+        "masai": 3418,
+        "tabacco": 3480,
+        "canaletto": 3268
       }
     },
     {
@@ -3202,26 +4020,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "nodato": 2520,
-        "vanilla": 2520,
-        "olmo": 2520,
-        "jazz": 2520,
-        "carruba": 2520,
-        "sesamo": 2520,
-        "coloroc": 2967,
-        "masai": 2967,
-        "tabacco": 2704,
-        "canaletto": 2659
-      }
-    },
-    {
-      "model": "KIN",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "nodato": 2520,
         "vanilla": 2520,
@@ -3285,6 +4084,21 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "nodato": 2812,
+        "vanilla": 2812,
+        "coloroc": 3170,
+        "masai": 3170,
+        "tabacco": 3253,
+        "canaletto": 2944
+      }
+    },
+    {
+      "model": "KV",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "nodato": 2700,
@@ -3293,6 +4107,21 @@
         "masai": 3058,
         "tabacco": 3141,
         "canaletto": 2832
+      }
+    },
+    {
+      "model": "KV",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "nodato": 2915,
+        "vanilla": 2915,
+        "coloroc": 3414,
+        "masai": 3414,
+        "tabacco": 3476,
+        "canaletto": 3151
       }
     },
     {
@@ -3357,6 +4186,20 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "vanilla": 2937,
+        "coloroc": 3299,
+        "masai": 3299,
+        "tabacco": 3385,
+        "canaletto": 3121
+      }
+    },
+    {
+      "model": "KV",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "vanilla": 2825,
@@ -3364,6 +4207,20 @@
         "masai": 3187,
         "tabacco": 3273,
         "canaletto": 3009
+      }
+    },
+    {
+      "model": "KV",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "vanilla": 3115,
+        "coloroc": 3514,
+        "masai": 3514,
+        "tabacco": 3576,
+        "canaletto": 3364
       }
     },
     {
@@ -3436,6 +4293,23 @@
       "frame": "ng-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "nodato": 2812,
+        "vanilla": 2812,
+        "olmo": 2812,
+        "jazz": 2812,
+        "coloroc": 3170,
+        "masai": 3170,
+        "tabacco": 3253,
+        "canaletto": 2944
+      }
+    },
+    {
+      "model": "KV",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "nodato": 2700,
@@ -3446,6 +4320,23 @@
         "masai": 3058,
         "tabacco": 3141,
         "canaletto": 2832
+      }
+    },
+    {
+      "model": "KV",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "nodato": 2915,
+        "vanilla": 2915,
+        "olmo": 2915,
+        "jazz": 2915,
+        "coloroc": 3414,
+        "masai": 3414,
+        "tabacco": 3476,
+        "canaletto": 3151
       }
     },
     {
@@ -3521,6 +4412,23 @@
       "frame": "ng-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "nodato": 2937,
+        "vanilla": 2937,
+        "olmo": 2937,
+        "jazz": 2937,
+        "coloroc": 3299,
+        "masai": 3299,
+        "tabacco": 3385,
+        "canaletto": 3121
+      }
+    },
+    {
+      "model": "KV",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "nodato": 2825,
@@ -3531,6 +4439,23 @@
         "masai": 3187,
         "tabacco": 3273,
         "canaletto": 3009
+      }
+    },
+    {
+      "model": "KV",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "nodato": 3115,
+        "vanilla": 3115,
+        "olmo": 3115,
+        "jazz": 3115,
+        "coloroc": 3514,
+        "masai": 3514,
+        "tabacco": 3576,
+        "canaletto": 3364
       }
     },
     {
@@ -3612,26 +4537,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "nodato": 2616,
-        "vanilla": 2616,
-        "olmo": 2616,
-        "jazz": 2616,
-        "carruba": 2616,
-        "sesamo": 2616,
-        "coloroc": 3063,
-        "masai": 3063,
-        "tabacco": 2800,
-        "canaletto": 2755
-      }
-    },
-    {
-      "model": "KV",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "nodato": 2616,
         "vanilla": 2616,
@@ -3683,18 +4589,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "jazz": 6306,
-        "canaletto": 6445
-      }
-    },
-    {
-      "model": "MILLED",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "jazz": 6306,
         "canaletto": 6445
@@ -3777,6 +4672,26 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 1894,
+        "tortora": 2329,
+        "soft": 2367,
+        "dark": 2676,
+        "metal": 2960,
+        "nodato": 2653,
+        "vanilla": 2653,
+        "coloroc": 3011,
+        "masai": 3011,
+        "tabacco": 3094,
+        "canaletto": 2785
+      }
+    },
+    {
+      "model": "ON",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 1782,
@@ -3790,6 +4705,26 @@
         "masai": 2899,
         "tabacco": 2982,
         "canaletto": 2673
+      }
+    },
+    {
+      "model": "ON",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 1993,
+        "tortora": 2460,
+        "soft": 2460,
+        "dark": 2839,
+        "metal": 3134,
+        "nodato": 2756,
+        "vanilla": 2756,
+        "coloroc": 3255,
+        "masai": 3255,
+        "tabacco": 3317,
+        "canaletto": 2992
       }
     },
     {
@@ -3874,6 +4809,25 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2066,
+        "tortora": 2742,
+        "soft": 2790,
+        "dark": 2956,
+        "metal": 3409,
+        "vanilla": 2778,
+        "coloroc": 3140,
+        "masai": 3140,
+        "tabacco": 3226,
+        "canaletto": 2962
+      }
+    },
+    {
+      "model": "ON",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 1954,
@@ -3886,6 +4840,25 @@
         "masai": 3028,
         "tabacco": 3114,
         "canaletto": 2850
+      }
+    },
+    {
+      "model": "ON",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2232,
+        "tortora": 2855,
+        "soft": 2904,
+        "dark": 3087,
+        "metal": 3552,
+        "vanilla": 2956,
+        "coloroc": 3355,
+        "masai": 3355,
+        "tabacco": 3417,
+        "canaletto": 3205
       }
     },
     {
@@ -3987,6 +4960,31 @@
       "frame": "ng-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 1894,
+        "tortora": 2329,
+        "soft": 2367,
+        "dark": 2676,
+        "metal": 2960,
+        "nodato": 2653,
+        "vanilla": 2653,
+        "olmo": 2653,
+        "jazz": 2653,
+        "coloroc": 3011,
+        "masai": 3011,
+        "tabacco": 3094,
+        "canaletto": 2785,
+        "moka": 1899,
+        "walnut": 1899,
+        "sabbia": 1899
+      }
+    },
+    {
+      "model": "ON",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 1782,
@@ -4005,6 +5003,31 @@
         "moka": 1787,
         "walnut": 1787,
         "sabbia": 1787
+      }
+    },
+    {
+      "model": "ON",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 1993,
+        "tortora": 2460,
+        "soft": 2460,
+        "dark": 2839,
+        "metal": 3134,
+        "nodato": 2756,
+        "vanilla": 2756,
+        "olmo": 2756,
+        "jazz": 2756,
+        "coloroc": 3255,
+        "masai": 3255,
+        "tabacco": 3317,
+        "canaletto": 2992,
+        "moka": 2029,
+        "walnut": 2029,
+        "sabbia": 2029
       }
     },
     {
@@ -4112,6 +5135,31 @@
       "frame": "ng-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2066,
+        "tortora": 2742,
+        "soft": 2790,
+        "dark": 2956,
+        "metal": 3409,
+        "nodato": 2778,
+        "vanilla": 2778,
+        "olmo": 2778,
+        "jazz": 2778,
+        "coloroc": 3140,
+        "masai": 3140,
+        "tabacco": 3226,
+        "canaletto": 2962,
+        "moka": 2259,
+        "walnut": 2259,
+        "sabbia": 2259
+      }
+    },
+    {
+      "model": "ON",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 1954,
@@ -4130,6 +5178,31 @@
         "moka": 2147,
         "walnut": 2147,
         "sabbia": 2147
+      }
+    },
+    {
+      "model": "ON",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2232,
+        "tortora": 2855,
+        "soft": 2904,
+        "dark": 3087,
+        "metal": 3552,
+        "nodato": 2956,
+        "vanilla": 2956,
+        "olmo": 2956,
+        "jazz": 2956,
+        "coloroc": 3355,
+        "masai": 3355,
+        "tabacco": 3417,
+        "canaletto": 3205,
+        "moka": 2382,
+        "walnut": 2382,
+        "sabbia": 2382
       }
     },
     {
@@ -4255,38 +5328,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "you": 1886,
-        "blanc": 1869,
-        "tortora": 2333,
-        "soft": 2380,
-        "dark": 2560,
-        "metal": 2650,
-        "glossy": 4106,
-        "nodato": 2457,
-        "vanilla": 2457,
-        "olmo": 2457,
-        "jazz": 2457,
-        "carruba": 2457,
-        "sesamo": 2457,
-        "coloroc": 2904,
-        "masai": 2904,
-        "tabacco": 2641,
-        "canaletto": 2596,
-        "moka": 2125,
-        "ghiaccio": 2125,
-        "otter": 2125,
-        "walnut": 2125,
-        "sabbia": 2125
-      }
-    },
-    {
-      "model": "ON",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "you": 1886,
         "blanc": 1869,
@@ -4412,12 +5454,38 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2569,
+        "soft": 3026,
+        "dark": 3261,
+        "metal": 3591
+      }
+    },
+    {
+      "model": "ONGA",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2457,
         "soft": 2914,
         "dark": 3149,
         "metal": 3479
+      }
+    },
+    {
+      "model": "ONGA",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2749,
+        "soft": 3241,
+        "dark": 3497,
+        "metal": 3841
       }
     },
     {
@@ -4471,6 +5539,17 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2706,
+        "soft": 3217
+      }
+    },
+    {
+      "model": "OPEN 01 PP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2594,
@@ -4508,6 +5587,17 @@
       "finishes": {
         "blanc": 1887,
         "soft": 2307
+      }
+    },
+    {
+      "model": "OPEN 01 PU",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2555,
+        "soft": 3066
       }
     },
     {
@@ -4559,6 +5649,17 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 3052,
+        "soft": 3385
+      }
+    },
+    {
+      "model": "OPEN 01 VP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2940,
@@ -4596,6 +5697,17 @@
       "finishes": {
         "blanc": 2217,
         "soft": 2495
+      }
+    },
+    {
+      "model": "OPEN 01 VU",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2906,
+        "soft": 3240
       }
     },
     {
@@ -4647,6 +5759,17 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2514,
+        "soft": 2912
+      }
+    },
+    {
+      "model": "OPEN 08 PP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2402,
@@ -4684,6 +5807,17 @@
       "finishes": {
         "blanc": 1760,
         "soft": 2164
+      }
+    },
+    {
+      "model": "OPEN 08 PU",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2399,
+        "soft": 2797
       }
     },
     {
@@ -4735,6 +5869,17 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2762,
+        "soft": 3160
+      }
+    },
+    {
+      "model": "OPEN 08 VP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2650,
@@ -4779,6 +5924,17 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2425,
+        "soft": 2753
+      }
+    },
+    {
+      "model": "OPEN 15 PP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2313,
@@ -4816,6 +5972,17 @@
       "finishes": {
         "blanc": 1814,
         "soft": 2088
+      }
+    },
+    {
+      "model": "OPEN 15 PU",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2425,
+        "soft": 2753
       }
     },
     {
@@ -4873,12 +6040,38 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2677,
+        "soft": 3118,
+        "dark": 3344,
+        "metal": 3662
+      }
+    },
+    {
+      "model": "OPEN G",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2565,
         "soft": 3006,
         "dark": 3232,
         "metal": 3550
+      }
+    },
+    {
+      "model": "OPEN G",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2872,
+        "soft": 3405,
+        "dark": 3658,
+        "metal": 3995
       }
     },
     {
@@ -4938,12 +6131,38 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2868,
+        "soft": 3385,
+        "dark": 3668,
+        "metal": 3986
+      }
+    },
+    {
+      "model": "OPEN G",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2756,
         "soft": 3273,
         "dark": 3556,
         "metal": 3874
+      }
+    },
+    {
+      "model": "OPEN G",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 3125,
+        "soft": 3695,
+        "dark": 4012,
+        "metal": 4350
       }
     },
     {
@@ -4997,6 +6216,17 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2432,
+        "soft": 2756
+      }
+    },
+    {
+      "model": "PALLADIO 121 PU",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2320,
@@ -5034,6 +6264,17 @@
       "finishes": {
         "blanc": 1816,
         "soft": 2049
+      }
+    },
+    {
+      "model": "PALLADIO 122 PP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2432,
+        "soft": 2756
       }
     },
     {
@@ -5091,12 +6332,38 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2474,
+        "soft": 2916,
+        "dark": 3195,
+        "metal": 3519
+      }
+    },
+    {
+      "model": "PURA",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2362,
         "soft": 2804,
         "dark": 3083,
         "metal": 3407
+      }
+    },
+    {
+      "model": "PURA",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2645,
+        "soft": 3119,
+        "dark": 3425,
+        "metal": 3763
       }
     },
     {
@@ -5156,12 +6423,38 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2713,
+        "soft": 3240,
+        "dark": 3466,
+        "metal": 3917
+      }
+    },
+    {
+      "model": "PURA",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2601,
         "soft": 3128,
         "dark": 3354,
         "metal": 3805
+      }
+    },
+    {
+      "model": "PURA",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2947,
+        "soft": 3532,
+        "dark": 3781,
+        "metal": 4119
       }
     },
     {
@@ -5221,20 +6514,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "blanc": 2696,
-        "soft": 3080,
-        "dark": 3269,
-        "metal": 3360
-      }
-    },
-    {
-      "model": "PURA",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "blanc": 2696,
         "soft": 3080,
@@ -5320,6 +6600,26 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2293,
+        "tortora": 2728,
+        "soft": 2766,
+        "dark": 3075,
+        "metal": 3359,
+        "nodato": 3052,
+        "vanilla": 3052,
+        "coloroc": 3410,
+        "masai": 3410,
+        "tabacco": 3493,
+        "canaletto": 3184
+      }
+    },
+    {
+      "model": "Q2",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2181,
@@ -5333,6 +6633,26 @@
         "masai": 3298,
         "tabacco": 3381,
         "canaletto": 3072
+      }
+    },
+    {
+      "model": "Q2",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2392,
+        "tortora": 2859,
+        "soft": 2859,
+        "dark": 3238,
+        "metal": 3533,
+        "nodato": 3155,
+        "vanilla": 3155,
+        "coloroc": 3654,
+        "masai": 3654,
+        "tabacco": 3716,
+        "canaletto": 3391
       }
     },
     {
@@ -5417,6 +6737,25 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2465,
+        "tortora": 3141,
+        "soft": 3189,
+        "dark": 3355,
+        "metal": 3808,
+        "vanilla": 3177,
+        "coloroc": 3539,
+        "masai": 3539,
+        "tabacco": 3625,
+        "canaletto": 3361
+      }
+    },
+    {
+      "model": "Q2",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2353,
@@ -5429,6 +6768,25 @@
         "masai": 3427,
         "tabacco": 3513,
         "canaletto": 3249
+      }
+    },
+    {
+      "model": "Q2",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2631,
+        "tortora": 3254,
+        "soft": 3303,
+        "dark": 3486,
+        "metal": 3951,
+        "vanilla": 3355,
+        "coloroc": 3754,
+        "masai": 3754,
+        "tabacco": 3816,
+        "canaletto": 3604
       }
     },
     {
@@ -5521,6 +6879,28 @@
       "frame": "ng-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2293,
+        "tortora": 2728,
+        "soft": 2766,
+        "dark": 3075,
+        "metal": 3359,
+        "nodato": 3052,
+        "vanilla": 3052,
+        "olmo": 3052,
+        "jazz": 3052,
+        "coloroc": 3410,
+        "masai": 3410,
+        "tabacco": 3493,
+        "canaletto": 3184
+      }
+    },
+    {
+      "model": "Q2",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2181,
@@ -5536,6 +6916,28 @@
         "masai": 3298,
         "tabacco": 3381,
         "canaletto": 3072
+      }
+    },
+    {
+      "model": "Q2",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2392,
+        "tortora": 2859,
+        "soft": 2859,
+        "dark": 3238,
+        "metal": 3533,
+        "nodato": 3155,
+        "vanilla": 3155,
+        "olmo": 3155,
+        "jazz": 3155,
+        "coloroc": 3654,
+        "masai": 3654,
+        "tabacco": 3716,
+        "canaletto": 3391
       }
     },
     {
@@ -5631,6 +7033,28 @@
       "frame": "ng-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2465,
+        "tortora": 3141,
+        "soft": 3189,
+        "dark": 3355,
+        "metal": 3808,
+        "nodato": 3177,
+        "vanilla": 3177,
+        "olmo": 3177,
+        "jazz": 3177,
+        "coloroc": 3539,
+        "masai": 3539,
+        "tabacco": 3625,
+        "canaletto": 3361
+      }
+    },
+    {
+      "model": "Q2",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2353,
@@ -5646,6 +7070,28 @@
         "masai": 3427,
         "tabacco": 3513,
         "canaletto": 3249
+      }
+    },
+    {
+      "model": "Q2",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2631,
+        "tortora": 3254,
+        "soft": 3303,
+        "dark": 3486,
+        "metal": 3951,
+        "nodato": 3355,
+        "vanilla": 3355,
+        "olmo": 3355,
+        "jazz": 3355,
+        "coloroc": 3754,
+        "masai": 3754,
+        "tabacco": 3816,
+        "canaletto": 3604
       }
     },
     {
@@ -5747,31 +7193,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "blanc": 2268,
-        "tortora": 2732,
-        "soft": 2779,
-        "dark": 2959,
-        "metal": 3049,
-        "nodato": 2856,
-        "vanilla": 2856,
-        "olmo": 2856,
-        "jazz": 2856,
-        "carruba": 2856,
-        "sesamo": 2856,
-        "coloroc": 3303,
-        "masai": 3303,
-        "tabacco": 3040,
-        "canaletto": 2995
-      }
-    },
-    {
-      "model": "Q2",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "blanc": 2268,
         "tortora": 2732,
@@ -5855,6 +7277,26 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2493,
+        "tortora": 2928,
+        "soft": 2966,
+        "dark": 3275,
+        "metal": 3559,
+        "nodato": 3252,
+        "vanilla": 3252,
+        "coloroc": 3610,
+        "masai": 3610,
+        "tabacco": 3693,
+        "canaletto": 3384
+      }
+    },
+    {
+      "model": "Q3",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2381,
@@ -5868,6 +7310,26 @@
         "masai": 3498,
         "tabacco": 3581,
         "canaletto": 3272
+      }
+    },
+    {
+      "model": "Q3",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2592,
+        "tortora": 3059,
+        "soft": 3059,
+        "dark": 3438,
+        "metal": 3733,
+        "nodato": 3355,
+        "vanilla": 3355,
+        "coloroc": 3854,
+        "masai": 3854,
+        "tabacco": 3916,
+        "canaletto": 3591
       }
     },
     {
@@ -5952,6 +7414,25 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2665,
+        "tortora": 3341,
+        "soft": 3389,
+        "dark": 3555,
+        "metal": 4008,
+        "vanilla": 3377,
+        "coloroc": 3739,
+        "masai": 3739,
+        "tabacco": 3825,
+        "canaletto": 3561
+      }
+    },
+    {
+      "model": "Q3",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2553,
@@ -5964,6 +7445,25 @@
         "masai": 3627,
         "tabacco": 3713,
         "canaletto": 3449
+      }
+    },
+    {
+      "model": "Q3",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2831,
+        "tortora": 3454,
+        "soft": 3503,
+        "dark": 3686,
+        "metal": 4151,
+        "vanilla": 3555,
+        "coloroc": 3954,
+        "masai": 3954,
+        "tabacco": 4016,
+        "canaletto": 3804
       }
     },
     {
@@ -6056,6 +7556,28 @@
       "frame": "ng-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2493,
+        "tortora": 2928,
+        "soft": 2966,
+        "dark": 3275,
+        "metal": 3559,
+        "nodato": 3252,
+        "vanilla": 3252,
+        "olmo": 3252,
+        "jazz": 3252,
+        "coloroc": 3610,
+        "masai": 3610,
+        "tabacco": 3693,
+        "canaletto": 3384
+      }
+    },
+    {
+      "model": "Q3",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2381,
@@ -6071,6 +7593,28 @@
         "masai": 3498,
         "tabacco": 3581,
         "canaletto": 3272
+      }
+    },
+    {
+      "model": "Q3",
+      "frame": "ng-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2592,
+        "tortora": 3059,
+        "soft": 3059,
+        "dark": 3438,
+        "metal": 3733,
+        "nodato": 3355,
+        "vanilla": 3355,
+        "olmo": 3355,
+        "jazz": 3355,
+        "coloroc": 3854,
+        "masai": 3854,
+        "tabacco": 3916,
+        "canaletto": 3591
       }
     },
     {
@@ -6166,6 +7710,28 @@
       "frame": "ng-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2665,
+        "tortora": 3341,
+        "soft": 3389,
+        "dark": 3555,
+        "metal": 4008,
+        "nodato": 3377,
+        "vanilla": 3377,
+        "olmo": 3377,
+        "jazz": 3377,
+        "coloroc": 3739,
+        "masai": 3739,
+        "tabacco": 3825,
+        "canaletto": 3561
+      }
+    },
+    {
+      "model": "Q3",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2553,
@@ -6181,6 +7747,28 @@
         "masai": 3627,
         "tabacco": 3713,
         "canaletto": 3449
+      }
+    },
+    {
+      "model": "Q3",
+      "frame": "ng-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2831,
+        "tortora": 3454,
+        "soft": 3503,
+        "dark": 3686,
+        "metal": 4151,
+        "nodato": 3555,
+        "vanilla": 3555,
+        "olmo": 3555,
+        "jazz": 3555,
+        "coloroc": 3954,
+        "masai": 3954,
+        "tabacco": 4016,
+        "canaletto": 3804
       }
     },
     {
@@ -6282,31 +7870,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "blanc": 2468,
-        "tortora": 2932,
-        "soft": 2979,
-        "dark": 3159,
-        "metal": 3249,
-        "nodato": 3056,
-        "vanilla": 3056,
-        "olmo": 3056,
-        "jazz": 3056,
-        "carruba": 3056,
-        "sesamo": 3056,
-        "coloroc": 3503,
-        "masai": 3503,
-        "tabacco": 3240,
-        "canaletto": 3195
-      }
-    },
-    {
-      "model": "Q3",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "blanc": 2468,
         "tortora": 2932,
@@ -6372,12 +7936,38 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2474,
+        "soft": 2916,
+        "dark": 3195,
+        "metal": 3519
+      }
+    },
+    {
+      "model": "QUADRO",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2362,
         "soft": 2804,
         "dark": 3083,
         "metal": 3407
+      }
+    },
+    {
+      "model": "QUADRO",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2645,
+        "soft": 3119,
+        "dark": 3425,
+        "metal": 3763
       }
     },
     {
@@ -6437,12 +8027,38 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2713,
+        "soft": 3240,
+        "dark": 3466,
+        "metal": 3917
+      }
+    },
+    {
+      "model": "QUADRO",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2601,
         "soft": 3128,
         "dark": 3354,
         "metal": 3805
+      }
+    },
+    {
+      "model": "QUADRO",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2947,
+        "soft": 3532,
+        "dark": 3781,
+        "metal": 4119
       }
     },
     {
@@ -6502,20 +8118,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "blanc": 2696,
-        "soft": 3080,
-        "dark": 3269,
-        "metal": 3360
-      }
-    },
-    {
-      "model": "QUADRO",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "blanc": 2696,
         "soft": 3080,
@@ -6577,6 +8180,18 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2984,
+        "soft": 3583,
+        "metal": 4244
+      }
+    },
+    {
+      "model": "RIALTO PP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2872,
@@ -6625,6 +8240,18 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 3091,
+        "soft": 3689,
+        "metal": 4350
+      }
+    },
+    {
+      "model": "RIALTO PPP",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2979,
@@ -6666,6 +8293,18 @@
         "blanc": 2201,
         "soft": 2686,
         "metal": 3221
+      }
+    },
+    {
+      "model": "RIALTO PU",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2984,
+        "soft": 3583,
+        "metal": 4244
       }
     },
     {
@@ -6784,6 +8423,24 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2691,
+        "soft": 3147,
+        "dark": 3358,
+        "nodato": 3491,
+        "vanilla": 3491,
+        "coloroc": 3808,
+        "masai": 3808,
+        "tabacco": 4130,
+        "canaletto": 3701
+      }
+    },
+    {
+      "model": "RVU (TR)",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2579,
@@ -6795,6 +8452,24 @@
         "masai": 3696,
         "tabacco": 4018,
         "canaletto": 3589
+      }
+    },
+    {
+      "model": "RVU (TR)",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2884,
+        "soft": 3377,
+        "dark": 3607,
+        "nodato": 3748,
+        "vanilla": 3748,
+        "coloroc": 4093,
+        "masai": 4093,
+        "tabacco": 4421,
+        "canaletto": 3969
       }
     },
     {
@@ -6862,6 +8537,20 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 3058,
+        "soft": 3519,
+        "vanilla": 3887,
+        "coloroc": 4203,
+        "masai": 4203
+      }
+    },
+    {
+      "model": "RVU G (TR)",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2946,
@@ -6869,6 +8558,20 @@
         "vanilla": 3775,
         "coloroc": 4091,
         "masai": 4091
+      }
+    },
+    {
+      "model": "RVU G (TR)",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 3302,
+        "soft": 3799,
+        "vanilla": 4197,
+        "coloroc": 4543,
+        "masai": 4543
       }
     },
     {
@@ -6932,12 +8635,38 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2474,
+        "soft": 2916,
+        "dark": 3195,
+        "metal": 3519
+      }
+    },
+    {
+      "model": "TRATTO",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2362,
         "soft": 2804,
         "dark": 3083,
         "metal": 3407
+      }
+    },
+    {
+      "model": "TRATTO",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2645,
+        "soft": 3119,
+        "dark": 3425,
+        "metal": 3763
       }
     },
     {
@@ -6997,12 +8726,38 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2713,
+        "soft": 3240,
+        "dark": 3466,
+        "metal": 3917
+      }
+    },
+    {
+      "model": "TRATTO",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2601,
         "soft": 3128,
         "dark": 3354,
         "metal": 3805
+      }
+    },
+    {
+      "model": "TRATTO",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2947,
+        "soft": 3532,
+        "dark": 3781,
+        "metal": 4119
       }
     },
     {
@@ -7062,20 +8817,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "blanc": 2696,
-        "soft": 3080,
-        "dark": 3269,
-        "metal": 3360
-      }
-    },
-    {
-      "model": "TRATTO",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "blanc": 2696,
         "soft": 3080,
@@ -7140,12 +8882,38 @@
       "frame": "wooden-frame",
       "thickness": "45mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2474,
+        "soft": 2916,
+        "dark": 3195,
+        "metal": 3519
+      }
+    },
+    {
+      "model": "VENEZIA",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2362,
         "soft": 2804,
         "dark": 3083,
         "metal": 3407
+      }
+    },
+    {
+      "model": "VENEZIA",
+      "frame": "wooden-frame",
+      "thickness": "45mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2645,
+        "soft": 3119,
+        "dark": 3425,
+        "metal": 3763
       }
     },
     {
@@ -7205,12 +8973,38 @@
       "frame": "wooden-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
+      "height": "between-2400-2700-height",
+      "finishes": {
+        "blanc": 2713,
+        "soft": 3240,
+        "dark": 3466,
+        "metal": 3917
+      }
+    },
+    {
+      "model": "VENEZIA",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
       "height": "2700-height",
       "finishes": {
         "blanc": 2601,
         "soft": 3128,
         "dark": 3354,
         "metal": 3805
+      }
+    },
+    {
+      "model": "VENEZIA",
+      "frame": "wooden-frame",
+      "thickness": "60mm",
+      "width": "less-than-900mm",
+      "height": "between-2700-3000-height",
+      "finishes": {
+        "blanc": 2947,
+        "soft": 3532,
+        "dark": 3781,
+        "metal": 4119
       }
     },
     {
@@ -7264,18 +9058,7 @@
       "frame": "secret-frame",
       "thickness": "60mm",
       "width": "less-than-900mm",
-      "height": "2700-height",
-      "finishes": {
-        "jazz": 6306,
-        "canaletto": 6445
-      }
-    },
-    {
-      "model": "WAVE",
-      "frame": "secret-frame",
-      "thickness": "60mm",
-      "width": "less-than-900mm",
-      "height": "3000-height",
+      "height": "2410-to-3000-height",
       "finishes": {
         "jazz": 6306,
         "canaletto": 6445
@@ -7286,8 +9069,7 @@
     "2100-height": 148,
     "between-2100-2400-height": 148,
     "2400-height": 148,
-    "2700-height": 188,
-    "3000-height": 188,
+    "2410-to-3000-height": 188,
     "3010-to-3200-height": 207,
     "3210-to-4000-height": 275
   },
@@ -7296,15 +9078,20 @@
       "2100-height": 104,
       "between-2100-2400-height": 123,
       "2400-height": 123,
+      "between-2400-2700-height": 171,
       "2700-height": 171,
+      "between-2700-3000-height": 171,
       "3000-height": 171
     },
     "60mm": {
       "2100-height": 237,
       "between-2100-2400-height": 237,
       "2400-height": 237,
+      "between-2400-2700-height": 375,
       "2700-height": 375,
+      "between-2700-3000-height": 375,
       "3000-height": 375,
+      "2410-to-3000-height": 375,
       "3010-to-3200-height": 375,
       "3210-to-4000-height": 375
     }
