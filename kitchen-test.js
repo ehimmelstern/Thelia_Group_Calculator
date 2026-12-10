@@ -29,8 +29,6 @@
   const RATE = {
     usd: typeof dollarConversionRate !== 'undefined' ? dollarConversionRate : 1.17,
     duty: typeof customDutiesRate !== 'undefined' ? customDutiesRate : 0.10,
-    low: typeof bufferLOW !== 'undefined' ? bufferLOW : 1.15,
-    high: typeof bufferHIGH !== 'undefined' ? bufferHIGH : 1.3,
   };
 
   const WALLS = {
@@ -60,7 +58,6 @@
     layout: 'L',
     island: { on: false, len: 72 },
     level: 0,
-    buffer: true,
     depthFilter: 'std',
     style: 'handles',
     counter: 'none',
@@ -295,12 +292,12 @@
     const cabinetEUR = cabinets + toeKick + profiles + islandPanel;
     const surfaceEUR = counter + splash;
     const m = multipliers(), f = discountFactor();
-    const bLow = state.buffer ? RATE.low : 1, bHigh = state.buffer ? RATE.high : 1;
-    const cabLow = cabinetEUR * bLow * m.cab * f, cabHigh = cabinetEUR * bHigh * m.cab * f;
+    // Exact list pricing: no customization range (unlike the Kitchen tab's per-inch estimate).
+    const cabLow = cabinetEUR * m.cab * f, cabHigh = cabLow;
     const surface = surfaceEUR * m.small * f;
     const dutyFactor = 0.5 * 0.95 * RATE.duty * RATE.usd; // same formula as the Kitchen tab
-    const dutyLow = (cabinetEUR * bLow + surfaceEUR) * dutyFactor;
-    const dutyHigh = (cabinetEUR * bHigh + surfaceEUR) * dutyFactor;
+    const dutyLow = (cabinetEUR + surfaceEUR) * dutyFactor;
+    const dutyHigh = dutyLow;
     const inEuro = state.dealer === 'none';
     return {
       ready: !!t, lines, lin, floorInches, counterSq, splashSq, islandRun,
@@ -668,19 +665,17 @@
     const u = T.unit;
     const rows = [];
     rows.push(row('Cabinets', range(T.cabLow, T.cabHigh)));
-    rows.push(sub('Cabinets at list price', money(u(T.euro.cabinets), sym)));
+    rows.push(sub('Cabinet units', money(u(T.euro.cabinets), sym)));
     if (T.euro.toeKick) rows.push(sub(`Toe kick (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.toeKick), sym)));
     if (T.euro.profiles) rows.push(sub(`Profiles (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.profiles), sym)));
     if (T.euro.islandPanel) rows.push(sub(`Island back panel (${inch(T.islandRun)} × 30")`, money(u(T.euro.islandPanel), sym)));
-    if (state.buffer) rows.push(sub(`Customization range (+${Math.round((RATE.low - 1) * 100)}–${Math.round((RATE.high - 1) * 100)}%)`, 'included above'));
     if (state.style === 'handles' && T.lines.some(l => l.d.prices)) rows.push(sub('Handles', 'not included'));
     rows.push(row('Countertop & Backsplash', money(T.surface, sym)));
     if (T.counterSq && state.counter !== 'none') rows.push(sub(`Countertop ${Math.round(T.counterSq).toLocaleString()} sq in`, ''));
     if (T.splashSq && state.splash !== 'none') rows.push(sub(`Backsplash ${Math.round(T.splashSq).toLocaleString()} sq in`, ''));
     if (T.f < 1) rows.push(row('Additional discount', `${r1((1 - T.f) * 100)}% applied`));
-    rows.push(row(T.inEuro ? 'Est. Custom Duties (not in € total)' : 'Estimated Custom Duties', `$${Math.round(T.dutyLow).toLocaleString()} – $${Math.round(T.dutyHigh).toLocaleString()}`));
+    rows.push(row(T.inEuro ? 'Est. Custom Duties (not in € total)' : 'Estimated Custom Duties', `$${Math.round(T.dutyLow).toLocaleString()}`));
     $('kt-breakdown').innerHTML = rows.join('');
-    $('kt-range-note').style.display = state.buffer ? '' : 'none';
 
     // size card
     const walls = activeWalls();
@@ -924,8 +919,6 @@
 
     const depthSel = $('kt-depth'); depthSel.value = state.depthFilter;
     depthSel.addEventListener('change', () => { state.depthFilter = depthSel.value; renderCatalog(); save(); });
-    const buf = $('kt-buffer'); buf.checked = state.buffer;
-    buf.addEventListener('change', () => { state.buffer = buf.checked; renderAll(); });
     const search = $('kt-search'); search.value = state.filter.q;
     search.addEventListener('input', () => { state.filter.q = search.value; renderCatalog(); });
     $('kt-chips').addEventListener('click', e => {
