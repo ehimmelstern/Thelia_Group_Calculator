@@ -1,0 +1,1005 @@
+// ==================================================================================================
+// KITCHEN (TEST) PLANNER
+// A visual, drag-and-drop kitchen planner. Self-contained: it only reads the shared price data
+// (data/kitchen.json via PriceData) and the shared rates from script.js, and never changes the
+// variables, inputs or results of any other tab.
+//   - Cabinet catalog (sizes):  data/kitchen-test.json   (PLACEHOLDER list for now)
+//   - Cabinet prices:           data/kitchen.json         (same per-inch rates as the Kitchen tab)
+// All lengths are in inches.
+// ==================================================================================================
+(function () {
+  'use strict';
+
+  const ROOT_ID = 'kitchen-test-calculator';
+  const root = document.getElementById(ROOT_ID);
+  if (!root) return;
+
+  // Keep this tab's inputs from triggering the other calculators' page-wide input listeners.
+  ['input', 'change'].forEach(evt => root.addEventListener(evt, e => e.stopPropagation()));
+
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = 'thelia-kitchen-test-plan-v1';
+  const SNAP_IN = 6;            // snap when an edge is within this many inches
+  const CORNER_STRIP_IN = 23.6; // depth of the band along a wall used to detect corner overlaps (standard base depth)
+  const ISLAND_DEPTH_IN = 36;   // footprint depth of the island on the floor plan
+
+  // Shared rates from script.js (with safe fallbacks).
+  const RATE = {
+    usd: typeof dollarConversionRate !== 'undefined' ? dollarConversionRate : 1.17,
+    duty: typeof customDutiesRate !== 'undefined' ? customDutiesRate : 0.10,
+    low: typeof bufferLOW !== 'undefined' ? bufferLOW : 1.15,
+    high: typeof bufferHIGH !== 'undefined' ? bufferHIGH : 1.3,
+  };
+
+  const WALLS = {
+    w1: { name: 'Wall A', side: 'back wall' },
+    w2: { name: 'Wall B', side: 'left wall' },
+    w3: { name: 'Wall C', side: 'right wall' },
+    w4: { name: 'Wall D', side: 'front wall' },
+    island: { name: 'Island', side: 'kitchen side' },
+  };
+  const LAYOUTS = [
+    { id: 'single', label: 'Single wall', walls: ['w1'] },
+    { id: 'galley', label: 'Galley', walls: ['w1', 'w4'] },
+    { id: 'L', label: 'L-shape', walls: ['w1', 'w2'] },
+    { id: 'U', label: 'U-shape', walls: ['w1', 'w2', 'w3'] },
+  ];
+  const WALL_ORDER = ['w2', 'w1', 'w3', 'w4', 'island'];
+
+  // ---------------------------------------------------------------- state
+  let catalog = null;           // data/kitchen-test.json
+  let byId = {};
+  let kitchenReady = false;
+  let uidCounter = 1;
+  const history = [];
+
+  const defaults = () => ({
+    room: { w: 144, d: 120, h: 108 },
+    layout: 'L',
+    island: { on: false, len: 72 },
+    level: 0,
+    style: 'handles',
+    counter: 'none',
+    splash: 'none',
+    splashH: 18,
+    dealer: 'retail',
+    discount: 0,
+    snap: true,
+    items: [],
+    activeWall: 'w1',
+    selected: null,
+    filter: { q: '', cat: 'all' },
+  });
+  let state = defaults();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && Array.isArray(saved.items)) {
+      state = Object.assign(defaults(), saved, { selected: null });
+      state.items.forEach(it => { uidCounter = Math.max(uidCounter, (it.uid || 0) + 1); });
+    }
+  } catch (e) { /* ignore a bad saved plan */ }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ }
+  }
+  function pushHistory() {
+    history.push(JSON.stringify(state.items));
+    if (history.length > 100) history.shift();
+  }
+
+  // ---------------------------------------------------------------- helpers
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const r1 = v => Math.round(v * 10) / 10;
+  const inch = v => `${r1(v)}"`;
+  function ftin(v) {
+    const t = Math.round(v * 2) / 2;
+    let ft = Math.floor(t / 12), i = r1(t - ft * 12);
+    if (i >= 12) { ft += 1; i = 0; }
+    return `${ft}' ${i}"`;
+  }
+  function money(v, sym) {
+    const n = Math.round(v);
+    return `${sym}${n.toLocaleString('en-US')}`;
+  }
+  function itemDef(it) { return byId[it.id]; }
+  function activeWalls() {
+    const lay = LAYOUTS.find(l => l.id === state.layout) || LAYOUTS[0];
+    const ws = lay.walls.slice();
+    if (state.island.on) ws.push('island');
+    return WALL_ORDER.filter(w => ws.includes(w));
+  }
+  function wallLength(w) {
+    if (w === 'w1' || w === 'w4') return state.room.w;
+    if (w === 'w2' || w === 'w3') return state.room.d;
+    return state.island.len;
+  }
+  const wallTitle = w => `${WALLS[w].name} (${WALLS[w].side})`;
+  const isCabinet = d => d.category !== 'room';
+  const isFloorCabinet = d => isCabinet(d) && d.bottomIn === 0 && d.rate !== 'none';
+  const top = d => d.bottomIn + d.heightIn;
+  const vOverlap = (a, b) => a.bottomIn < top(b) - 0.01 && b.bottomIn < top(a) - 0.01;
+
+  function allowedOn(d, wall) {
+    if (wall !== 'island') return true;
+    return d.bottomIn === 0 && d.heightIn <= 40 && d.category !== 'room' && d.category !== 'corner';
+  }
+
+  // Footprint of a placed item in room coordinates (x to the right, y down, origin = back-left corner).
+  function footprint(it) {
+    const d = itemDef(it); const W = state.room.w, D = state.room.d;
+    const w = d.widthIn, dep = d.depthIn, x = it.x;
+    switch (it.wall) {
+      case 'w1': return { x: x, y: 0, w: w, h: dep };
+      case 'w2': return { x: 0, y: D - x - w, w: dep, h: w };
+      case 'w3': return { x: W - dep, y: x, w: dep, h: w };
+      case 'w4': return { x: W - x - w, y: D - dep, w: w, h: dep };
+      default: {
+        const ix = (W - state.island.len) / 2, iy = D / 2 - ISLAND_DEPTH_IN / 2;
+        return { x: ix + x, y: iy, w: w, h: Math.min(dep, ISLAND_DEPTH_IN) };
+      }
+    }
+  }
+  // Band along a wall (room coordinates) and the projection back onto the wall's elevation.
+  function wallStrip(w) {
+    const W = state.room.w, D = state.room.d, s = CORNER_STRIP_IN;
+    switch (w) {
+      case 'w1': return { x: 0, y: 0, w: W, h: s };
+      case 'w2': return { x: 0, y: 0, w: s, h: D };
+      case 'w3': return { x: W - s, y: 0, w: s, h: D };
+      case 'w4': return { x: 0, y: D - s, w: W, h: s };
+      default: return null;
+    }
+  }
+  function projectToWall(w, r) {
+    const W = state.room.w, D = state.room.d;
+    switch (w) {
+      case 'w1': return [r.x, r.x + r.w];
+      case 'w2': return [D - (r.y + r.h), D - r.y];
+      case 'w3': return [r.y, r.y + r.h];
+      case 'w4': return [W - (r.x + r.w), W - r.x];
+      default: return null;
+    }
+  }
+  function intersect(a, b) {
+    const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y);
+    const x2 = Math.min(a.x + a.w, b.x + b.w), y2 = Math.min(a.y + a.h, b.y + b.h);
+    return (x2 - x > 0.05 && y2 - y > 0.05) ? { x, y, w: x2 - x, h: y2 - y } : null;
+  }
+
+  // Corner zones: parts of this wall already taken by cabinets standing on a neighbouring wall.
+  function cornerZones(w) {
+    const strip = wallStrip(w);
+    if (!strip) return [];
+    const walls = activeWalls();
+    const zones = [];
+    state.items.forEach(it => {
+      if (it.wall === w || it.wall === 'island' || !walls.includes(it.wall)) return;
+      const d = itemDef(it);
+      if (!d || !isCabinet(d)) return;
+      const hit = intersect(footprint(it), strip);
+      if (!hit) return;
+      const [a, b] = projectToWall(w, hit);
+      zones.push({ x: a, w: b - a, bottomIn: d.bottomIn, heightIn: d.heightIn, from: it.wall, uid: it.uid });
+    });
+    return zones;
+  }
+
+  // Everything on wall `w` that a cabinet shaped like `d` may not overlap.
+  function blockers(w, d, excludeUid) {
+    const list = [];
+    state.items.forEach(it => {
+      if (it.wall !== w || it.uid === excludeUid) return;
+      const o = itemDef(it);
+      if (o && vOverlap(o, d)) list.push({ a: it.x, b: it.x + o.widthIn });
+    });
+    cornerZones(w).forEach(z => { if (z.uid !== excludeUid && vOverlap(z, d)) list.push({ a: z.x, b: z.x + z.w }); });
+    return list;
+  }
+  const collides = (x, wd, list) => list.some(k => x < k.b - 0.05 && k.a < x + wd - 0.05);
+
+  // Snap to nearby edges, then move to the nearest spot that does not overlap anything.
+  function placeOnWall(w, d, rawX, excludeUid, snap) {
+    const L = wallLength(w), wd = d.widthIn;
+    let x = rawX;
+    if (snap) {
+      const edges = [0, L];
+      state.items.forEach(it => {
+        if (it.wall !== w || it.uid === excludeUid) return;
+        const o = itemDef(it); if (!o) return;
+        edges.push(it.x, it.x + o.widthIn);
+      });
+      cornerZones(w).forEach(z => { if (z.uid !== excludeUid) edges.push(z.x, z.x + z.w); });
+      let best = null;
+      edges.forEach(e => {
+        [[e, Math.abs(rawX - e)], [e - wd, Math.abs(rawX + wd - e)]].forEach(([cx, dist]) => {
+          if (dist <= SNAP_IN && (!best || dist < best.dist)) best = { x: cx, dist };
+        });
+      });
+      if (best) x = best.x;
+    }
+    const list = blockers(w, d, excludeUid);
+    const cands = [x];
+    list.forEach(k => { cands.push(k.b, k.a - wd); });
+    cands.push(0, L - wd);
+    const ok = cands.filter(c => c >= -0.01 && !collides(c, wd, list));
+    const inside = ok.filter(c => c + wd <= L + 0.05);
+    const pool = inside.length ? inside : ok;
+    if (!pool.length) return null;
+    pool.sort((p, q) => Math.abs(p - x) - Math.abs(q - x));
+    return { x: Math.max(0, r1(pool[0])), fits: pool[0] + wd <= L + 0.05 };
+  }
+
+  // Where a click-to-add cabinet goes: right after the last cabinet in its row.
+  function appendPosition(w, d) {
+    const list = blockers(w, d, null);
+    const end = list.reduce((m, k) => Math.max(m, k.b), 0);
+    const p = placeOnWall(w, d, end, null, false);
+    if (p && p.fits) return p;
+    return placeOnWall(w, d, 0, null, false);
+  }
+
+  // ---------------------------------------------------------------- pricing
+  function pricingTable() {
+    if (!kitchenReady) return null;
+    return state.style === 'profiles' ? pricingProfiles : pricingHandles; // from data/kitchen.json
+  }
+  function levelOf(it) { return (it && it.level !== undefined && it.level !== null && it.level !== '') ? +it.level : +state.level; }
+  // Catalog (EUR) price of one cabinet.
+  function itemEuro(d, wall, level) {
+    const t = pricingTable();
+    if (!t || d.rate === 'none') return 0;
+    const key = (wall === 'island' && d.rate === 'base') ? 'islandBase' : d.rate;
+    const arr = t[key];
+    if (!arr) return 0;
+    const v = arr[level] || 0;
+    return d.perInch ? v * d.widthIn : v;
+  }
+  function multipliers() {
+    const dealer = state.dealer;
+    const big = (typeof dealerMultipliersNovacucina !== 'undefined' && dealerMultipliersNovacucina) || {};
+    const small = (typeof smallerMultipliersNovacucina !== 'undefined' && smallerMultipliersNovacucina) || {};
+    return { cab: big[dealer] ?? 1, small: small[dealer] ?? 1, sym: dealer === 'none' ? '€' : '$' };
+  }
+  const discountFactor = () => 1 - Math.min(100, Math.max(0, +state.discount || 0)) / 100;
+
+  function computeTotals() {
+    const walls = activeWalls();
+    const placed = state.items.filter(it => walls.includes(it.wall) && itemDef(it));
+    const dims = catalog ? catalog.dimensions : { countertopDepthIn: 25.6, islandBackPanelHeightIn: 30 };
+    let cabinets = 0, floorInches = 0, counterRun = 0, splashRun = 0, islandRun = 0;
+    const lin = { base: 0, wall: 0, tall: 0, stack: 0 };
+    const lines = [];
+    placed.forEach(it => {
+      const d = itemDef(it);
+      const eur = itemEuro(d, it.wall, levelOf(it));
+      cabinets += eur;
+      if (isFloorCabinet(d)) floorInches += d.widthIn;
+      if (d.countertop) { counterRun += d.widthIn; if (it.wall !== 'island') splashRun += d.widthIn; }
+      if (it.wall === 'island' && isCabinet(d)) islandRun += d.widthIn;
+      if (isCabinet(d)) {
+        const k = d.category === 'tall' || d.kind === 'corner-tall' ? 'tall' : d.category === 'wall' ? 'wall' : d.category === 'stack' ? 'stack' : (d.bottomIn === 0 ? 'base' : null);
+        if (k) lin[k] += d.widthIn;
+      }
+      lines.push({ it, d, eur });
+    });
+    const t = pricingTable();
+    const lvl = +state.level;
+    const toeKick = kitchenReady ? Math.ceil(floorInches * 1.2) * toekickPrice : 0;
+    const profiles = kitchenReady && state.style === 'profiles' ? Math.ceil(floorInches * 1.2) * profilePrice : 0;
+    const islandPanel = kitchenReady && islandRun > 0 ? islandRun * dims.islandBackPanelHeightIn * (fridgePanels[lvl] || 0) : 0;
+    const counterSq = counterRun * dims.countertopDepthIn;
+    const counter = kitchenReady && state.counter !== 'none' ? counterSq * (countertopPrices[state.counter] || 0) : 0;
+    const splashSq = splashRun * (+state.splashH || 0);
+    const splash = kitchenReady && state.splash !== 'none' ? splashSq * (backsplashPrices[state.splash] || 0) : 0;
+
+    const cabinetEUR = cabinets + toeKick + profiles + islandPanel;
+    const surfaceEUR = counter + splash;
+    const m = multipliers(), f = discountFactor();
+    const cabLow = cabinetEUR * RATE.low * m.cab * f, cabHigh = cabinetEUR * RATE.high * m.cab * f;
+    const surface = surfaceEUR * m.small * f;
+    const dutyFactor = 0.5 * 0.95 * RATE.duty * RATE.usd; // same formula as the Kitchen tab
+    const dutyLow = (cabinetEUR * RATE.low + surfaceEUR) * dutyFactor;
+    const dutyHigh = (cabinetEUR * RATE.high + surfaceEUR) * dutyFactor;
+    const inEuro = state.dealer === 'none';
+    return {
+      ready: !!t, lines, lin, floorInches, counterSq, splashSq, islandRun,
+      euro: { cabinets, toeKick, profiles, islandPanel, counter, splash },
+      m, f, cabLow, cabHigh, surface, dutyLow, dutyHigh, inEuro,
+      totalLow: cabLow + surface + (inEuro ? 0 : dutyLow),
+      totalHigh: cabHigh + surface + (inEuro ? 0 : dutyHigh),
+      unit: eur => eur * m.cab * f, // shown per line, before the customization range
+    };
+  }
+
+  // ---------------------------------------------------------------- drawing (elevation)
+  const COLORS = {
+    front: '#f3eee6', frontStroke: '#5b4d43', carcass: '#d9d1c6', toe: '#3b3430', appliance: '#c8ccd2',
+    applianceDark: '#59606a', glass: '#cfe6f3', select: '#E1B12C', bad: '#c0392b',
+  };
+  const COUNTER_COLORS = { none: '#d7d2ca', fenix: '#3d3d3d', glass: '#bcd4dc', granite: '#8a8580', quartz: '#ece9e4', laminate: '#c9b79c', porcelain: '#e3dfd8', stainless: '#b5b9bd' };
+
+  // Returns SVG markup for one cabinet. Coordinates: x, y in inches with y measured up from the floor;
+  // Y() converts to SVG space.
+  function cabinetSVG(d, x, Y, opts) {
+    const b = d.bottomIn, w = d.widthIn, h = d.heightIn;
+    const k = d.kind, style = state.style;
+    const toe = (d.bottomIn === 0 && isCabinet(d) && !['range', 'fridge'].includes(k)) ? 4.7 : 0;
+    const s = [];
+    const rect = (rx, ry, rw, rh, fill, extra) =>
+      s.push(`<rect x="${rx}" y="${Y(ry + rh)}" width="${Math.max(0, rw)}" height="${Math.max(0, rh)}" fill="${fill}" ${extra || ''}/>`);
+    const line = (x1, y1, x2, y2, col, sw) => s.push(`<line x1="${x1}" y1="${Y(y1)}" x2="${x2}" y2="${Y(y2)}" stroke="${col || COLORS.frontStroke}" stroke-width="${sw || 0.35}"/>`);
+    const fy = b + toe, fh = h - toe; // front area
+    const g = 0.25;                    // gap between fronts
+    const handle = (cx, cy, vertical) => {
+      if (style === 'profiles') return;
+      if (vertical) rect(cx - 0.35, cy - 2.5, 0.7, 5, '#7a6b5f', 'rx="0.3"');
+      else rect(cx - 2.5, cy - 0.35, 5, 0.7, '#7a6b5f', 'rx="0.3"');
+    };
+    const front = (fx, fyy, fw, fhh) => {
+      rect(fx + g, fyy + g, fw - 2 * g, fhh - 2 * g, COLORS.front, `stroke="${COLORS.frontStroke}" stroke-width="0.3"`);
+      if (style === 'profiles') line(fx + g, fyy + fhh - 1.2, fx + fw - g, fyy + fhh - 1.2, '#9b8b7e', 0.5);
+    };
+    const doorRow = (fx, fyy, fw, fhh, n, handleAtTop) => {
+      const dw = fw / n;
+      for (let i = 0; i < n; i++) {
+        front(fx + i * dw, fyy, dw, fhh);
+        const hx = n === 1 ? fx + dw - 2 : (i === 0 ? fx + dw - 2 : fx + i * dw + 2);
+        handle(hx, handleAtTop ? fyy + fhh - 4 : fyy + 4, true);
+      }
+    };
+    const drawers = (fx, fyy, fw, fhh, parts) => {
+      const tot = parts.reduce((a, p) => a + p, 0);
+      let yy = fyy + fhh;
+      parts.forEach(p => {
+        const ph = fhh * p / tot; yy -= ph;
+        front(fx, yy, fw, ph);
+        handle(fx + fw / 2, yy + ph - 2.2, false);
+      });
+    };
+
+    // carcass
+    rect(x, b, w, h, COLORS.carcass, `stroke="${COLORS.frontStroke}" stroke-width="0.4"`);
+    if (toe) rect(x + 0.6, b, w - 1.2, toe, COLORS.toe);
+
+    switch (k) {
+      case 'door1': doorRow(x, fy, w, fh, 1, true); break;
+      case 'door2': case 'sink': doorRow(x, fy, w, fh, 2, true); break;
+      case 'drawers3': drawers(x, fy, w, fh, [1, 1.6, 1.6]); break;
+      case 'drawers2': case 'cooktop': drawers(x, fy, w, fh, [1, 1]); break;
+      case 'filler': front(x, fy, w, fh); for (let i = 1; i < 3; i++) line(x + w * i / 3, fy + 2, x + w * i / 3, fy + fh - 2, '#b9ab9e', 0.3); break;
+      case 'corner': doorRow(x, fy, w, fh, 2, true); line(x + w / 2, fy + 1, x + w / 2, fy + fh - 1, COLORS.bad, 0.25); break;
+      case 'corner-tall': { const lowH = fh * 0.62; doorRow(x, fy, w, lowH, 2, true); doorRow(x, fy + lowH, w, fh - lowH, 2, false); break; }
+      case 'dishwasher':
+        front(x, fy, w, fh); handle(x + w / 2, fy + fh - 2.2, false);
+        s.push(`<text x="${x + w / 2}" y="${Y(fy + fh / 2)}" class="kt-svg-sub" text-anchor="middle">DW</text>`); break;
+      case 'tall2': { const lowH = fh * 0.62; doorRow(x, fy, w, lowH, 1, true); doorRow(x, fy + lowH, w, fh - lowH, 1, false); break; }
+      case 'tall4': { const lowH = fh * 0.62; doorRow(x, fy, w, lowH, 2, true); doorRow(x, fy + lowH, w, fh - lowH, 2, false); break; }
+      case 'ovencol': {
+        const lowH = 24, ovenH = 23.5, microH = 17.7;
+        drawers(x, fy, w, lowH, [1, 1]);
+        rect(x + 0.8, fy + lowH + 0.4, w - 1.6, ovenH - 0.8, COLORS.applianceDark, 'rx="0.6"');
+        rect(x + 3, fy + lowH + 3, w - 6, ovenH - 9, '#2a2e33', 'rx="0.5"');
+        rect(x + 0.8, fy + lowH + ovenH + 0.4, w - 1.6, microH - 0.8, COLORS.applianceDark, 'rx="0.6"');
+        rect(x + 3, fy + lowH + ovenH + 3, w - 9, microH - 6, '#2a2e33', 'rx="0.5"');
+        const upY = fy + lowH + ovenH + microH; doorRow(x, upY, w, fh - (upY - fy), 1, false); break;
+      }
+      case 'fridgecol': { const lowH = fh * 0.66; doorRow(x, fy, w, lowH, 1, true); doorRow(x, fy + lowH, w, fh - lowH, 1, false); break; }
+      case 'wdoor1': doorRow(x, b, w, h, 1, false); break;
+      case 'wdoor2': doorRow(x, b, w, h, 2, false); break;
+      case 'wlift': case 'stack': front(x, b, w, h); handle(x + w / 2, b + 2, false); break;
+      case 'hood':
+        front(x, b, w, h);
+        s.push(`<path d="M ${x + w * 0.12} ${Y(b)} L ${x + w * 0.88} ${Y(b)} L ${x + w * 0.8} ${Y(b - 3)} L ${x + w * 0.2} ${Y(b - 3)} Z" fill="${COLORS.appliance}" stroke="${COLORS.applianceDark}" stroke-width="0.3"/>`); break;
+      case 'range':
+        rect(x + 0.3, b, w - 0.6, h, COLORS.appliance, `stroke="${COLORS.applianceDark}" stroke-width="0.4" rx="0.5"`);
+        rect(x + 2.5, b + 6, w - 5, h - 16, '#2a2e33', 'rx="0.8"');
+        for (let i = 0; i < 5; i++) s.push(`<circle cx="${x + w * (i + 1) / 6}" cy="${Y(b + h - 4)}" r="1" fill="${COLORS.applianceDark}"/>`);
+        break;
+      case 'fridge': {
+        rect(x + 0.3, b, w - 0.6, h, COLORS.appliance, `stroke="${COLORS.applianceDark}" stroke-width="0.4" rx="1"`);
+        line(x + w / 2, b + 1, x + w / 2, b + h - 1, COLORS.applianceDark, 0.4);
+        rect(x + w / 2 - 2.2, b + h * 0.45, 0.7, 14, COLORS.applianceDark); rect(x + w / 2 + 1.5, b + h * 0.45, 0.7, 14, COLORS.applianceDark);
+        break;
+      }
+      case 'window':
+        rect(x, b, w, h, '#ffffff', `stroke="#7d8a94" stroke-width="1"`);
+        rect(x + 1.5, b + 1.5, w - 3, h - 3, COLORS.glass, `stroke="#7d8a94" stroke-width="0.4"`);
+        line(x + w / 2, b + 1.5, x + w / 2, b + h - 1.5, '#7d8a94', 0.6); break;
+      case 'door':
+        rect(x, b, w, h, '#efe7dc', `stroke="#6d5a49" stroke-width="1.2"`);
+        rect(x + 2, b, w - 4, h - 2, '#cdb79e', `stroke="#6d5a49" stroke-width="0.4"`);
+        s.push(`<circle cx="${x + w - 5}" cy="${Y(b + 36)}" r="0.9" fill="#6d5a49"/>`); break;
+      default: front(x, fy, w, fh);
+    }
+    // labels
+    const fs = opts.fs;
+    if (w >= fs * 2.2 && d.category !== 'room') {
+      const ly = d.bottomIn === 0 ? Math.min(b + h - fs * 1.4, b + toe + fs * 2.6) : b + h / 2;
+      s.push(`<text x="${x + w / 2}" y="${Y(ly)}" class="kt-svg-w" text-anchor="middle" style="font-size:${fs}px">${r1(w)}"</text>`);
+      if (h > fs * 4) s.push(`<text x="${x + w / 2}" y="${Y(ly) + fs * 1.05}" class="kt-svg-code" text-anchor="middle" style="font-size:${fs * 0.72}px">${esc(d.id)}</text>`);
+    } else if (d.category === 'room') {
+      s.push(`<text x="${x + w / 2}" y="${Y(b + h / 2)}" class="kt-svg-code" text-anchor="middle" style="font-size:${fs * 0.8}px">${d.kind === 'door' ? 'Door' : 'Window'}</text>`);
+    }
+    return s.join('');
+  }
+
+  // ---------------------------------------------------------------- plan rendering
+  let scale = 4; // px per inch, shared by all elevations so sizes compare across walls
+  const elevSVG = {};
+  let dragPreview = null; // { wall, x, d, ok, uid }
+
+  function computeScale() {
+    const host = $('kt-elevations');
+    const avail = Math.max(320, (host.clientWidth || 800) - 8);
+    const maxLen = Math.max(...activeWalls().map(wallLength), 48);
+    scale = Math.max(1.2, Math.min(5, avail / (maxLen + 26)));
+  }
+
+  function renderElevations() {
+    const host = $('kt-elevations');
+    computeScale();
+    const walls = activeWalls();
+    const H = state.room.h;
+    const fs = Math.max(2.4, Math.min(4.5, 11 / scale));
+    const html = [];
+    walls.forEach(w => {
+      const L = wallLength(w);
+      const padL = 6, padR = 6, padT = 6, padB = 16;
+      const vbW = L + padL + padR, vbH = H + padT + padB;
+      const Y = y => H - y;
+      const items = state.items.filter(it => it.wall === w && itemDef(it));
+      const zones = cornerZones(w);
+      const s = [];
+      // wall + floor
+      s.push(`<rect x="0" y="0" width="${L}" height="${H}" fill="#fbfaf8" stroke="#b9b1a7" stroke-width="0.5"/>`);
+      for (let gx = 12; gx < L; gx += 12) s.push(`<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="#efebe6" stroke-width="0.3"/>`);
+      s.push(`<line x1="${-padL}" y1="${H}" x2="${L + padR}" y2="${H}" stroke="#463930" stroke-width="0.9"/>`);
+      // corner zones
+      zones.forEach(z => {
+        s.push(`<rect x="${z.x}" y="${Y(z.bottomIn + z.heightIn)}" width="${z.w}" height="${z.heightIn}" fill="url(#kt-hatch)" stroke="#a99c8f" stroke-width="0.3"/>`);
+        if (z.w > fs * 3) s.push(`<text x="${z.x + z.w / 2}" y="${Y(z.bottomIn + z.heightIn / 2)}" class="kt-svg-code" text-anchor="middle" style="font-size:${fs * 0.7}px">${WALLS[z.from].name}</text>`);
+      });
+      // countertop strips
+      items.forEach(it => {
+        const d = itemDef(it);
+        if (!d.countertop) return;
+        const ct = catalog.dimensions.countertopThicknessIn;
+        s.push(`<rect x="${it.x - 0.2}" y="${Y(top(d) + ct)}" width="${d.widthIn + 0.4}" height="${ct}" fill="${COUNTER_COLORS[state.counter] || COUNTER_COLORS.none}" stroke="#6f6760" stroke-width="0.25"/>`);
+        if (state.splash !== 'none' && w !== 'island' && +state.splashH > 0) {
+          s.push(`<rect x="${it.x}" y="${Y(top(d) + ct + +state.splashH)}" width="${d.widthIn}" height="${+state.splashH}" fill="${COUNTER_COLORS[state.splash]}" opacity="0.45"/>`);
+        }
+        if (d.kind === 'sink') s.push(`<path d="M ${it.x + d.widthIn / 2 - 1} ${Y(top(d) + ct)} L ${it.x + d.widthIn / 2 - 1} ${Y(top(d) + ct + 9)} Q ${it.x + d.widthIn / 2 + 4} ${Y(top(d) + ct + 11)} ${it.x + d.widthIn / 2 + 5} ${Y(top(d) + ct + 6)}" fill="none" stroke="#6f7680" stroke-width="0.9"/>`);
+        if (d.kind === 'cooktop') rect2(s, it.x + 3, Y(top(d) + ct + 0.8), d.widthIn - 6, 0.8, '#222');
+      });
+      // items
+      items.forEach(it => {
+        const d = itemDef(it);
+        const bad = it.x + d.widthIn > L + 0.05 || blockers(w, d, it.uid).some(k => it.x < k.b - 0.05 && k.a < it.x + d.widthIn - 0.05) || top(d) > H;
+        const sel = state.selected === it.uid;
+        const moving = dragPreview && dragPreview.uid === it.uid;
+        s.push(`<g class="kt-item${sel ? ' kt-sel' : ''}" data-uid="${it.uid}" opacity="${moving ? 0.35 : 1}">`);
+        s.push(cabinetSVG(d, it.x, Y, { fs }));
+        if (sel || bad) s.push(`<rect x="${it.x - 0.4}" y="${Y(top(d)) - 0.4}" width="${d.widthIn + 0.8}" height="${d.heightIn + 0.8}" fill="none" stroke="${bad ? COLORS.bad : COLORS.select}" stroke-width="${sel ? 1.1 : 0.8}" ${bad && !sel ? 'stroke-dasharray="2 1"' : ''}/>`);
+        s.push('</g>');
+      });
+      // dimension: used run + wall length
+      const floorItems = items.filter(it => itemDef(it).category !== 'room');
+      const dimY = H + 5;
+      if (floorItems.length) {
+        const a = Math.min(...floorItems.map(it => it.x)), b = Math.max(...floorItems.map(it => it.x + itemDef(it).widthIn));
+        s.push(dimLine(a, b, dimY, `${inch(b - a)} (${ftin(b - a)}) cabinets`, fs * 0.8));
+      }
+      s.push(dimLine(0, L, dimY + fs * 2.2, `${inch(L)} (${ftin(L)}) ${w === 'island' ? 'island' : 'wall'}`, fs * 0.8));
+      s.push('<g class="kt-preview"></g>');
+
+      const used = floorItems.length ? r1(Math.max(...floorItems.map(it => it.x + itemDef(it).widthIn))) : 0;
+      html.push(`<div class="kt-card kt-wall${state.activeWall === w ? ' kt-active' : ''}" data-wall="${w}">
+        <div class="kt-card-head"><h3>${esc(wallTitle(w))}</h3>
+          <span class="kt-muted">${w === 'island' ? 'Island length' : 'Wall'} ${ftin(L)} · ${items.filter(it => isCabinet(itemDef(it))).length} cabinets${used > L + 0.05 ? ` · <b class="kt-bad">${inch(used - L)} too long</b>` : ''}</span>
+          ${state.activeWall === w ? '<span class="kt-badge">Adding here</span>' : `<button type="button" class="kt-link" data-activate="${w}">Add cabinets here</button>`}
+        </div>
+        <svg class="kt-elev" data-wall="${w}" viewBox="${-padL} 0 ${vbW} ${vbH}" width="${vbW * scale}" height="${vbH * scale}" xmlns="http://www.w3.org/2000/svg">
+          <defs><pattern id="kt-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#ece6de"/><line x1="0" y1="0" x2="0" y2="3" stroke="#b7aa9c" stroke-width="0.8"/></pattern></defs>
+          ${s.join('')}
+        </svg></div>`);
+    });
+    const hidden = state.items.filter(it => !walls.includes(it.wall)).length;
+    if (hidden) html.push(`<p class="kt-hint">${hidden} item(s) sit on walls not used by this layout. They are hidden and not priced. Switch the layout back to see them.</p>`);
+    host.innerHTML = html.join('');
+    walls.forEach(w => { elevSVG[w] = host.querySelector(`svg[data-wall="${w}"]`); });
+  }
+  function rect2(s, x, y, w, h, fill) { s.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`); }
+  function dimLine(a, b, y, label, fs) {
+    return `<g class="kt-dim-line"><line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="#7d7065" stroke-width="0.35"/>
+      <line x1="${a}" y1="${y - 1.5}" x2="${a}" y2="${y + 1.5}" stroke="#7d7065" stroke-width="0.35"/>
+      <line x1="${b}" y1="${y - 1.5}" x2="${b}" y2="${y + 1.5}" stroke="#7d7065" stroke-width="0.35"/>
+      <text x="${(a + b) / 2}" y="${y - 0.8}" text-anchor="middle" class="kt-svg-dim" style="font-size:${fs}px">${label}</text></g>`;
+  }
+
+  function renderPreview() {
+    Object.keys(elevSVG).forEach(w => {
+      const svg = elevSVG[w]; if (!svg) return;
+      const g = svg.querySelector('.kt-preview'); if (!g) return;
+      if (!dragPreview || dragPreview.wall !== w) { g.innerHTML = ''; return; }
+      const d = dragPreview.d, H = state.room.h;
+      const col = dragPreview.ok ? '#2e8b57' : COLORS.bad;
+      g.innerHTML = `<g opacity="0.55">${cabinetSVG(d, dragPreview.x, y => H - y, { fs: 3 })}</g>
+        <rect x="${dragPreview.x}" y="${H - top(d)}" width="${d.widthIn}" height="${d.heightIn}" fill="none" stroke="${col}" stroke-width="0.9" stroke-dasharray="2 1"/>`;
+    });
+  }
+
+  function renderFloorPlan() {
+    const host = $('kt-floorplan');
+    const W = state.room.w, D = state.room.d, pad = 22;
+    const walls = activeWalls();
+    const avail = Math.max(260, Math.min(560, host.clientWidth || 480));
+    const sc = Math.min(avail / (W + 2 * pad), 340 / (D + 2 * pad));
+    const fs = 11 / sc;
+    const s = [];
+    s.push(`<rect x="0" y="0" width="${W}" height="${D}" fill="#fbfaf8"/>`);
+    const edges = {
+      w1: [0, 0, W, 0], w2: [0, D, 0, 0], w3: [W, 0, W, D], w4: [W, D, 0, D],
+    };
+    Object.entries(edges).forEach(([w, [x1, y1, x2, y2]]) => {
+      const on = walls.includes(w);
+      s.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on ? (state.activeWall === w ? COLORS.select : '#463930') : '#c9c2b9'}" stroke-width="${on ? 4 : 2.5}" ${on ? `class="kt-fp-wall" data-activate="${w}"` : ''}/>`);
+    });
+    // items, wall cabinets drawn lighter and on top of base
+    const placed = state.items.filter(it => walls.includes(it.wall) && itemDef(it));
+    const order = it => { const d = itemDef(it); return d.category === 'room' ? 2 : d.bottomIn === 0 ? 0 : 1; };
+    placed.slice().sort((a, b) => order(a) - order(b)).forEach(it => {
+      const d = itemDef(it), f = footprint(it);
+      let fill = '#e9e1d6', stroke = '#5b4d43', extra = '';
+      if (d.category === 'room') { fill = d.kind === 'window' ? COLORS.glass : '#cdb79e'; f.h = 3; if (it.wall === 'w2') { f.w = 3; } if (it.wall === 'w3') { f.x = W - 3; f.w = 3; } if (it.wall === 'w4') { f.y = D - 3; } }
+      else if (d.bottomIn > 0) { fill = 'none'; stroke = '#7d7065'; extra = 'stroke-dasharray="3 2"'; }
+      else if (d.rate === 'none' || d.category === 'appliance') fill = COLORS.appliance;
+      const sel = state.selected === it.uid;
+      s.push(`<rect class="kt-fp-item" data-uid="${it.uid}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${fill}" stroke="${sel ? COLORS.select : stroke}" stroke-width="${sel ? 2 : 0.7}" ${extra}/>`);
+    });
+    if (state.island.on) {
+      const ix = (W - state.island.len) / 2, iy = D / 2 - ISLAND_DEPTH_IN / 2;
+      s.push(`<rect x="${ix}" y="${iy}" width="${state.island.len}" height="${ISLAND_DEPTH_IN}" fill="none" stroke="${state.activeWall === 'island' ? COLORS.select : '#463930'}" stroke-width="1.5" stroke-dasharray="4 2" class="kt-fp-wall" data-activate="island"/>`);
+      s.push(`<text x="${W / 2}" y="${D / 2 + ISLAND_DEPTH_IN / 2 + fs * 1.2}" text-anchor="middle" class="kt-svg-dim" style="font-size:${fs}px">Island ${ftin(state.island.len)}</text>`);
+    }
+    // labels
+    const lab = (x, y, t, rot) => s.push(`<text x="${x}" y="${y}" text-anchor="middle" class="kt-svg-dim" style="font-size:${fs}px" ${rot ? `transform="rotate(${rot} ${x} ${y})"` : ''}>${t}</text>`);
+    lab(W / 2, -fs * 0.8, `${WALLS.w1.name} · ${ftin(W)}`);
+    lab(-fs * 0.9, D / 2, `${WALLS.w2.name} · ${ftin(D)}`, -90);
+    lab(W + fs * 0.9, D / 2, `${WALLS.w3.name} · ${ftin(D)}`, 90);
+    lab(W / 2, D + fs * 1.5, `${WALLS.w4.name}`);
+    host.innerHTML = `<svg viewBox="${-pad} ${-pad} ${W + 2 * pad} ${D + 2 * pad}" width="${(W + 2 * pad) * sc}" height="${(D + 2 * pad) * sc}" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>`;
+
+    // overall footprint
+    const cabs = placed.filter(it => isCabinet(itemDef(it)) && it.wall !== 'island');
+    let txt = 'Add cabinets to see the kitchen size.';
+    if (cabs.length) {
+      const fps = cabs.map(footprint);
+      const x0 = Math.min(...fps.map(f => f.x)), x1 = Math.max(...fps.map(f => f.x + f.w));
+      const y0 = Math.min(...fps.map(f => f.y)), y1 = Math.max(...fps.map(f => f.y + f.h));
+      txt = `Kitchen footprint: ${ftin(x1 - x0)} wide × ${ftin(y1 - y0)} deep (room ${ftin(W)} × ${ftin(D)})`;
+    }
+    $('kt-footprint').textContent = txt;
+  }
+
+  // ---------------------------------------------------------------- catalog
+  function catalogMatches(d) {
+    const f = state.filter;
+    if (f.cat !== 'all' && d.category !== f.cat) return false;
+    const q = f.q.trim().toLowerCase();
+    if (!q) return true;
+    const hay = [d.name, d.id, d.category, `${r1(d.widthIn)}"`, `${r1(d.widthIn)} in`, `${Math.round(d.widthIn)}`, d.widthCm ? `${d.widthCm} cm` : '', d.widthCm ? `${d.widthCm}cm` : ''].join(' ').toLowerCase();
+    return q.split(/\s+/).every(t => hay.includes(t));
+  }
+  function thumbSVG(d) {
+    const sc = 0.85, H = d.heightIn, w = d.widthIn;
+    const b = d.bottomIn; const dd = Object.assign({}, d, { bottomIn: 0 });
+    return `<svg width="${Math.max(8, w * sc)}" height="${H * sc}" viewBox="0 0 ${w} ${H}" aria-hidden="true">${cabinetSVG(dd, 0, y => H - y, { fs: 99 })}</svg>`;
+  }
+  function renderChips() {
+    const cats = [{ id: 'all', label: 'All' }].concat(catalog ? catalog.categories : []);
+    $('kt-chips').innerHTML = cats.map(c => `<button type="button" class="kt-chip${state.filter.cat === c.id ? ' on' : ''}" data-cat="${c.id}">${esc(c.label)}</button>`).join('');
+  }
+  function renderCatalog() {
+    if (!catalog) return;
+    renderChips();
+    const m = multipliers(), f = discountFactor();
+    const list = catalog.items.filter(catalogMatches);
+    const wall = state.activeWall;
+    const groups = {};
+    list.forEach(d => (groups[d.category] = groups[d.category] || []).push(d));
+    const out = [];
+    catalog.categories.forEach(c => {
+      if (!groups[c.id]) return;
+      out.push(`<div class="kt-cat-head">${esc(c.label)}</div>`);
+      groups[c.id].forEach(d => {
+        const eur = itemEuro(d, wall, +state.level);
+        const price = d.rate === 'none' ? 'not priced' : kitchenReady ? `${money(eur * m.cab * f, m.sym)}` : '…';
+        const dis = !allowedOn(d, wall);
+        out.push(`<div class="kt-cab${dis ? ' kt-dis' : ''}" data-cat-id="${esc(d.id)}" title="${esc(d.note || d.name)}${dis ? ' (not for the island)' : ''}">
+          <div class="kt-thumb">${thumbSVG(d)}</div>
+          <div class="kt-cab-info"><div class="kt-cab-name">${esc(d.name)}</div>
+          <div class="kt-cab-size">${r1(d.widthIn)}" wide${d.widthCm ? ` (${d.widthCm} cm)` : ''} · ${r1(d.heightIn)}" high</div>
+          <div class="kt-cab-meta"><span>${esc(d.id)}</span><b>${price}</b></div></div></div>`);
+      });
+    });
+    $('kt-catalog').innerHTML = out.length ? out.join('') : '<p class="kt-hint">No cabinet matches that search.</p>';
+  }
+
+  // ---------------------------------------------------------------- summary
+  function renderSummary() {
+    const T = computeTotals();
+    const sym = T.m.sym;
+    const range = (a, b) => `${money(a, sym)} – ${money(b, sym)}`;
+    if (!T.ready) { $('kt-total').textContent = '…'; $('kt-breakdown').innerHTML = '<p class="kt-hint">Loading prices…</p>'; return; }
+    $('kt-total').textContent = range(T.totalLow, T.totalHigh);
+    const row = (l, v, cls) => `<div class="breakdown-row ${cls || ''}"><span>${l}</span><span>${v}</span></div>`;
+    const sub = (l, v) => `<div class="breakdown-subrow"><span>${l}</span><span>${v}</span></div>`;
+    const u = T.unit;
+    const rows = [];
+    rows.push(row('Cabinets', range(T.cabLow, T.cabHigh)));
+    rows.push(sub('Cabinets as listed', money(u(T.euro.cabinets), sym)));
+    if (T.euro.toeKick) rows.push(sub(`Toe kick (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.toeKick), sym)));
+    if (T.euro.profiles) rows.push(sub(`Profiles (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.profiles), sym)));
+    if (T.euro.islandPanel) rows.push(sub(`Island back panel (${inch(T.islandRun)} × 30")`, money(u(T.euro.islandPanel), sym)));
+    rows.push(sub(`Customization range (+${Math.round((RATE.low - 1) * 100)}–${Math.round((RATE.high - 1) * 100)}%)`, 'included above'));
+    rows.push(row('Countertop & Backsplash', money(T.surface, sym)));
+    if (T.counterSq && state.counter !== 'none') rows.push(sub(`Countertop ${Math.round(T.counterSq).toLocaleString()} sq in`, ''));
+    if (T.splashSq && state.splash !== 'none') rows.push(sub(`Backsplash ${Math.round(T.splashSq).toLocaleString()} sq in`, ''));
+    if (T.f < 1) rows.push(row('Additional discount', `${r1((1 - T.f) * 100)}% applied`));
+    rows.push(row(T.inEuro ? 'Est. Custom Duties (not in € total)' : 'Estimated Custom Duties', `$${Math.round(T.dutyLow).toLocaleString()} – $${Math.round(T.dutyHigh).toLocaleString()}`));
+    $('kt-breakdown').innerHTML = rows.join('');
+
+    // size card
+    const walls = activeWalls();
+    const wl = walls.map(w => {
+      const its = state.items.filter(it => it.wall === w && itemDef(it) && isCabinet(itemDef(it)));
+      const run = its.length ? Math.max(...its.map(it => it.x + itemDef(it).widthIn)) - Math.min(...its.map(it => it.x)) : 0;
+      return `<div class="breakdown-row"><span>${WALLS[w].name}</span><span>${run ? ftin(run) : '—'} of ${ftin(wallLength(w))}</span></div>`;
+    }).join('');
+    $('kt-size').innerHTML = `<h4>Kitchen size</h4>${wl}
+      <div class="kt-lin">Linear inches: base ${r1(T.lin.base)} · wall ${r1(T.lin.wall)} · tall ${r1(T.lin.tall)}${T.lin.stack ? ` · stack ${r1(T.lin.stack)}` : ''}</div>`;
+
+    // itemized list
+    const out = ['<h4>Cabinet list</h4>'];
+    walls.forEach(w => {
+      const its = T.lines.filter(l => l.it.wall === w).sort((a, b) => a.it.x - b.it.x);
+      if (!its.length) return;
+      out.push(`<div class="kt-items-wall">${esc(WALLS[w].name)}</div>`);
+      its.forEach(l => {
+        const lv = l.it.level !== undefined && l.it.level !== null && l.it.level !== '' ? ` · PL ${l.it.level}` : '';
+        out.push(`<div class="kt-line${state.selected === l.it.uid ? ' on' : ''}" data-uid="${l.it.uid}"><span>${esc(l.d.id)} <em>${esc(l.d.name)}${lv}</em></span><span>${l.d.rate === 'none' ? '—' : money(u(l.eur), sym)}</span></div>`);
+      });
+    });
+    if (out.length === 1) out.push('<p class="kt-hint">No cabinets yet. Drag one from the list onto a wall.</p>');
+    $('kt-items').innerHTML = out.join('');
+  }
+
+  function renderSelection() {
+    const host = $('kt-selection');
+    const it = state.items.find(i => i.uid === state.selected);
+    if (!it || !itemDef(it)) { host.innerHTML = ''; host.style.display = 'none'; return; }
+    const d = itemDef(it);
+    const L = wallLength(it.wall);
+    const levels = ['<option value="">Same as overall</option>'].concat([...Array(11).keys()].map(i => `<option value="${i}" ${String(it.level) === String(i) ? 'selected' : ''}>Price List ${i}</option>`)).join('');
+    host.style.display = 'flex';
+    host.innerHTML = `
+      <div class="kt-sel-name"><b>${esc(d.id)}</b> ${esc(d.name)}<br><span class="kt-muted">${r1(d.widthIn)}" W × ${r1(d.heightIn)}" H × ${r1(d.depthIn)}" D · ${esc(WALLS[it.wall].name)}</span></div>
+      <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em></span></label>
+      <label>Gap to right <span class="kt-muted">${inch(Math.max(0, L - it.x - d.widthIn))}</span></label>
+      ${isCabinet(d) && d.rate !== 'none' ? `<label>Finish <select id="kt-sel-level">${levels}</select></label>` : ''}
+      <button type="button" id="kt-sel-dup">Duplicate</button>
+      <button type="button" id="kt-sel-del" class="kt-danger">Remove</button>`;
+  }
+
+  function renderAll() {
+    renderCatalog();
+    renderFloorPlan();
+    renderElevations();
+    renderSelection();
+    renderSummary();
+    save();
+  }
+
+  // ---------------------------------------------------------------- actions
+  function toast(msg) {
+    const t = $('kt-toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+  function addItem(catId, wall, x) {
+    const d = byId[catId]; if (!d) return;
+    if (!allowedOn(d, wall)) { toast('Only base cabinets and appliances go on the island.'); return; }
+    let pos = x === undefined ? appendPosition(wall, d) : placeOnWall(wall, d, x, null, state.snap);
+    if (!pos) { toast('There is no room for that cabinet on this wall.'); return; }
+    pushHistory();
+    const it = { uid: uidCounter++, id: catId, wall, x: pos.x };
+    state.items.push(it);
+    state.selected = it.uid;
+    state.activeWall = wall;
+    if (!pos.fits) toast(`${WALLS[wall].name} is full: this cabinet runs past the end of the wall.`);
+    renderAll();
+  }
+  function removeSelected() {
+    if (state.selected == null) return;
+    pushHistory();
+    state.items = state.items.filter(i => i.uid !== state.selected);
+    state.selected = null;
+    renderAll();
+  }
+  function undo() {
+    if (!history.length) { toast('Nothing to undo.'); return; }
+    state.items = JSON.parse(history.pop());
+    if (!state.items.some(i => i.uid === state.selected)) state.selected = null;
+    renderAll();
+  }
+  function nudge(dx) {
+    const it = state.items.find(i => i.uid === state.selected); if (!it) return;
+    const d = itemDef(it);
+    const nx = Math.max(0, r1(it.x + dx));
+    if (collides(nx, d.widthIn, blockers(it.wall, d, it.uid))) { toast('Blocked by the next cabinet.'); return; }
+    pushHistory(); it.x = nx; renderAll();
+  }
+
+  // ---------------------------------------------------------------- drag and drop (pointer events)
+  let drag = null;
+  function svgPoint(svg, cx, cy) {
+    const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy;
+    const m = svg.getScreenCTM(); if (!m) return null;
+    return pt.matrixTransform(m.inverse());
+  }
+  function wallAt(cx, cy) {
+    for (const w of Object.keys(elevSVG)) {
+      const svg = elevSVG[w]; if (!svg || !svg.isConnected) continue;
+      const r = svg.getBoundingClientRect();
+      if (cx >= r.left && cx <= r.right && cy >= r.top - 10 && cy <= r.bottom + 10) return w;
+    }
+    return null;
+  }
+  function startDrag(e, kind, payload) {
+    if (e.button !== undefined && e.button !== 0) return;
+    drag = Object.assign({ kind, sx: e.clientX, sy: e.clientY, moved: false }, payload);
+    if (window.getSelection) window.getSelection().removeAllRanges();
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+  }
+  function onMove(e) {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      document.body.classList.add('kt-dragging');
+      if (drag.kind === 'new') {
+        const g = document.createElement('div');
+        g.className = 'kt-ghost';
+        g.innerHTML = `${thumbSVG(drag.d)}<span>${esc(drag.d.id)}</span>`;
+        document.body.appendChild(g); drag.ghost = g;
+      }
+    }
+    e.preventDefault();
+    if (drag.ghost) { drag.ghost.style.left = `${e.clientX + 12}px`; drag.ghost.style.top = `${e.clientY + 12}px`; }
+    const w = wallAt(e.clientX, e.clientY);
+    if (!w) { dragPreview = drag.kind === 'move' ? { uid: drag.uid } : null; if (drag.ghost) drag.ghost.classList.remove('over'); renderPreview(); return; }
+    const p = svgPoint(elevSVG[w], e.clientX, e.clientY); if (!p) return;
+    const d = drag.d;
+    const raw = p.x - drag.offset;
+    const ok = allowedOn(d, w);
+    const pos = ok ? placeOnWall(w, d, raw, drag.uid, state.snap && !e.altKey) : null;
+    dragPreview = { wall: w, d, uid: drag.uid, x: pos ? pos.x : Math.max(0, raw), ok: !!pos && pos.fits, valid: !!pos };
+    if (drag.ghost) drag.ghost.classList.toggle('over', true);
+    renderPreview();
+  }
+  function endDrag() {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    document.body.classList.remove('kt-dragging');
+    if (drag && drag.ghost) drag.ghost.remove();
+    drag = null;
+  }
+  function onCancel() { dragPreview = null; endDrag(); renderAll(); }
+  function onUp() {
+    if (!drag) return;
+    const dr = drag, pv = dragPreview;
+    dragPreview = null;
+    endDrag();
+    if (!dr.moved) {
+      if (dr.kind === 'new') addItem(dr.d.id, state.activeWall);
+      else { state.selected = dr.uid; const it = state.items.find(i => i.uid === dr.uid); if (it) state.activeWall = it.wall; renderAll(); }
+      return;
+    }
+    if (!pv || !pv.wall) { renderAll(); return; }
+    if (!pv.valid) { toast(allowedOn(dr.d, pv.wall) ? 'No room there.' : 'Only base cabinets and appliances go on the island.'); renderAll(); return; }
+    if (dr.kind === 'new') { addItem(dr.d.id, pv.wall, pv.x); return; }
+    const it = state.items.find(i => i.uid === dr.uid);
+    if (it) {
+      pushHistory();
+      it.wall = pv.wall; it.x = pv.x; state.selected = it.uid; state.activeWall = pv.wall;
+      if (!pv.ok) toast('This cabinet runs past the end of the wall.');
+    }
+    renderAll();
+  }
+
+  // ---------------------------------------------------------------- inputs
+  function bindFtIn(prefix, get, set) {
+    const ft = $(`${prefix}-ft`), inn = $(`${prefix}-in`);
+    const show = () => { const v = get(); ft.value = Math.floor(v / 12); inn.value = r1(v - Math.floor(v / 12) * 12); };
+    const read = () => {
+      const v = (parseFloat(ft.value) || 0) * 12 + (parseFloat(inn.value) || 0);
+      if (v >= 24) { set(v); renderAll(); }
+    };
+    ft.addEventListener('input', read); inn.addEventListener('input', read);
+    ft.addEventListener('change', show); inn.addEventListener('change', show);
+    show();
+  }
+
+  function initControls() {
+    bindFtIn('kt-room-w', () => state.room.w, v => { state.room.w = Math.min(v, 720); });
+    bindFtIn('kt-room-d', () => state.room.d, v => { state.room.d = Math.min(v, 720); });
+    bindFtIn('kt-room-h', () => state.room.h, v => { state.room.h = Math.max(84, Math.min(v, 168)); });
+    bindFtIn('kt-island', () => state.island.len, v => { state.island.len = Math.min(v, 480); });
+
+    const lay = $('kt-layouts');
+    const icon = id => {
+      const p = { single: 'M4 4 H36', galley: 'M4 4 H36 M4 28 H36', L: 'M4 28 V4 H36', U: 'M4 28 V4 H36 V28' }[id];
+      return `<svg width="40" height="32" viewBox="0 0 40 32"><rect x="2" y="2" width="36" height="28" fill="#fff" stroke="#d6cfc6"/><path d="${p}" fill="none" stroke="#463930" stroke-width="4"/></svg>`;
+    };
+    lay.innerHTML = LAYOUTS.map(l => `<button type="button" class="kt-layout-btn" data-layout="${l.id}">${icon(l.id)}<span>${l.label}</span></button>`).join('');
+    const markLayout = () => lay.querySelectorAll('.kt-layout-btn').forEach(b => b.classList.toggle('on', b.dataset.layout === state.layout));
+    lay.addEventListener('click', e => {
+      const b = e.target.closest('[data-layout]'); if (!b) return;
+      state.layout = b.dataset.layout;
+      if (!activeWalls().includes(state.activeWall)) state.activeWall = 'w1';
+      markLayout(); renderAll();
+    });
+    markLayout();
+
+    const isl = $('kt-island-on');
+    const showIsl = () => { $('kt-island-len-row').style.display = state.island.on ? '' : 'none'; };
+    isl.checked = state.island.on; showIsl();
+    isl.addEventListener('change', () => {
+      state.island.on = isl.checked; showIsl();
+      if (!state.island.on && state.activeWall === 'island') state.activeWall = 'w1';
+      renderAll();
+    });
+
+    const lvl = $('kt-level');
+    lvl.innerHTML = [...Array(11).keys()].map(i => `<option value="${i}">Price List ${i}</option>`).join('');
+    const simple = [['kt-level', 'level'], ['kt-style', 'style'], ['kt-counter', 'counter'], ['kt-splash', 'splash'], ['kt-dealer-type', 'dealer']];
+    simple.forEach(([id, key]) => { const el = $(id); el.value = state[key]; el.addEventListener('change', () => { state[key] = el.value; renderAll(); }); });
+    const sh = $('kt-splash-h'); sh.value = state.splashH;
+    sh.addEventListener('input', () => { state.splashH = Math.max(0, parseFloat(sh.value) || 0); renderAll(); });
+    const disc = $('kt-discount'); disc.value = state.discount || '';
+    disc.addEventListener('input', () => { state.discount = Math.max(0, Math.min(100, parseFloat(disc.value) || 0)); renderAll(); });
+
+    const snap = $('kt-snap'); snap.checked = state.snap;
+    snap.addEventListener('change', () => { state.snap = snap.checked; save(); });
+    $('kt-undo').addEventListener('click', undo);
+    $('kt-clear').addEventListener('click', () => {
+      if (!state.items.length) return;
+      pushHistory(); state.items = []; state.selected = null; renderAll();
+      toast('Plan cleared. Use Undo to bring it back.');
+    });
+
+    const search = $('kt-search'); search.value = state.filter.q;
+    search.addEventListener('input', () => { state.filter.q = search.value; renderCatalog(); });
+    $('kt-chips').addEventListener('click', e => {
+      const b = e.target.closest('[data-cat]'); if (!b) return;
+      state.filter.cat = b.dataset.cat; renderCatalog();
+    });
+
+    // catalog: drag or click
+    $('kt-catalog').addEventListener('pointerdown', e => {
+      const card = e.target.closest('[data-cat-id]'); if (!card) return;
+      const d = byId[card.dataset.catId]; if (!d) return;
+      e.preventDefault();
+      startDrag(e, 'new', { d, offset: d.widthIn / 2 });
+    });
+
+    // elevations: drag existing items, choose wall
+    $('kt-elevations').addEventListener('pointerdown', e => {
+      const act = e.target.closest('[data-activate]');
+      if (act) return;
+      const g = e.target.closest('.kt-item');
+      if (g) {
+        const it = state.items.find(i => i.uid === +g.dataset.uid); if (!it) return;
+        const svg = g.ownerSVGElement; const p = svgPoint(svg, e.clientX, e.clientY);
+        e.preventDefault();
+        startDrag(e, 'move', { uid: it.uid, d: itemDef(it), offset: p ? p.x - it.x : itemDef(it).widthIn / 2 });
+        return;
+      }
+      const card = e.target.closest('.kt-wall');
+      if (card && card.dataset.wall !== state.activeWall) { state.activeWall = card.dataset.wall; state.selected = null; renderAll(); }
+      else if (state.selected != null && e.target.closest('svg')) { state.selected = null; renderAll(); }
+    });
+    const activate = e => {
+      const a = e.target.closest('[data-activate]'); if (!a) return;
+      state.activeWall = a.dataset.activate; renderAll();
+    };
+    $('kt-elevations').addEventListener('click', activate);
+    $('kt-floorplan').addEventListener('click', e => {
+      const fi = e.target.closest('.kt-fp-item');
+      if (fi) { const it = state.items.find(i => i.uid === +fi.dataset.uid); if (it) { state.selected = it.uid; state.activeWall = it.wall; renderAll(); } return; }
+      activate(e);
+    });
+    $('kt-items').addEventListener('click', e => {
+      const l = e.target.closest('[data-uid]'); if (!l) return;
+      const it = state.items.find(i => i.uid === +l.dataset.uid); if (!it) return;
+      state.selected = it.uid; state.activeWall = it.wall; renderAll();
+      const el = $('kt-elevations').querySelector(`.kt-wall[data-wall="${it.wall}"]`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    // selection panel
+    const selHost = $('kt-selection');
+    selHost.addEventListener('click', e => {
+      if (e.target.id === 'kt-sel-del') removeSelected();
+      if (e.target.id === 'kt-sel-dup') {
+        const it = state.items.find(i => i.uid === state.selected); if (!it) return;
+        const d = itemDef(it);
+        const pos = placeOnWall(it.wall, d, it.x + d.widthIn, null, false);
+        if (!pos) { toast('No room for a copy on this wall.'); return; }
+        pushHistory();
+        const n = { uid: uidCounter++, id: it.id, wall: it.wall, x: pos.x, level: it.level };
+        state.items.push(n); state.selected = n.uid; renderAll();
+      }
+    });
+    selHost.addEventListener('change', e => {
+      const it = state.items.find(i => i.uid === state.selected); if (!it) return;
+      if (e.target.id === 'kt-sel-level') { pushHistory(); it.level = e.target.value === '' ? undefined : +e.target.value; renderAll(); }
+      if (e.target.id === 'kt-sel-x') {
+        const d = itemDef(it);
+        const nx = Math.max(0, parseFloat(e.target.value) || 0);
+        if (collides(nx, d.widthIn, blockers(it.wall, d, it.uid))) { toast('That spot overlaps another cabinet.'); renderSelection(); return; }
+        pushHistory(); it.x = r1(nx); renderAll();
+      }
+    });
+
+    // keyboard: delete, nudge, undo (only while this tab is visible and not typing)
+    document.addEventListener('keydown', e => {
+      if (root.style.display === 'none') return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+      if (state.selected == null) return;
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSelected(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); nudge(e.shiftKey ? -6 : -0.5); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); nudge(e.shiftKey ? 6 : 0.5); }
+      else if (e.key === 'Escape') { state.selected = null; renderAll(); }
+    });
+
+    // re-render when the tab becomes visible or the window resizes (elevations scale to the width)
+    if (window.ResizeObserver) {
+      let lastW = 0;
+      new ResizeObserver(entries => {
+        const w = Math.round(entries[0].contentRect.width);
+        if (w && w !== lastW) { lastW = w; if (!drag) { renderFloorPlan(); renderElevations(); } }
+      }).observe($('kt-elevations'));
+    }
+  }
+
+  // ---------------------------------------------------------------- data loading
+  function onData() {
+    if (!catalog) return;
+    byId = {};
+    catalog.items.forEach(d => { byId[d.id] = d; });
+    state.items = state.items.filter(it => byId[it.id]);
+    $('kt-placeholder-note').style.display = catalog.placeholder ? '' : 'none';
+    renderAll();
+  }
+  function kitchenLoaded() {
+    kitchenReady = typeof pricingHandles !== 'undefined' && !!pricingHandles;
+    if (catalog) renderAll();
+  }
+
+  initControls();
+  if (typeof PriceData !== 'undefined') {
+    // Opening the tab calls PriceData.load('kitchen-test'); this applier receives the catalog.
+    PriceData.register('kitchen-test', d => { catalog = d; setTimeout(onData, 0); });
+    const loadPrices = () => { if (PriceData.ready('kitchen', loadPrices)) kitchenLoaded(); };
+    // Load the shared kitchen price list the first time this tab is opened.
+    document.querySelectorAll('.nav-button[onclick*="kitchen-test"]').forEach(btn =>
+      btn.addEventListener('click', () => { loadPrices(); }));
+  }
+})();

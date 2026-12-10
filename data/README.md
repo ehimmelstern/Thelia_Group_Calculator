@@ -9,6 +9,7 @@ Each calculator reads its prices from one file here. The page fetches a file the
 | `bathroom.json` | Bathroom (Puntotre) | Vanity, Gres and Ocritech price tables, handle and sink surcharges, dealer multipliers |
 | `door.json` | Door (Barausse) | Door price rows, frame/filling/hinge surcharges, handles, locks, dealer multipliers |
 | `floor.json` | Floor (Laguna Superfici) | Floor prices per width/grade/color, finishing add-ons, dealer multipliers |
+| `kitchen-test.json` | Kitchen (test) planner | Cabinet catalog: sizes, drawing type and which `kitchen.json` rate prices each one. **Placeholder sizes for now.** No prices in this file. |
 
 To change a price, edit the number in the right file and keep it valid JSON (no trailing commas, no comments).
 New options still need a matching `<option>` in `index.html`.
