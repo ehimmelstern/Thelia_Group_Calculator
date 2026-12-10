@@ -32,7 +32,7 @@ const PriceData = (() => {
   function load(section) {
     if (loaded[section]) return Promise.resolve();
     if (!pending[section]) {
-      pending[section] = fetch(`data/${section}.json`)
+      pending[section] = fetch(`data/${section}.json`, { cache: 'no-cache' }) // always revalidate so a price update shows at once
         .then(res => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json();
@@ -1341,7 +1341,7 @@ function resetAllDoorInputs(calculatorId, totalId) {
   ['door-frame', 'door-model', 'door-finish', 'door-height', 'door-thickness'].forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
-    Array.from(sel.options).forEach(opt => { opt.disabled = false; opt.style.color = ''; });
+    Array.from(sel.options).forEach(opt => { opt.disabled = false; opt.hidden = false; opt.style.color = ''; });
   });
 
   // Reset toggle
@@ -1748,8 +1748,9 @@ function filterDoorSizes() {
 
   Array.from(heightSelect.options).forEach(opt => {
     if (!opt.value) return;
-    if (availableHeights.has(opt.value)) { opt.disabled = false; opt.style.color = ''; }
-    else                                 { opt.disabled = true;  opt.style.color = '#bbb'; }
+    // Show only the heights the price list has for this frame/model/finish
+    const ok = availableHeights.has(opt.value);
+    opt.disabled = !ok; opt.hidden = !ok; opt.style.color = '';
   });
   if (heightSelect.value && !availableHeights.has(heightSelect.value)) heightSelect.value = '';
 }
@@ -1759,7 +1760,7 @@ function resetDoorSizeOptions() {
   ['door-thickness', 'door-height'].forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
-    Array.from(sel.options).forEach(opt => { opt.disabled = false; opt.style.color = ''; });
+    Array.from(sel.options).forEach(opt => { opt.disabled = false; opt.hidden = false; opt.style.color = ''; });
     sel.value = '';
   });
 }
