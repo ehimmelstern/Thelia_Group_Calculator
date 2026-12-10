@@ -119,7 +119,7 @@
   }
   const wallTitle = w => `${WALLS[w].name} (${WALLS[w].side})`;
   const isCabinet = d => d.category !== 'room';
-  const isFloorCabinet = d => isCabinet(d) && d.bottomIn === 0 && d.rate !== 'none';
+  const isFloorCabinet = d => isCabinet(d) && d.bottomIn === 0 && d.rate !== 'none' && !d.noPlinth;
   const top = d => d.bottomIn + d.heightIn;
   const vOverlap = (a, b) => a.bottomIn < top(b) - 0.01 && b.bottomIn < top(a) - 0.01;
 
@@ -633,7 +633,7 @@
     if (state.heightFilter !== 'all' && String(d.heightCm) !== state.heightFilter) return false;
     const df = state.depthFilter;
     if (d.prices && df !== 'all') {
-      if (df === 'std' && d.depth !== (d.mount === 'wall' ? '34' : '57/61')) return false;
+      if (df === 'std' && d.depth !== ((d.mount === 'wall' || d.category === 'living') ? '34' : '57/61')) return false;
       if (df !== 'std' && d.depth !== df) return false;
     }
     const q = f.q.trim().toLowerCase();
@@ -1073,6 +1073,9 @@
       const box = d.heightCm / 2.54;
       if (d.mount === 'wall') { d.heightIn = box; d.bottomIn = r1(dm.wallTopCm / 2.54 - box); }
       else if (d.mount === 'window') { d.heightIn = box; d.bottomIn = dm.windowSillCm / 2.54; }
+      else if (d.mount === 'stack') { d.heightIn = box; d.bottomIn = r1(dm.wallTopCm / 2.54); }
+      else if (d.mount === 'hung') { d.heightIn = box; d.bottomIn = r1((dm.hungBottomCm || 40) / 2.54); }
+      else if (d.mount === 'feet') { const f = (dm.feetCm || 2.2) / 2.54; d.heightIn = box + f; d.bottomIn = 0; d.toeIn = f; d.noPlinth = true; }
       else if (d.prices) { d.heightIn = box + plinth; d.bottomIn = 0; d.toeIn = plinth; }
       else { d.heightIn = box; d.bottomIn = 0; }
       if (d.kind === 'lcorner') d.depthIn = d.widthIn;
