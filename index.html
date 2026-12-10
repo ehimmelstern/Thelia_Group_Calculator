@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>Calculator</title>
   <link rel="stylesheet" href="styles.css" >
-  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-10b" >
+  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-10d" >
 </head>
 
 <body>
@@ -1383,14 +1383,18 @@
           <p class="kt-hint">Drag a cabinet onto a wall, or click it to add it to the selected wall.</p>
           <input type="search" id="kt-search" placeholder="Search: drawer, sink, 24, 60 cm, B3K…" autocomplete="off">
           <div class="kt-chips" id="kt-chips"></div>
-          <label for="kt-depth" class="kt-dim-label">Depth</label>
-          <select id="kt-depth">
-            <option value="std">Standard (base &amp; tall 57/61 cm, wall 34 cm)</option>
-            <option value="34">34 cm</option>
-            <option value="57/61">57/61 cm</option>
-            <option value="67">67 cm</option>
-            <option value="all">All depths</option>
-          </select>
+          <div class="kt-size-filters">
+            <label><span class="kt-dim-label">Width</span><select id="kt-width"><option value="all">Any</option></select></label>
+            <label><span class="kt-dim-label">Height</span><select id="kt-height"><option value="all">Any</option></select></label>
+            <label><span class="kt-dim-label">Depth</span><select id="kt-depth">
+              <option value="std">Standard</option>
+              <option value="34">34 cm</option>
+              <option value="57/61">57/61 cm</option>
+              <option value="67">67 cm</option>
+              <option value="all">Any</option>
+            </select></label>
+          </div>
+          <p class="kt-hint kt-std-hint">Standard depth: base &amp; tall 57/61 cm, wall 34 cm.</p>
           <div class="kt-catalog" id="kt-catalog"><p class="kt-hint">Loading cabinets…</p></div>
         </div>
       </aside>
@@ -1503,7 +1507,7 @@
       
  
 <script src="script.js?v=2026-12-10b"></script> <!-- ✅ Place this last -->
-<script src="kitchen-test.js?v=2026-12-10c"></script> <!-- Kitchen (test) planner; loads after script.js -->    
+<script src="kitchen-test.js?v=2026-12-10d"></script> <!-- Kitchen (test) planner; loads after script.js -->    
 </body>
 </html>
     

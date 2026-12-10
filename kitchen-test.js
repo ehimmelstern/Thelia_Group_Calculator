@@ -59,6 +59,8 @@
     island: { on: false, len: 72 },
     level: 0,
     depthFilter: 'std',
+    widthFilter: 'all',
+    heightFilter: 'all',
     style: 'handles',
     counter: 'none',
     splash: 'none',
@@ -605,6 +607,8 @@
   function catalogMatches(d) {
     const f = state.filter;
     if (f.cat !== 'all' && d.category !== f.cat) return false;
+    if (state.widthFilter !== 'all' && String(d.widthCm) !== state.widthFilter) return false;
+    if (state.heightFilter !== 'all' && String(d.heightCm) !== state.heightFilter) return false;
     const df = state.depthFilter;
     if (d.prices && df !== 'all') {
       if (df === 'std' && d.depth !== (d.mount === 'wall' ? '34' : '57/61')) return false;
@@ -624,9 +628,23 @@
     const cats = [{ id: 'all', label: 'All' }].concat(catalog ? catalog.categories : []);
     $('kt-chips').innerHTML = cats.map(c => `<button type="button" class="kt-chip${state.filter.cat === c.id ? ' on' : ''}" data-cat="${c.id}">${esc(c.label)}</button>`).join('');
   }
+  // Width / height dropdowns list only the sizes that exist in the chosen category.
+  function renderSizeFilters() {
+    const pool = catalog.items.filter(d => state.filter.cat === 'all' || d.category === state.filter.cat);
+    const fill = (id, key, vals, unit) => {
+      const el = $(id);
+      if (state[key] !== 'all' && !vals.includes(+state[key])) state[key] = 'all';
+      el.innerHTML = '<option value="all">Any</option>' + vals.map(v => `<option value="${v}">${v} cm</option>`).join('');
+      el.value = state[key];
+    };
+    const uniq = arr => [...new Set(arr)].sort((a, b) => a - b);
+    fill('kt-width', 'widthFilter', uniq(pool.map(d => d.widthCm)));
+    fill('kt-height', 'heightFilter', uniq(pool.map(d => d.heightCm)));
+  }
   function renderCatalog() {
     if (!catalog) return;
     renderChips();
+    renderSizeFilters();
     const m = multipliers(), f = discountFactor();
     const all = catalog.items.filter(catalogMatches);
     const MAX = 150;
@@ -917,6 +935,10 @@
       toast('Plan cleared. Use Undo to bring it back.');
     });
 
+    ['kt-width:widthFilter', 'kt-height:heightFilter'].forEach(pair => {
+      const [id, key] = pair.split(':');
+      $(id).addEventListener('change', e => { state[key] = e.target.value; renderCatalog(); save(); });
+    });
     const depthSel = $('kt-depth'); depthSel.value = state.depthFilter;
     depthSel.addEventListener('change', () => { state.depthFilter = depthSel.value; renderCatalog(); save(); });
     const search = $('kt-search'); search.value = state.filter.q;

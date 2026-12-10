@@ -146,4 +146,8 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt-ptable td span { display: block; font-size: 0.7rem; color: #7d7065; }
 .kt-ptable td.on { background: #E1B12C; color: #fff; font-weight: 700; }
 .kt-ptable td.on span { color: #fff; }
-#kt-depth { margin-bottom: 6px; }
+.kt-size-filters { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 4px; }
+.kt-size-filters label { display: block; margin: 0; }
+.kt-size-filters .kt-dim-label { margin: 4px 0 2px; }
+#kitchen-test-calculator .kt-size-filters select { padding: 6px 4px; font-size: 0.82rem; }
+.kt-std-hint { margin: 2px 0 6px; font-size: 0.74rem; }
