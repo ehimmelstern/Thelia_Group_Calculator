@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>Calculator</title>
   <link rel="stylesheet" href="styles.css" >
-  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-18d" >
+  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-19a" >
 </head>
 
 <body>
@@ -1431,7 +1431,8 @@
             <label for="kt-style" class="kt-dim-label">Handles or groove?</label>
             <select id="kt-style">
               <option value="handles">Handles</option>
-              <option value="profiles">Groove (gola)</option>
+              <option value="classic">Classic groove</option>
+              <option value="flat">Flat groove</option>
             </select>
             <div id="kt-handle-row" style="display:none">
               <div id="kt-handle-grid" class="kt-hgrid" role="group" aria-label="Handle model"></div>
@@ -1439,8 +1440,8 @@
               <span class="kt-plinth"><select id="kt-handle-fin" aria-label="Handle finish"></select></span>
             </div>
             <div id="kt-groove-row" style="display:none">
-              <span class="kt-plinth"><select id="kt-groove-type" aria-label="Groove type"><option value="classic">Classic groove</option><option value="flat">Flat groove</option></select>
-              <select id="kt-groove-fin" aria-label="Groove finish"></select></span>
+              <label for="kt-groove-fin" class="kt-dim-label">Groove finish</label>
+              <span class="kt-plinth"><select id="kt-groove-fin" aria-label="Groove finish"></select></span>
             </div>
             <div id="kt-plinth-row" style="display:none">
               <label for="kt-plinth-fin" class="kt-dim-label">Plinth finish</label>
@@ -1521,6 +1522,13 @@
           <div class="kt-card-head"><h3>Floor plan</h3><span id="kt-footprint" class="kt-muted"></span></div>
           <div id="kt-floorplan" class="kt-floorplan"></div>
         </div>
+        <div class="kt-legend" id="kt-legend" aria-label="Drawing legend"><b>Legend</b>
+          <span><i style="background:#1f8a9c;border-color:#0d4f5c"></i>Finished side panel</span>
+          <span><i style="background:#8a7a6e;border-color:#5e5249"></i>Filler at the wall (with side panel)</span>
+          <span><i class="kt-lg-led"></i>LED lighting under the unit</span>
+          <span><i style="background:#3b3430;border-color:#3b3430"></i>Plinth</span>
+          <span><i style="background:transparent;border:2px solid #E1B12C"></i>Selected cabinet</span>
+        </div>
         <div id="kt-elevations"></div>
       </div>
 
@@ -1577,7 +1585,7 @@
  
 <script src="script.js?v=2026-12-10b"></script> <!-- ✅ Place this last -->
 <script src="kitchen-elevation.js?v=2026-12-17a"></script> <!-- Kitchen (test): read an elevation drawing -->
-<script src="kitchen-test.js?v=2026-12-18e"></script> <!-- Kitchen (test) planner; loads after script.js -->    
+<script src="kitchen-test.js?v=2026-12-19b"></script> <!-- Kitchen (test) planner; loads after script.js -->    
 </body>
 </html>
     
