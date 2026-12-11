@@ -301,6 +301,7 @@
       case 'corner': return [w > 120 ? 60 : 45];
       case 'lcorner': return n(2, 45);
       case 'corner-tall': case 'ovencorner': return n(2, 60);
+      case 'fridgepanel': return w > 91.5 ? [half, half, w] : [w, w];
       default: return [];
     }
   }
@@ -318,6 +319,37 @@
     const mm = H.tallOnly ? d.heightCm * 10 : frontCm * 10;
     const row = H.table.find(r => r[0] >= mm - 1) || H.table[H.table.length - 1];
     return row[1][Math.min(+state.handleFin, row[1].length - 1)] || 0;
+  }
+  // General 22 mm panel (list pp.408-409), priced by height and width band at a price list level.
+  function panelPrice(hCm, wCm, lvl) {
+    const P = catalog && catalog.panels; if (!P) return 0;
+    const b = P.bands.find(x => hCm <= x.h[1] + 0.05) || P.bands[P.bands.length - 1];
+    const r = b.w.find(x => wCm <= x[0][1] + 0.05) || b.w[b.w.length - 1];
+    return r[1][Math.min(10, Math.max(0, lvl))] || 0;
+  }
+  // Exposed cabinet sides: the end of a run, or a side that a neighbour only partly covers (a tall unit next to a base
+  // or wall unit). A side against the room wall or fully covered by a neighbour is not exposed.
+  const NO_SIDE_PANEL = ['room', 'filler', 'endpanel', 'sideboard', 'living', 'space'];
+  function exposedSides(walls) {
+    const out = [];
+    walls.forEach(w => {
+      const items = state.items.filter(it => it.wall === w && itemDef(it));
+      const L = wallLength(w);
+      const others = items.filter(it => itemDef(it).category !== 'room').map(it => { const o = itemDef(it); return { a: it.x, b: it.x + o.widthIn, lo: o.bottomIn, hi: top(o), uid: it.uid }; })
+        .concat(cornerZones(w).map(z => ({ a: z.x, b: z.x + z.w, lo: z.bottomIn, hi: z.bottomIn + z.heightIn, uid: z.uid })));
+      items.forEach(it => {
+        const d = itemDef(it);
+        if (!d.prices || NO_SIDE_PANEL.includes(d.category) || d.matLabels) return;
+        const lo = d.bottomIn, hi = top(d), a = it.x, b = it.x + d.widthIn;
+        const covered = edge => others.some(o => o.uid !== it.uid && Math.abs((edge === 'L' ? o.b : o.a) - (edge === 'L' ? a : b)) < 0.6 && o.lo <= lo + 0.8 && o.hi >= hi - 0.8);
+        ['L', 'R'].forEach(side => {
+          if (w !== 'island' && (side === 'L' ? a < 0.6 : b > L - 0.6)) return; // against the side wall
+          if (covered(side)) return;
+          out.push({ it, d, side, hCm: d.heightCm, dCm: Math.round(d.depthIn * 2.54) });
+        });
+      });
+    });
+    return out;
   }
   function computeTotals() {
     const walls = activeWalls();
@@ -377,7 +409,10 @@
     const splashSq = splashRun * (+state.splashH || 0);
     const splash = kitchenReady && state.splash !== 'none' ? splashSq * (backsplashPrices[state.splash] || 0) : 0;
 
-    const cabinetEUR = cabinets + toeKick + profiles + handles - wallDeduct + islandPanel;
+    const sides = catalog && catalog.panels ? exposedSides(walls) : [];
+    sides.forEach(x => { x.eur = panelPrice(x.hCm, x.dCm, levelOf(x.it)); });
+    const sidePanels = sides.reduce((t, x) => t + x.eur, 0);
+    const cabinetEUR = cabinets + toeKick + profiles + handles - wallDeduct + islandPanel + sidePanels;
     const surfaceEUR = counter + splash;
     const m = multipliers(), f = discountFactor();
     // Exact list pricing: no customization range (unlike the Kitchen tab's per-inch estimate).
@@ -389,7 +424,7 @@
     const inEuro = state.dealer === 'none';
     return {
       ready: !!t, lines, lin, floorInches, plinthM, counterSq, splashSq, islandRun,
-      euro: { cabinets, toeKick, profiles, handles, wallDeduct, islandPanel, counter, splash }, fronts, unpricedFronts, grooveM,
+      euro: { cabinets, toeKick, profiles, handles, wallDeduct, islandPanel, sidePanels, counter, splash }, sides, fronts, unpricedFronts, grooveM,
       m, f, cabLow, cabHigh, surface, dutyLow, dutyHigh, inEuro,
       totalLow: cabLow + surface + (inEuro ? 0 : dutyLow),
       totalHigh: cabHigh + surface + (inEuro ? 0 : dutyHigh),
@@ -466,6 +501,11 @@
       }
       case 'tall1': { const lowH = fh * 0.6; doorRow(x, fy, w, lowH, 1, true); doorRow(x, fy + lowH, w, fh - lowH, 1, false); break; }
       case 'tall2w': doorRow(x, fy, w, fh, 2, true); break;
+      case 'fridgepanel': {
+        const st = 36 / 2.54, nF = d.widthCm > 91.5 ? 2 : 1;
+        doorRow(x, fy, w, fh - st, nF, true); front(x, fy + fh - st, w, st);
+        break;
+      }
       case 'fridgecol1': doorRow(x, fy, w, fh, 1, true); s.push(`<text x="${x + w / 2}" y="${Y(fy + fh / 2)}" class="kt-svg-sub" text-anchor="middle">fridge</text>`); break;
       case 'ovencol1': {
         const lowH = 26, ovenH = 23.5;
@@ -640,6 +680,11 @@
         s.push(cabinetSVG(d, it.x, Y, { fs }));
         if (sel || bad) s.push(`<rect x="${it.x - 0.4}" y="${Y(top(d)) - 0.4}" width="${d.widthIn + 0.8}" height="${d.heightIn + 0.8}" fill="none" stroke="${bad ? COLORS.bad : COLORS.select}" stroke-width="${sel ? 1.1 : 0.8}" ${bad && !sel ? 'stroke-dasharray="2 1"' : ''}/>`);
         s.push('</g>');
+      });
+      // exposed sides that get a side panel
+      if (catalog && catalog.panels) exposedSides([w]).forEach(x => {
+        const sx = x.side === 'L' ? x.it.x - 0.9 : x.it.x + x.d.widthIn;
+        s.push(`<rect x="${sx}" y="${Y(top(x.d))}" width="0.9" height="${x.d.heightIn - (x.d.toeIn || 0)}" fill="#c8a24a" opacity="0.85"><title>Exposed side: side panel ${x.hCm} × ${x.dCm} cm added</title></rect>`);
       });
       // dimensions: each cabinet (base/tall row, then wall-unit row), the full run, then the wall
       const floorItems = items.filter(it => itemDef(it).category !== 'room');
@@ -873,6 +918,7 @@
     if (state.style === 'handles' && T.unpricedFronts) rows.push(sub(`${T.unpricedFronts} non-tall fronts`, `no ${esc(state.handle)} (tall only)`));
     if (missing) rows.push(sub('<b class="kt-bad">Handles: not selected yet</b>', '<button type="button" class="kt-link" data-goto-handles="1">Choose a handle</button>'));
     if (T.euro.wallDeduct) rows.push(sub('Wall units without groove', `−${money(u(T.euro.wallDeduct), sym)}`));
+    if (T.sides.length) rows.push(sub(`Exposed side panels (${T.sides.length})`, money(u(T.euro.sidePanels), sym)));
     if (T.euro.islandPanel) rows.push(sub(`Island back panel (${inch(T.islandRun)} × 30")`, money(u(T.euro.islandPanel), sym)));
     if (state.style === 'handles' && !(catalog && catalog.handles) && T.lines.some(l => l.d.prices)) rows.push(sub('Handles', 'not included'));
     rows.push(row('Countertop & Backsplash', money(T.surface, sym)));
