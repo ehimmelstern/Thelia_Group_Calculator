@@ -248,3 +248,8 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
   #kt-print .kt-muted { color: #666; }
   .ktp-disc { margin-top: 14px; font-size: 8.5pt; color: #555; }
 }
+
+/* colour search */
+.kt-color-q { width: 100%; box-sizing: border-box; padding: 6px 8px; margin: 2px 0 4px; border: 1px solid #d9cfc4; border-radius: 6px; font-size: 0.85rem; }
+.kt-color-pick { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.kt-color-pick select { width: 100%; }

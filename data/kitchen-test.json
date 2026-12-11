@@ -4189,7 +4189,8 @@
    "n": "Bianco alpi",
    "f": "lam0",
    "g": "Opaco Soft",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato opaco soft"
   },
   {
    "k": "lam0:SF04",
@@ -4197,7 +4198,8 @@
    "n": "Panna",
    "f": "lam0",
    "g": "Opaco Soft",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato opaco soft"
   },
   {
    "k": "lam0:SF02",
@@ -4205,7 +4207,8 @@
    "n": "Beige ardenne",
    "f": "lam0",
    "g": "Opaco Soft",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato opaco soft"
   },
   {
    "k": "lam0:SF05",
@@ -4213,7 +4216,8 @@
    "n": "Tortora",
    "f": "lam0",
    "g": "Opaco Soft",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato opaco soft"
   },
   {
    "k": "lam0:SF07",
@@ -4221,7 +4225,8 @@
    "n": "Nocciola",
    "f": "lam0",
    "g": "Opaco Soft",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato opaco soft"
   },
   {
    "k": "lam0:SF06",
@@ -4229,7 +4234,8 @@
    "n": "Verde abete",
    "f": "lam0",
    "g": "Opaco Soft",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato opaco soft"
   },
   {
    "k": "lam0:MA01",
@@ -4237,7 +4243,8 @@
    "n": "Deserto",
    "f": "lam0",
    "g": "Materia",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato materia"
   },
   {
    "k": "lam0:MA02",
@@ -4245,7 +4252,8 @@
    "n": "Canyon",
    "f": "lam0",
    "g": "Materia",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato materia"
   },
   {
    "k": "lam0:MA03",
@@ -4253,7 +4261,8 @@
    "n": "Licheno",
    "f": "lam0",
    "g": "Materia",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato materia"
   },
   {
    "k": "lam0:MA05",
@@ -4261,7 +4270,8 @@
    "n": "Abisso",
    "f": "lam0",
    "g": "Materia",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato materia"
   },
   {
    "k": "lam0:BE01",
@@ -4269,7 +4279,8 @@
    "n": "Pure",
    "f": "lam0",
    "g": "Beton",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato beton"
   },
   {
    "k": "lam0:BE02",
@@ -4277,7 +4288,8 @@
    "n": "Gris",
    "f": "lam0",
    "g": "Beton",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato beton"
   },
   {
    "k": "lam0:BE03",
@@ -4285,7 +4297,8 @@
    "n": "Dark",
    "f": "lam0",
    "g": "Beton",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato intreccio"
   },
   {
    "k": "lam0:AP01",
@@ -4293,7 +4306,8 @@
    "n": "Alpaca",
    "f": "lam0",
    "g": "Intreccio",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato intreccio"
   },
   {
    "k": "lam1:AL01",
@@ -4301,7 +4315,8 @@
    "n": "Magnesio",
    "f": "lam1",
    "g": "Alutec",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato alutec"
   },
   {
    "k": "lam1:AL02",
@@ -4309,7 +4324,8 @@
    "n": "Zinco",
    "f": "lam1",
    "g": "Alutec",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato alutec"
   },
   {
    "k": "lam1:AL04",
@@ -4317,7 +4333,8 @@
    "n": "Manganese",
    "f": "lam1",
    "g": "Alutec",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato alutec"
   },
   {
    "k": "lam1:AL05",
@@ -4325,7 +4342,8 @@
    "n": "Basalto",
    "f": "lam1",
    "g": "Alutec",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato alutec"
   },
   {
    "k": "lam1:ME03",
@@ -4333,7 +4351,8 @@
    "n": "Iron",
    "f": "lam1",
    "g": "Metal",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato metal"
   },
   {
    "k": "lam1:CE01",
@@ -4341,7 +4360,8 @@
    "n": "Ivory",
    "f": "lam1",
    "g": "Cemento",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato cemento"
   },
   {
    "k": "lam1:CE02",
@@ -4349,7 +4369,8 @@
    "n": "Light grey",
    "f": "lam1",
    "g": "Cemento",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato cemento"
   },
   {
    "k": "lam1:CE03",
@@ -4357,7 +4378,8 @@
    "n": "Nude",
    "f": "lam1",
    "g": "Cemento",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato cemento"
   },
   {
    "k": "lam1:CE04",
@@ -4365,7 +4387,8 @@
    "n": "Azure",
    "f": "lam1",
    "g": "Cemento",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato cemento"
   },
   {
    "k": "lam1:CE05",
@@ -4373,7 +4396,8 @@
    "n": "Chester green",
    "f": "lam1",
    "g": "Cemento",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato cemento"
   },
   {
    "k": "lam1:CE06",
@@ -4381,7 +4405,8 @@
    "n": "Ochre",
    "f": "lam1",
    "g": "Cemento",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato cemento"
   },
   {
    "k": "lam1:CA01",
@@ -4389,7 +4414,8 @@
    "n": "Bianco luna",
    "f": "lam1",
    "g": "Calce",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato calce"
   },
   {
    "k": "lam1:CA02",
@@ -4397,7 +4423,8 @@
    "n": "Grigio nuvola",
    "f": "lam1",
    "g": "Calce",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato calce"
   },
   {
    "k": "lam1:CA03",
@@ -4405,7 +4432,8 @@
    "n": "Grigio ossido",
    "f": "lam1",
    "g": "Calce",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato calce"
   },
   {
    "k": "lam1:CA05",
@@ -4413,7 +4441,8 @@
    "n": "Grigio titanio",
    "f": "lam1",
    "g": "Calce",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato calce"
   },
   {
    "k": "lam1:LR01",
@@ -4421,7 +4450,8 @@
    "n": "Avorio",
    "f": "lam1",
    "g": "Larch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato larice"
   },
   {
    "k": "lam1:LR02",
@@ -4429,7 +4459,8 @@
    "n": "Naturale",
    "f": "lam1",
    "g": "Larch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato larice"
   },
   {
    "k": "lam1:LR03",
@@ -4437,7 +4468,8 @@
    "n": "Cotto",
    "f": "lam1",
    "g": "Larch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato larice"
   },
   {
    "k": "lam1:S795",
@@ -4445,7 +4477,8 @@
    "n": "Asia",
    "f": "lam1",
    "g": "Noce Moderno",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato noce moderno"
   },
   {
    "k": "lam1:S796",
@@ -4453,7 +4486,8 @@
    "n": "America",
    "f": "lam1",
    "g": "Noce Moderno",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato noce moderno"
   },
   {
    "k": "lam1:S797",
@@ -4461,7 +4495,8 @@
    "n": "Europa",
    "f": "lam1",
    "g": "Noce Moderno",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato noce moderno"
   },
   {
    "k": "lam1:S798",
@@ -4469,7 +4504,8 @@
    "n": "Australia",
    "f": "lam1",
    "g": "Noce Moderno",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato noce moderno"
   },
   {
    "k": "lam1:S799",
@@ -4477,7 +4513,8 @@
    "n": "Africa",
    "f": "lam1",
    "g": "Noce Moderno",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato noce moderno"
   },
   {
    "k": "lam1:S029",
@@ -4485,7 +4522,8 @@
    "n": "Eucalipto scuro",
    "f": "lam1",
    "g": "Eucalyptus",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato eucalipto"
   },
   {
    "k": "lam1:S190",
@@ -4493,7 +4531,8 @@
    "n": "Sbiancato",
    "f": "lam1",
    "g": "Oak",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato rovere"
   },
   {
    "k": "lam1:S191",
@@ -4501,7 +4540,8 @@
    "n": "Miele",
    "f": "lam1",
    "g": "Oak",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato rovere"
   },
   {
    "k": "lam1:S192",
@@ -4509,7 +4549,8 @@
    "n": "Brandy",
    "f": "lam1",
    "g": "Oak",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato rovere"
   },
   {
    "k": "lam1:S193",
@@ -4517,7 +4558,8 @@
    "n": "Wengè",
    "f": "lam1",
    "g": "Oak",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato rovere"
   },
   {
    "k": "lam1:S180",
@@ -4525,7 +4567,8 @@
    "n": "Biondo",
    "f": "lam1",
    "g": "Knotty oak",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato rovere nodato"
   },
   {
    "k": "lam1:S181",
@@ -4533,7 +4576,8 @@
    "n": "Scuro",
    "f": "lam1",
    "g": "Knotty oak",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato rovere nodato"
   },
   {
    "k": "lamtec:TE01",
@@ -4541,7 +4585,8 @@
    "n": "Bianco puro",
    "f": "lamtec",
    "g": "Lamtec soft-touch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato soft touch lamtec"
   },
   {
    "k": "lamtec:TE07",
@@ -4549,7 +4594,8 @@
    "n": "Grigio luce",
    "f": "lamtec",
    "g": "Lamtec soft-touch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato soft touch lamtec"
   },
   {
    "k": "lamtec:TE02",
@@ -4557,7 +4603,8 @@
    "n": "Beige sabbia",
    "f": "lamtec",
    "g": "Lamtec soft-touch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato soft touch lamtec"
   },
   {
    "k": "lamtec:TE06",
@@ -4565,7 +4612,8 @@
    "n": "Verde pallido",
    "f": "lamtec",
    "g": "Lamtec soft-touch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato soft touch lamtec"
   },
   {
    "k": "lamtec:TE08",
@@ -4573,7 +4621,8 @@
    "n": "Verde felce",
    "f": "lamtec",
    "g": "Lamtec soft-touch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato soft touch lamtec"
   },
   {
    "k": "lamtec:TE04",
@@ -4581,7 +4630,8 @@
    "n": "Grigio ardesia",
    "f": "lamtec",
    "g": "Lamtec soft-touch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato soft touch lamtec"
   },
   {
    "k": "lamtec:TE09",
@@ -4589,7 +4639,8 @@
    "n": "Blu indaco",
    "f": "lamtec",
    "g": "Lamtec soft-touch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato soft touch lamtec"
   },
   {
    "k": "lamtec:TE05",
@@ -4597,7 +4648,8 @@
    "n": "Nero segnale",
    "f": "lamtec",
    "g": "Lamtec soft-touch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato soft touch lamtec"
   },
   {
    "k": "lamtec:TE23",
@@ -4605,7 +4657,8 @@
    "n": "Gold",
    "f": "lamtec",
    "g": "Lamtec soft-touch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato soft touch lamtec"
   },
   {
    "k": "lamtec:TE24",
@@ -4613,7 +4666,8 @@
    "n": "Glam bronze",
    "f": "lamtec",
    "g": "Lamtec soft-touch",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato soft touch lamtec"
   },
   {
    "k": "glosslam:772",
@@ -4637,7 +4691,8 @@
    "n": "Bianco quarzo",
    "f": "hpl",
    "g": "HPL",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato hpl"
   },
   {
    "k": "hpl:5721",
@@ -4645,7 +4700,8 @@
    "n": "Noisette",
    "f": "hpl",
    "g": "HPL",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato hpl"
   },
   {
    "k": "hpl:5722",
@@ -4653,7 +4709,8 @@
    "n": "Cappuccino",
    "f": "hpl",
    "g": "HPL",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato hpl"
   },
   {
    "k": "hpl:5723",
@@ -4661,7 +4718,8 @@
    "n": "Grigio ferro",
    "f": "hpl",
    "g": "HPL",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato hpl"
   },
   {
    "k": "hpl:5724",
@@ -4669,7 +4727,8 @@
    "n": "Paprika",
    "f": "hpl",
    "g": "HPL",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato hpl"
   },
   {
    "k": "hpl:5713",
@@ -4677,7 +4736,8 @@
    "n": "Calacatta",
    "f": "hpl",
    "g": "HPL",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato hpl"
   },
   {
    "k": "hpl:5710",
@@ -4685,7 +4745,8 @@
    "n": "Rio bravo",
    "f": "hpl",
    "g": "HPL",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato hpl"
   },
   {
    "k": "hpl:5711",
@@ -4693,7 +4754,8 @@
    "n": "Dyonisus",
    "f": "hpl",
    "g": "HPL",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato hpl"
   },
   {
    "k": "hpl:5707",
@@ -4701,7 +4763,8 @@
    "n": "Hill",
    "f": "hpl",
    "g": "HPL",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato hpl"
   },
   {
    "k": "hpl:5704",
@@ -4709,7 +4772,8 @@
    "n": "Forest",
    "f": "hpl",
    "g": "HPL",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato hpl"
   },
   {
    "k": "lamcolor:5561",
@@ -4717,7 +4781,8 @@
    "n": "Bianco",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5568",
@@ -4725,7 +4790,8 @@
    "n": "Bianco pietra",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5594",
@@ -4733,7 +4799,8 @@
    "n": "Tosca",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5605",
@@ -4741,7 +4808,8 @@
    "n": "Blimè",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5607",
@@ -4749,7 +4817,8 @@
    "n": "Giose",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5608",
@@ -4757,7 +4826,8 @@
    "n": "Roma",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5604",
@@ -4765,7 +4835,8 @@
    "n": "Damvei",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5597",
@@ -4773,7 +4844,8 @@
    "n": "Chiba",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5598",
@@ -4781,7 +4853,8 @@
    "n": "Akita",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5595",
@@ -4789,7 +4862,8 @@
    "n": "Faucon",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5609",
@@ -4797,7 +4871,8 @@
    "n": "Macao",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5610",
@@ -4805,7 +4880,8 @@
    "n": "Marrakech",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5567",
@@ -4813,7 +4889,8 @@
    "n": "Vulcano pietra",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5603",
@@ -4821,7 +4898,8 @@
    "n": "Moiet",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5602",
@@ -4829,7 +4907,8 @@
    "n": "Nero marquinia",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:5611",
@@ -4837,7 +4916,8 @@
    "n": "Black rock",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:SC99",
@@ -4845,7 +4925,8 @@
    "n": "Jamir",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:SN52",
@@ -4853,7 +4934,8 @@
    "n": "Nero hoba",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:SC28",
@@ -4861,7 +4943,8 @@
    "n": "Impero",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:SC22",
@@ -4869,7 +4952,8 @@
    "n": "White kandia",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:SC31",
@@ -4877,7 +4961,8 @@
    "n": "Nero ardesia",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:SC24",
@@ -4885,7 +4970,8 @@
    "n": "Olympo",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:SC29",
@@ -4893,7 +4979,8 @@
    "n": "Sahara noir",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:SC30",
@@ -4901,7 +4988,8 @@
    "n": "Intì",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "lamcolor:SC32",
@@ -4909,7 +4997,8 @@
    "n": "Kaspio oro",
    "f": "lamcolor",
    "g": "Lam-Color",
-   "cat": "Laminate"
+   "cat": "Laminate",
+   "it": "laminato lam-color"
   },
   {
    "k": "ntm1:FE06",
@@ -4917,7 +5006,8 @@
    "n": "Bianco kos",
    "f": "ntm1",
    "g": "Fenix NTM, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix ntm laminate 1 side"
   },
   {
    "k": "ntm1:FE09",
@@ -4925,7 +5015,8 @@
    "n": "Beige arizona",
    "f": "ntm1",
    "g": "Fenix NTM, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix ntm laminate 1 side"
   },
   {
    "k": "ntm1:FE02",
@@ -4933,7 +5024,8 @@
    "n": "Castoro ottawa",
    "f": "ntm1",
    "g": "Fenix NTM, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix ntm laminate 1 side"
   },
   {
    "k": "ntm1:FE07",
@@ -4941,7 +5033,8 @@
    "n": "Grigio efeso",
    "f": "ntm1",
    "g": "Fenix NTM, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix ntm laminate 1 side"
   },
   {
    "k": "ntm1:FE03",
@@ -4949,7 +5042,8 @@
    "n": "Grigio londra",
    "f": "ntm1",
    "g": "Fenix NTM, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix ntm laminate 1 side"
   },
   {
    "k": "ntm1:FE16",
@@ -4957,7 +5051,8 @@
    "n": "Verde kitami",
    "f": "ntm1",
    "g": "Fenix NTM, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix ntm laminate 1 side"
   },
   {
    "k": "ntm1:FE14",
@@ -4965,7 +5060,8 @@
    "n": "Verde comodoro",
    "f": "ntm1",
    "g": "Fenix NTM, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix ntm laminate 1 side"
   },
   {
    "k": "ntm1:FE15",
@@ -4973,7 +5069,8 @@
    "n": "Grigio aragona",
    "f": "ntm1",
    "g": "Fenix NTM, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix ntm laminate 1 side"
   },
   {
    "k": "ntm1:FE10",
@@ -4981,7 +5078,8 @@
    "n": "Cacao orinoco",
    "f": "ntm1",
    "g": "Fenix NTM, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix ntm laminate 1 side"
   },
   {
    "k": "ntm1:FE08",
@@ -4989,7 +5087,8 @@
    "n": "Grigio bromo",
    "f": "ntm1",
    "g": "Fenix NTM, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix ntm laminate 1 side"
   },
   {
    "k": "ntm1:FE12",
@@ -4997,7 +5096,8 @@
    "n": "Blu fes",
    "f": "ntm1",
    "g": "Fenix NTM, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix ntm laminate 1 side"
   },
   {
    "k": "ntm1:FE04",
@@ -5005,7 +5105,8 @@
    "n": "Nero ingo",
    "f": "ntm1",
    "g": "Fenix NTM, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix ntm laminate 1 side"
   },
   {
    "k": "ntm2:FE06",
@@ -5013,7 +5114,8 @@
    "n": "Bianco kos",
    "f": "ntm2",
    "g": "Fenix NTM, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix ntm"
   },
   {
    "k": "ntm2:FE09",
@@ -5021,7 +5123,8 @@
    "n": "Beige arizona",
    "f": "ntm2",
    "g": "Fenix NTM, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix ntm"
   },
   {
    "k": "ntm2:FE02",
@@ -5029,7 +5132,8 @@
    "n": "Castoro ottawa",
    "f": "ntm2",
    "g": "Fenix NTM, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix ntm"
   },
   {
    "k": "ntm2:FE07",
@@ -5037,7 +5141,8 @@
    "n": "Grigio efeso",
    "f": "ntm2",
    "g": "Fenix NTM, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix ntm"
   },
   {
    "k": "ntm2:FE03",
@@ -5045,7 +5150,8 @@
    "n": "Grigio londra",
    "f": "ntm2",
    "g": "Fenix NTM, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix ntm"
   },
   {
    "k": "ntm2:FE16",
@@ -5053,7 +5159,8 @@
    "n": "Verde kitami",
    "f": "ntm2",
    "g": "Fenix NTM, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix ntm"
   },
   {
    "k": "ntm2:FE14",
@@ -5061,7 +5168,8 @@
    "n": "Verde comodoro",
    "f": "ntm2",
    "g": "Fenix NTM, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix ntm"
   },
   {
    "k": "ntm2:FE15",
@@ -5069,7 +5177,8 @@
    "n": "Grigio aragona",
    "f": "ntm2",
    "g": "Fenix NTM, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix ntm"
   },
   {
    "k": "ntm2:FE10",
@@ -5077,7 +5186,8 @@
    "n": "Cacao orinoco",
    "f": "ntm2",
    "g": "Fenix NTM, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix ntm"
   },
   {
    "k": "ntm2:FE08",
@@ -5085,7 +5195,8 @@
    "n": "Grigio bromo",
    "f": "ntm2",
    "g": "Fenix NTM, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix ntm"
   },
   {
    "k": "ntm2:FE12",
@@ -5093,7 +5204,8 @@
    "n": "Blu fes",
    "f": "ntm2",
    "g": "Fenix NTM, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix ntm"
   },
   {
    "k": "ntm2:FE04",
@@ -5101,7 +5213,8 @@
    "n": "Nero ingo",
    "f": "ntm2",
    "g": "Fenix NTM, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix ntm"
   },
   {
    "k": "nta1:FE20",
@@ -5109,7 +5222,8 @@
    "n": "Acciaio hamilton",
    "f": "nta1",
    "g": "Fenix NTA, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix nta laminate"
   },
   {
    "k": "nta1:FE21",
@@ -5117,7 +5231,8 @@
    "n": "Argento dukat",
    "f": "nta1",
    "g": "Fenix NTA, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix nta laminate"
   },
   {
    "k": "nta1:FE23",
@@ -5125,7 +5240,8 @@
    "n": "Oro cortez",
    "f": "nta1",
    "g": "Fenix NTA, 1 side",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "fenix nta laminate"
   },
   {
    "k": "nta2:FE20",
@@ -5133,7 +5249,8 @@
    "n": "Acciaio hamilton",
    "f": "nta2",
    "g": "Fenix NTA, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix nta"
   },
   {
    "k": "nta2:FE21",
@@ -5141,7 +5258,8 @@
    "n": "Argento dukat",
    "f": "nta2",
    "g": "Fenix NTA, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix nta"
   },
   {
    "k": "nta2:FE23",
@@ -5149,7 +5267,8 @@
    "n": "Oro cortez",
    "f": "nta2",
    "g": "Fenix NTA, 2 sides",
-   "cat": "Fenix"
+   "cat": "Fenix",
+   "it": "laminato fenix nta"
   },
   {
    "k": "microtec:M9016",
@@ -5157,7 +5276,8 @@
    "n": "Bianco traffico",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M200",
@@ -5165,7 +5285,8 @@
    "n": "Bianco ghiaccio",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M201",
@@ -5173,7 +5294,8 @@
    "n": "Bianco soft",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M9001",
@@ -5181,7 +5303,8 @@
    "n": "Crema",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M202",
@@ -5189,7 +5312,8 @@
    "n": "Yuta",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M203",
@@ -5197,7 +5321,8 @@
    "n": "Grigio corda",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M204",
@@ -5205,7 +5330,8 @@
    "n": "Beige avena",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M206",
@@ -5213,7 +5339,8 @@
    "n": "Ecrù",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M232",
@@ -5221,7 +5348,8 @@
    "n": "Taupe",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M225",
@@ -5229,7 +5357,8 @@
    "n": "Giallo arena",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M211",
@@ -5237,7 +5366,8 @@
    "n": "Mandarino",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M212",
@@ -5245,7 +5375,8 @@
    "n": "Rosso",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M213",
@@ -5253,7 +5384,8 @@
    "n": "Bordeaux",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M222",
@@ -5261,7 +5393,8 @@
    "n": "Rosso mattone",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M224",
@@ -5269,7 +5402,8 @@
    "n": "Verde pastello",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M223",
@@ -5277,7 +5411,8 @@
    "n": "Verde salvia",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M226",
@@ -5285,7 +5420,8 @@
    "n": "Blu pastello",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M227",
@@ -5293,7 +5429,8 @@
    "n": "Blu dark",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M228",
@@ -5301,7 +5438,8 @@
    "n": "Grigio seta",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M229",
@@ -5309,7 +5447,8 @@
    "n": "Grigio minerale",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M230",
@@ -5317,7 +5456,8 @@
    "n": "Grigio polvere",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M231",
@@ -5325,7 +5465,8 @@
    "n": "Grigio basalto",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M233",
@@ -5333,7 +5474,8 @@
    "n": "Fango",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M234",
@@ -5341,7 +5483,8 @@
    "n": "Tundra",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M235",
@@ -5349,7 +5492,8 @@
    "n": "Caffè",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M220",
@@ -5357,7 +5501,8 @@
    "n": "Ardesia",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M221",
@@ -5365,7 +5510,8 @@
    "n": "Grigio stone",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "microtec:M9005",
@@ -5373,7 +5519,8 @@
    "n": "Nero profondo",
    "f": "microtec",
    "g": "Microtec matt",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato opaco microtec"
   },
   {
    "k": "gloss:9016",
@@ -5381,7 +5528,8 @@
    "n": "Bianco traffico",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:200",
@@ -5389,7 +5537,8 @@
    "n": "Bianco ghiaccio",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:201",
@@ -5397,7 +5546,8 @@
    "n": "Bianco soft",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:9001",
@@ -5405,7 +5555,8 @@
    "n": "Crema",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:202",
@@ -5413,7 +5564,8 @@
    "n": "Yuta",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:203",
@@ -5421,7 +5573,8 @@
    "n": "Grigio corda",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:204",
@@ -5429,7 +5582,8 @@
    "n": "Beige avena",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:206",
@@ -5437,7 +5591,8 @@
    "n": "Ecrù",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:232",
@@ -5445,7 +5600,8 @@
    "n": "Taupe",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:225",
@@ -5453,7 +5609,8 @@
    "n": "Giallo arena",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:211",
@@ -5461,7 +5618,8 @@
    "n": "Mandarino",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:212",
@@ -5469,7 +5627,8 @@
    "n": "Rosso",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:213",
@@ -5477,7 +5636,8 @@
    "n": "Bordeaux",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:222",
@@ -5485,7 +5645,8 @@
    "n": "Rosso mattone",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:224",
@@ -5493,7 +5654,8 @@
    "n": "Verde pastello",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:223",
@@ -5501,7 +5663,8 @@
    "n": "Verde salvia",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:226",
@@ -5509,7 +5672,8 @@
    "n": "Blu pastello",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:227",
@@ -5517,7 +5681,8 @@
    "n": "Blu dark",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:228",
@@ -5525,7 +5690,8 @@
    "n": "Grigio seta",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:229",
@@ -5533,7 +5699,8 @@
    "n": "Grigio minerale",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:230",
@@ -5541,7 +5708,8 @@
    "n": "Grigio polvere",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:231",
@@ -5549,7 +5717,8 @@
    "n": "Grigio basalto",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:233",
@@ -5557,7 +5726,8 @@
    "n": "Fango",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:234",
@@ -5565,7 +5735,8 @@
    "n": "Tundra",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:235",
@@ -5573,7 +5744,8 @@
    "n": "Caffè",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:220",
@@ -5581,7 +5753,8 @@
    "n": "Ardesia",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:221",
@@ -5589,7 +5762,8 @@
    "n": "Grigio stone",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "gloss:9005",
@@ -5597,7 +5771,8 @@
    "n": "Nero profondo",
    "f": "gloss",
    "g": "Brushed gloss",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato lucido spazzolato"
   },
   {
    "k": "metal:283",
@@ -5605,7 +5780,8 @@
    "n": "Bronzo",
    "f": "metal",
    "g": "Metal lacquer",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato metallo"
   },
   {
    "k": "metal:284",
@@ -5613,7 +5789,8 @@
    "n": "Ferro naturale",
    "f": "metal",
    "g": "Metal lacquer",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato metallo"
   },
   {
    "k": "satin:SI55",
@@ -5621,7 +5798,8 @@
    "n": "Champagne",
    "f": "satin",
    "g": "Satin",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato satinato"
   },
   {
    "k": "satin:SI61",
@@ -5629,7 +5807,8 @@
    "n": "Oro",
    "f": "satin",
    "g": "Satin",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato satinato"
   },
   {
    "k": "satin:SI62",
@@ -5637,7 +5816,8 @@
    "n": "Nichel antico",
    "f": "satin",
    "g": "Satin",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato satinato"
   },
   {
    "k": "satin:SI63",
@@ -5645,7 +5825,8 @@
    "n": "Palladio",
    "f": "satin",
    "g": "Satin",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato satinato"
   },
   {
    "k": "satin:SI53",
@@ -5653,7 +5834,8 @@
    "n": "Ottone antico",
    "f": "satin",
    "g": "Satin",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato satinato"
   },
   {
    "k": "satin:SI60",
@@ -5661,7 +5843,8 @@
    "n": "Rame antico",
    "f": "satin",
    "g": "Satin",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato satinato"
   },
   {
    "k": "satin:SI57",
@@ -5669,7 +5852,8 @@
    "n": "Piombo",
    "f": "satin",
    "g": "Satin",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato satinato"
   },
   {
    "k": "metallic:HS01",
@@ -5677,7 +5861,8 @@
    "n": "Nichel puro",
    "f": "metallic",
    "g": "Matt metallic",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato metallizzato opaco"
   },
   {
    "k": "metallic:HS11",
@@ -5685,7 +5870,8 @@
    "n": "Ottone ossidato",
    "f": "metallic",
    "g": "Matt metallic",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato metallizzato opaco"
   },
   {
    "k": "metallic:HS12",
@@ -5693,7 +5879,8 @@
    "n": "Bronzo bruciato",
    "f": "metallic",
    "g": "Matt metallic",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato vintage"
   },
   {
    "k": "metallic:HS14",
@@ -5701,7 +5888,8 @@
    "n": "Magma chiaro",
    "f": "metallic",
    "g": "Matt metallic",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato vintage"
   },
   {
    "k": "metallic:HS03",
@@ -5709,7 +5897,8 @@
    "n": "Ardesia chiaro",
    "f": "metallic",
    "g": "Matt metallic",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato vintage"
   },
   {
    "k": "vintage:291",
@@ -5717,7 +5906,8 @@
    "n": "Ottone",
    "f": "vintage",
    "g": "Vintage",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato vintage"
   },
   {
    "k": "vintage:292",
@@ -5725,7 +5915,8 @@
    "n": "Rame",
    "f": "vintage",
    "g": "Vintage",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato vintage"
   },
   {
    "k": "vintage:293",
@@ -5733,7 +5924,8 @@
    "n": "Platino",
    "f": "vintage",
    "g": "Vintage",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato vintage"
   },
   {
    "k": "vintage:294",
@@ -5741,7 +5933,8 @@
    "n": "Corten",
    "f": "vintage",
    "g": "Vintage",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato vintage"
   },
   {
    "k": "vintage:295",
@@ -5749,7 +5942,8 @@
    "n": "Acciaio",
    "f": "vintage",
    "g": "Vintage",
-   "cat": "Lacquer"
+   "cat": "Lacquer",
+   "it": "mdf laccato vintage"
   },
   {
    "k": "excimer:RE01",
@@ -5757,7 +5951,8 @@
    "n": "Rovere clear",
    "f": "excimer",
    "g": "Excimer oak",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato rovere eccimeri"
   },
   {
    "k": "flamed:400",
@@ -5765,7 +5960,8 @@
    "n": "Rovere light",
    "f": "flamed",
    "g": "Flamed oak",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato rovere fiammato"
   },
   {
    "k": "flamed:401",
@@ -5773,7 +5969,8 @@
    "n": "Rovere naturale",
    "f": "flamed",
    "g": "Flamed oak",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato rovere fiammato"
   },
   {
    "k": "flamed:408",
@@ -5781,7 +5978,8 @@
    "n": "Camoscio",
    "f": "flamed",
    "g": "Flamed oak",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato rovere fiammato"
   },
   {
    "k": "flamed:503",
@@ -5789,7 +5987,8 @@
    "n": "Rovere grigio",
    "f": "flamed",
    "g": "Flamed oak",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato rovere fiammato"
   },
   {
    "k": "flamed:406",
@@ -5797,7 +5996,8 @@
    "n": "Brown",
    "f": "flamed",
    "g": "Flamed oak",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato rovere fiammato"
   },
   {
    "k": "flamed:409",
@@ -5805,7 +6005,8 @@
    "n": "Rovere black",
    "f": "flamed",
    "g": "Flamed oak",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato rovere fiammato"
   },
   {
    "k": "walnut:456",
@@ -5813,7 +6014,8 @@
    "n": "Noce canaletto",
    "f": "walnut",
    "g": "Canaletto walnut",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato noce"
   },
   {
    "k": "elm:491",
@@ -5821,7 +6023,8 @@
    "n": "Grigio tundra",
    "f": "elm",
    "g": "Elm",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato olmo"
   },
   {
    "k": "elm:492",
@@ -5829,7 +6032,8 @@
    "n": "Tabacco",
    "f": "elm",
    "g": "Elm",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato olmo"
   },
   {
    "k": "elm:493",
@@ -5837,7 +6041,8 @@
    "n": "Terra di siena",
    "f": "elm",
    "g": "Elm",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato olmo"
   },
   {
    "k": "elm:494",
@@ -5845,7 +6050,8 @@
    "n": "Nero pece",
    "f": "elm",
    "g": "Elm",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato olmo"
   },
   {
    "k": "thermo:451",
@@ -5853,7 +6059,8 @@
    "n": "Rovere termocotto",
    "f": "thermo",
    "g": "Thermo-treated oak / eucalyptus",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato rovere termocotto"
   },
   {
    "k": "thermo:452",
@@ -5861,7 +6068,8 @@
    "n": "Eucalipto termocotto",
    "f": "thermo",
    "g": "Thermo-treated oak / eucalyptus",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato eucalipto termocotto"
   },
   {
    "k": "barrique:411",
@@ -5869,7 +6077,8 @@
    "n": "Bruges",
    "f": "barrique",
    "g": "Barrique oak",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato rovere barrique"
   },
   {
    "k": "barrique:412",
@@ -5877,7 +6086,8 @@
    "n": "Silver",
    "f": "barrique",
    "g": "Barrique oak",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato rovere barrique"
   },
   {
    "k": "barrique:413",
@@ -5885,7 +6095,8 @@
    "n": "Smoke",
    "f": "barrique",
    "g": "Barrique oak",
-   "cat": "Veneer"
+   "cat": "Veneer",
+   "it": "impiallacciato rovere barrique"
   },
   {
    "k": "cannlam:CN01",
@@ -5901,7 +6112,8 @@
    "n": "Bianco traffico",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M200",
@@ -5909,7 +6121,8 @@
    "n": "Bianco ghiaccio",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M201",
@@ -5917,7 +6130,8 @@
    "n": "Bianco soft",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M9001",
@@ -5925,7 +6139,8 @@
    "n": "Crema",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M202",
@@ -5933,7 +6148,8 @@
    "n": "Yuta",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M203",
@@ -5941,7 +6157,8 @@
    "n": "Grigio corda",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M204",
@@ -5949,7 +6166,8 @@
    "n": "Beige avena",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M206",
@@ -5957,7 +6175,8 @@
    "n": "Ecrù",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M232",
@@ -5965,7 +6184,8 @@
    "n": "Taupe",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M225",
@@ -5973,7 +6193,8 @@
    "n": "Giallo arena",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M211",
@@ -5981,7 +6202,8 @@
    "n": "Mandarino",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M212",
@@ -5989,7 +6211,8 @@
    "n": "Rosso",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M213",
@@ -5997,7 +6220,8 @@
    "n": "Bordeaux",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M222",
@@ -6005,7 +6229,8 @@
    "n": "Rosso mattone",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M224",
@@ -6013,7 +6238,8 @@
    "n": "Verde pastello",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M223",
@@ -6021,7 +6247,8 @@
    "n": "Verde salvia",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M226",
@@ -6029,7 +6256,8 @@
    "n": "Blu pastello",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M227",
@@ -6037,7 +6265,8 @@
    "n": "Blu dark",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M228",
@@ -6045,7 +6274,8 @@
    "n": "Grigio seta",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M229",
@@ -6053,7 +6283,8 @@
    "n": "Grigio minerale",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M230",
@@ -6061,7 +6292,8 @@
    "n": "Grigio polvere",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M231",
@@ -6069,7 +6301,8 @@
    "n": "Grigio basalto",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M233",
@@ -6077,7 +6310,8 @@
    "n": "Fango",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M234",
@@ -6085,7 +6319,8 @@
    "n": "Tundra",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M235",
@@ -6093,7 +6328,8 @@
    "n": "Caffè",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M220",
@@ -6101,7 +6337,8 @@
    "n": "Ardesia",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M221",
@@ -6109,7 +6346,8 @@
    "n": "Grigio stone",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannmicro:M9005",
@@ -6117,7 +6355,8 @@
    "n": "Nero profondo",
    "f": "cannmicro",
    "g": "Cannetè Microtec matt",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato opaco microtec"
   },
   {
    "k": "cannwood:430",
@@ -6125,7 +6364,8 @@
    "n": "Rovere light",
    "f": "cannwood",
    "g": "Cannetè oak / walnut",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè impiallacciato rovere noce"
   },
   {
    "k": "cannwood:431",
@@ -6133,7 +6373,8 @@
    "n": "Rovere naturale",
    "f": "cannwood",
    "g": "Cannetè oak / walnut",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè impiallacciato rovere noce"
   },
   {
    "k": "cannwood:437",
@@ -6141,7 +6382,8 @@
    "n": "Polvere",
    "f": "cannwood",
    "g": "Cannetè oak / walnut",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè impiallacciato rovere noce"
   },
   {
    "k": "cannwood:438",
@@ -6149,7 +6391,8 @@
    "n": "Camoscio",
    "f": "cannwood",
    "g": "Cannetè oak / walnut",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè impiallacciato rovere noce"
   },
   {
    "k": "cannwood:533",
@@ -6157,7 +6400,8 @@
    "n": "Rovere grigio",
    "f": "cannwood",
    "g": "Cannetè oak / walnut",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè impiallacciato rovere noce"
   },
   {
    "k": "cannwood:436",
@@ -6165,7 +6409,8 @@
    "n": "Brown",
    "f": "cannwood",
    "g": "Cannetè oak / walnut",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè impiallacciato rovere noce"
   },
   {
    "k": "cannwood:439",
@@ -6173,7 +6418,8 @@
    "n": "Rovere black",
    "f": "cannwood",
    "g": "Cannetè oak / walnut",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè impiallacciato rovere noce"
   },
   {
    "k": "cannwood:471",
@@ -6181,7 +6427,8 @@
    "n": "Noce",
    "f": "cannwood",
    "g": "Cannetè oak / walnut",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè impiallacciato rovere noce"
   },
   {
    "k": "cannmetal:HS01",
@@ -6189,7 +6436,8 @@
    "n": "Nichel puro",
    "f": "cannmetal",
    "g": "Cannetè matt metallic",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato metallizzato opaco"
   },
   {
    "k": "cannmetal:HS11",
@@ -6197,7 +6445,8 @@
    "n": "Ottone ossidato",
    "f": "cannmetal",
    "g": "Cannetè matt metallic",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato metallizzato opaco"
   },
   {
    "k": "cannmetal:HS12",
@@ -6205,7 +6454,8 @@
    "n": "Bronzo bruciato",
    "f": "cannmetal",
    "g": "Cannetè matt metallic",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato metallizzato opaco"
   },
   {
    "k": "cannmetal:HS14",
@@ -6213,7 +6463,8 @@
    "n": "Magma chiaro",
    "f": "cannmetal",
    "g": "Cannetè matt metallic",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato metallizzato opaco"
   },
   {
    "k": "cannmetal:HS03",
@@ -6221,7 +6472,8 @@
    "n": "Ardesia chiaro",
    "f": "cannmetal",
    "g": "Cannetè matt metallic",
-   "cat": "Cannetè (fluted)"
+   "cat": "Cannetè (fluted)",
+   "it": "cannetè laccato metallizzato opaco"
   },
   {
    "k": "melamine:carcass finish",

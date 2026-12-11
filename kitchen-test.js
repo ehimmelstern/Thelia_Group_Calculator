@@ -305,10 +305,18 @@
   const colorBy = k => k ? FCOLORS().find(c => c.k === k) : null;
   const colorName = c => c ? `${c.c ? c.c + ' ' : ''}${c.n} (${c.g})` : '';
   const firstColorOf = famId => FCOLORS().find(c => c.f === famId);
-  function colorOptions(sel, famIds) {
+  const fold = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  // Search by code, colour name, finish or category; every word must match. The current choice always stays listed.
+  function colorMatches(c, q) {
+    const words = fold(q).split(/\s+/).filter(Boolean); if (!words.length) return true;
+    const hay = fold(`${c.c} ${c.n} ${c.g} ${c.cat} ${c.it || ""}`);
+    return words.every(w => hay.includes(w));
+  }
+  function colorOptions(sel, famIds, q) {
     let html = '', cat = null;
     for (const c of FCOLORS()) {
       if (famIds && !famIds.includes(c.f)) continue;
+      if (q && c.k !== sel && !colorMatches(c, q)) continue;
       if (c.cat !== cat) { if (cat !== null) html += '</optgroup>'; cat = c.cat; html += `<optgroup label="${esc(cat)}">`; }
       html += `<option value="${esc(c.k)}" ${c.k === sel ? 'selected' : ''}>${esc(c.g)}: ${c.c ? esc(c.c) + ' ' : ''}${esc(c.n)}</option>`;
     }
@@ -1057,13 +1065,9 @@
     const d = itemDef(it);
     const L = wallLength(it.wall);
     const cur = d.matLabels ? famOf(it, d) : null;
-    const selC = colorOfItem(it, d);
-    const levels = d.matLabels
-      ? (selC ? '' : `<option value="" selected>${esc(famLabel(cur))}, pick a colour</option>`) + colorOptions(selC && selC.k, famsFor(d).map(f => f.id))
-      : `<option value="" ${hasOwn(it) ? '' : 'selected'}>Same as overall${state.color ? ` (${esc(colorName(colorBy(state.color)))})` : ''}</option>`
-        + (hasOwn(it) && !selC ? `<option value="#" selected>Price List ${it.level}, colour not picked</option>` : '')
-        + colorOptions(hasOwn(it) && selC ? selC.k : null, FCOLORS().filter(c => { const f = famById(c.f); return f && f.pl !== null && f.pl <= 10; }).map(c => c.f));
+    const levels = selColorOptions(it, d, '');
     host.style.display = 'flex';
+
     host.innerHTML = `
       <div class="kt-sel-name"><b>${esc(d.code)}</b> ${esc(d.name)}<br><span class="kt-muted">${d.widthCm} × ${d.heightCm} cm${d.prices ? `, depth ${esc(d.depth)}` : ''} (${r1(d.widthIn)}" W × ${r1(d.heightIn)}" H incl. plinth) · ${esc(WALLS[it.wall].name)}${d.page ? ` · list p. ${d.page}` : ''}${d.note ? ` · ${esc(d.note)}` : ''}</span></div>
       <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em></span></label>
@@ -1073,7 +1077,7 @@
       ${panelNote(it, d)}
       ${isLiftable(d) ? `<label>Bottom above floor <span class="kt-ftin"><input type="number" id="kt-sel-y" step="0.5" min="0" value="${r1(d.bottomIn)}"><em>in</em></span></label>
       <p class="kt-hint">Drag it up or down on the wall drawing too (Alt = no snapping).</p>` : ''}
-      ${d.prices ? `<label>Colour / material <select id="${d.matLabels ? 'kt-sel-finish' : 'kt-sel-level'}">${levels}</select></label>` : ''}
+      ${d.prices ? `<label>Colour / material <span class="kt-color-pick"><input type="search" id="kt-sel-q" class="kt-color-q" placeholder="Search colour or code" autocomplete="off"><select id="${d.matLabels ? 'kt-sel-finish' : 'kt-sel-level'}">${levels}</select></span></label>` : ''}
       ${d.prices ? '<a class="kt-ref-a" href="assets/reference/novacucina-2026-finishes-pp8-49.pdf" target="_blank" rel="noopener">See the colours (PDF)</a>' : ''}
       ${handlePicker(it, d)}
       <div class="kt-sel-actions"><button type="button" id="kt-sel-dup">Duplicate</button>
@@ -1081,6 +1085,15 @@
       ${d.prices && !usesSmart(d, it) ? (d.matLabels ? famTable(it, d) : priceTable(d, priceIndex(it, d))) : ''}`;
   }
 
+  // Colour choices for the selected item, filtered by a search text.
+  function selColorOptions(it, d, q) {
+    const selC = colorOfItem(it, d), cur = d.matLabels ? famOf(it, d) : null;
+    return d.matLabels
+      ? (selC ? '' : `<option value="" selected>${esc(famLabel(cur))}, pick a colour</option>`) + colorOptions(selC && selC.k, famsFor(d).map(f => f.id), q)
+      : `<option value="" ${hasOwn(it) ? '' : 'selected'}>Same as overall${state.color ? ` (${esc(colorName(colorBy(state.color)))})` : ''}</option>`
+        + (hasOwn(it) && !selC ? `<option value="#" selected>Price List ${it.level}, colour not picked</option>` : '')
+        + colorOptions(hasOwn(it) && selC ? selC.k : null, FCOLORS().filter(c => { const f = famById(c.f); return f && f.pl !== null && f.pl <= 10; }).map(c => c.f), q);
+  }
   // Which panel table prices this panel, and why.
   function panelNote(it, d) {
     if (d.category !== 'panel') return isPanel(d) && panelTooWide(d) ? `<p class="kt-hint kt-bad">Wider than the list's widest piece at this height (${panelTooWide(d)} cm): priced at the widest band.</p>` : '';
@@ -1345,7 +1358,7 @@
       const c = FCOLORS().find(c => { const f = famById(c.f); return f && f.pl === +state.level; }) || FCOLORS()[0];
       state.color = c ? c.k : undefined;
     }
-    $('kt-level').innerHTML = colorOptions(state.color, FCOLORS().filter(c => { const f = famById(c.f); return f && f.pl !== null; }).map(c => c.f));
+    $('kt-level').innerHTML = colorOptions(state.color, FCOLORS().filter(c => { const f = famById(c.f); return f && f.pl !== null; }).map(c => c.f), ($('kt-level-q') || {}).value);
     showLevelColor();
   }
   function showLevelColor() {
@@ -1382,10 +1395,20 @@
       renderAll();
     });
 
-    const lvl = $('kt-level');
+    const lvl = $('kt-level'), lq = $('kt-level-q');
+    lq.addEventListener('input', () => {
+      fillColorSelect();
+      const n = [...lvl.options].length;
+      lvl.size = lq.value && n > 1 ? Math.min(8, n + lvl.querySelectorAll('optgroup').length) : 0;
+    });
+    lq.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return; e.preventDefault();
+      const o = [...lvl.options].find(o => o.value !== state.color) || lvl.options[0];
+      if (o && o.value !== state.color) { lvl.value = o.value; lvl.dispatchEvent(new Event('change')); }
+    });
     lvl.addEventListener('change', () => {
       const c = colorBy(lvl.value), f = c && famById(c.f); if (!f) return;
-      state.color = c.k; state.level = f.pl; showLevelColor(); renderAll();
+      state.color = c.k; state.level = f.pl; lq.value = ''; lvl.size = 0; fillColorSelect(); renderAll();
     });
     const simple = [['kt-style', 'style'], ['kt-counter', 'counter'], ['kt-splash', 'splash'], ['kt-dealer-type', 'dealer']];
     simple.forEach(([id, key]) => { const el = $(id); el.value = state[key]; el.addEventListener('change', () => { state[key] = el.value; renderAll(); }); });
@@ -1500,6 +1523,21 @@
     $('kt-breakdown').addEventListener('click', e => {
       if (!e.target.closest('[data-goto-handles]')) return;
       const g = $('kt-handle-grid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    // Colour search in the selected-item box: filter the list as you type; Enter picks the first match.
+    const pickFirst = sel => { const o = [...sel.options].find(o => o.value.includes(':') && !o.selected) || [...sel.options].find(o => o.value.includes(':')); if (o && sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); } };
+    selHost.addEventListener('input', e => {
+      if (e.target.id !== 'kt-sel-q') return;
+      const it = state.items.find(i => i.uid === state.selected); if (!it) return;
+      const d = itemDef(it), sel = $(d.matLabels ? 'kt-sel-finish' : 'kt-sel-level');
+      sel.innerHTML = selColorOptions(it, d, e.target.value);
+      const n = [...sel.options].filter(o => o.value.includes(':')).length;
+      sel.size = e.target.value && n > 1 ? Math.min(8, n + sel.querySelectorAll('optgroup').length) : 0;
+    });
+    selHost.addEventListener('keydown', e => {
+      if (e.target.id !== 'kt-sel-q' || e.key !== 'Enter') return;
+      e.preventDefault(); const it = state.items.find(i => i.uid === state.selected); if (!it) return;
+      pickFirst($(itemDef(it).matLabels ? 'kt-sel-finish' : 'kt-sel-level'));
     });
     selHost.addEventListener('change', e => {
       const it = state.items.find(i => i.uid === state.selected); if (!it) return;
