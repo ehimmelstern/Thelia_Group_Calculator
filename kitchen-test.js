@@ -1989,7 +1989,7 @@
     state.items = []; state.selected = null;
     const notes = plan.notes.slice();
     let placed = 0;
-    const rowEnd = {}, groups = new Map();
+    const rowEnd = {}, groups = new Map(), topUids = new Set();
     // Tall and base units first (then the run is filled), then wall units lined up with what is below them.
     const order = p => { const d = byId[p.id]; return d.bottomIn > 0 ? 1 : 0; };
     const list = plan.place.filter(p => byId[p.id]).sort((a, b) => order(a) - order(b) || a.xIn - b.xIn);
@@ -2106,6 +2106,7 @@
       else if (mapped == null && !touching.length && Math.abs(pos.x - p.xIn) > 2) notes.push(`${p.wallName}: ${codeOf(d)} moved ${inch(Math.abs(pos.x - p.xIn))} to fit next to its neighbours.`);
       it.x = pos.x; state.items.push(it);
       if (p.group) groups.set(it.uid, p.group);
+      if (p.topTall && d.mount === 'wall') topUids.add(it.uid);
       rows.forEach(r => { (rowEnd[p.wall + r] = rowEnd[p.wall + r] || []).push({ a: p.xIn, pa: pos.x, b: pos.x + d.widthIn, de: p.xIn + (p.drawnW || d.widthCm) / 2.54, wall: p.wall, uid: it.uid, wn: p.wallName }); });
       placed++;
     };
@@ -2113,6 +2114,7 @@
     fillDrawnRuns(rowEnd, notes, 'floor', groups);
     list.filter(p => order(p) === 1).forEach(placeOne);
     fillDrawnRuns(rowEnd, notes, 'up', groups);
+    alignTops(topUids, notes);
     state.activeWall = activeWalls()[0] === 'w2' && activeWalls().includes('w1') ? 'w1' : activeWalls()[0];
     refreshRoomInputs();
     renderAll();
@@ -2120,6 +2122,36 @@
     notes.unshift(`${placed} item${placed === 1 ? '' : 's'} placed. Walls: ${wallsUsed}.`);
     $('kt-import-notes').innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join('');
     $('kt-import-result').style.display = '';
+  }
+  // Wall and tall units share one top height (Elia): the tall units' top, raised to the next list height if a wall unit
+  // can't come down that far (it would sit on a washer/dryer space or a base unit), else the top they need.
+  function alignTops(uids, notes) {
+    const floorTopUnder = o => {
+      const d = itemDef(o), a = o.x, b = o.x + d.widthIn;
+      return Math.max(0, ...state.items.filter(f => f.wall === o.wall && itemDef(f).bottomIn === 0 && top(itemDef(f)) < 72 && f.x < b - 0.05 && f.x + itemDef(f).widthIn > a + 0.05).map(f => top(itemDef(f))));
+    };
+    [...new Set(state.items.filter(o => uids.has(o.uid)).map(o => o.wall))].forEach(w => {
+      const ups = state.items.filter(o => o.wall === w && uids.has(o.uid));
+      const talls = state.items.filter(o => o.wall === w && itemDef(o).bottomIn === 0 && top(itemDef(o)) > 60 && itemDef(o).prices);
+      const need = Math.max(...ups.map(o => floorTopUnder(o) + itemDef(o).heightIn));
+      let T = talls.length ? Math.max(...talls.map(o => top(itemDef(o)))) : Math.max(...ups.map(o => top(itemDef(o))));
+      if (talls.length && need > T + 0.3) {
+        const swaps = talls.map(o => {
+          const d = byId[o.id];
+          const c = catalog.items.filter(x => x.category === d.category && x.kind === d.kind && x.depth === d.depth && Math.abs(x.widthCm - d.widthCm) < 0.1 && x.prices && x.heightIn > d.heightIn + 0.3 && /^SBM/.test(x.id) === /^SBM/.test(d.id)).sort((m, n) => m.heightIn - n.heightIn);
+          return [o, c.find(x => x.heightIn >= need - 0.3) || c[c.length - 1]];
+        });
+        if (swaps.every(([, c]) => c)) {
+          swaps.forEach(([o, c]) => { o.id = c.id; delete o.h; });
+          T = Math.max(...talls.map(o => top(itemDef(o))));
+          notes.push(`${WALLS[w].name}: tall units raised to ${cmIn(itemDef(talls[0]).heightCm)} so the wall units can line up with them.`);
+        }
+      }
+      T = Math.max(T, need);
+      ups.forEach(o => { const d = byId[o.id]; if (isLiftable(d)) o.y = r1(T - itemDef(o).heightIn); });
+      if (state.room.h < T) state.room.h = Math.min(168, Math.ceil(T * 2) / 2);
+      notes.push(`${WALLS[w].name}: wall and tall units aligned at one top height, ${cmIn(T * 2.54)} from the floor.`);
+    });
   }
   // Smallest list unit like `base` (same type, depth and height) at least `target` inches wide.
   function widerItem(base, target) {

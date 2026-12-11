@@ -338,7 +338,8 @@
       const tolT = (est ? 5 : 2) * perCm;
       const tallTop = Math.max(-1, ...floor.filter(el => el.row === 'tall' || /^tall|fridge/.test(el.type)).map(topOf).filter(v => v != null));
       const ups = its.filter(el => isUpper(el) && topOf(el) != null);
-      ups.forEach(el => { if (tallTop > 0 && Math.abs(topOf(el) - tallTop) <= tolT) { el.bottom = tallTop - el.height; el.topTall = true; } });
+      // All wall and tall units share one top unless a dimensioned drawing clearly gives a different one (Elia).
+      ups.forEach(el => { if (est || (tallTop > 0 && Math.abs(topOf(el) - tallTop) <= tolT)) { if (tallTop > 0) el.bottom = tallTop - el.height; el.topTall = true; } });
       clusters(ups.filter(el => !el.topTall), topOf, () => tolT).forEach(c => {
         const t = Math.max(...c.map(topOf));
         c.forEach(el => { el.bottom = t - el.height; });
