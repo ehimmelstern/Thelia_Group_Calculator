@@ -169,7 +169,9 @@
     return T.rates.map(r => Math.round(Math.max(T.minM2, lenCm * depCm / 10000) * r * 100) / 100);
   }
   // LED strip (SKY_B) recessed in a shelf, panel or wall-unit bottom: length = item width less a small trim, within the list's limits.
-  const ledAllowed = d => !!(catalog && catalog.lighting) && (['shelf', 'panel'].includes(d.category) || ['wall', 'hung'].includes(d.mount));
+  // No lighting under a hood: a wall unit with a hood, or one prepared for the client's own hood, never gets a strip.
+  const hasHood = d => d.category === 'wallhood' || !!d.hoodPrep;
+  const ledAllowed = d => !!(catalog && catalog.lighting) && !hasHood(d) && (['shelf', 'panel'].includes(d.category) || ['wall', 'hung'].includes(d.mount));
   // Thelia rule: wall units (uppers) are always planned with integrated lighting, unless it is removed on that unit (it.led === false).
   const isUpper = d => d.mount === 'wall' && !!d.prices && !['filler', 'endpanel', 'room'].includes(d.category);
   const ledOn = (it, d) => !!it && ledAllowed(d) && (it.led === true || (it.led !== false && isUpper(d)));
@@ -360,7 +362,7 @@
     return fams.find(f => f.pl === lv) || fams.filter(f => f.pl !== null && f.pl <= lv).pop() || fams[0];
   }
   const famLabel = f => f ? f.name : '';
-  // Door colours by name (finishColors in kitchen-test.json): each colour belongs to a finish family,
+  // Door colors by name (finishColors in kitchen-test.json): each color belongs to a finish family,
   // and the family gives the price list level (cabinets) or the material column (end panels, sideboards, shelves).
   const FCOLORS = () => (catalog && catalog.finishColors) || [];
   const famById = id => ((catalog && catalog.finishFamilies) || []).find(f => f.id === id);
@@ -368,7 +370,7 @@
   const colorName = c => c ? `${c.c ? c.c + ' ' : ''}${c.n} (${c.g})` : '';
   const firstColorOf = famId => FCOLORS().find(c => c.f === famId);
   const fold = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  // Search by code, colour name, finish or category; every word must match. The current choice always stays listed.
+  // Search by code, color name, finish or category; every word must match. The current choice always stays listed.
   function colorMatches(c, q) {
     const words = fold(q).split(/\s+/).filter(Boolean); if (!words.length) return true;
     const hay = fold(`${c.c} ${c.n} ${c.g} ${c.cat} ${c.it || ""}`);
@@ -380,11 +382,11 @@
       if (famIds && !famIds.includes(c.f)) continue;
       if (q && c.k !== sel && !colorMatches(c, q)) continue;
       if (c.cat !== cat) { if (cat !== null) html += '</optgroup>'; cat = c.cat; html += `<optgroup label="${esc(cat)}">`; }
-      html += `<option value="${esc(c.k)}" ${c.k === sel ? 'selected' : ''}>${esc(c.g)}: ${c.c ? esc(c.c) + ' ' : ''}${esc(c.n)}</option>`;
+      html += `<option value="${esc(c.k)}" data-sw="${esc(c.c)}" data-q="${esc(fold(`${c.c} ${c.n} ${c.g} ${c.cat} ${c.it || ''}`))}" ${c.k === sel ? 'selected' : ''}>${esc(c.g)}: ${c.c ? esc(c.c) + ' ' : ''}${esc(c.n)}</option>`;
     }
     return html + (cat !== null ? '</optgroup>' : '');
   }
-  // The colour shown for an item (null when only a price list level or family is known).
+  // The color shown for an item (null when only a price list level or family is known).
   function colorOfItem(it, d) {
     if (d && d.matLabels) {
       const f = famOf(it, d); if (!f) return null;
@@ -408,8 +410,13 @@
     const dealer = state.dealer;
     const big = (typeof dealerMultipliersNovacucina !== 'undefined' && dealerMultipliersNovacucina) || {};
     const small = (typeof smallerMultipliersNovacucina !== 'undefined' && smallerMultipliersNovacucina) || {};
-    return { cab: big[dealer] ?? 1, small: small[dealer] ?? 1, sym: dealer === 'none' ? '€' : '$' };
+    // Catalog price: the € list converted to dollars (× 1.17, Thelia's EUR→USD coefficient).
+    // The sale-group multipliers already include the 1.17 (e.g. retail 2.34 = 2 × 1.17).
+    if (dealer === 'none') return { cab: RATE.usd, small: RATE.usd, sym: '$' };
+    return { cab: big[dealer] ?? 1, small: small[dealer] ?? 1, sym: '$' };
   }
+  // A list (EUR) amount as shown to the user: sale group (in dollars) and extra discount applied.
+  const px = eur => money(eur * multipliers().cab * discountFactor(), multipliers().sym);
   const discountFactor = () => 1 - Math.min(100, Math.max(0, +state.discount || 0)) / 100;
 
   // Fronts that take a handle, as front widths in cm (an estimate from the cabinet type).
@@ -559,11 +566,14 @@
           if ((oa < b - 0.5 && ob > a + 0.5) || Math.abs(ob - a) < 0.6 || Math.abs(oa - b) < 0.6) hi = Math.max(hi, top(od));
         });
         const hCm = Math.round(hi * 2.54);
+        // Per-gap choice (Selected box): it.np.L / .R / .T === true adds that panel, false removes it.
+        const np = it.np || {};
         [['L', a], ['R', L - b]].forEach(([side, gap]) => {
-          if (w !== 'island' && gap < 15 / 2.54 + 0.05) return; // against the room wall
-          out.push({ it, d, side, kind: 'side', x: side === 'L' ? a : b - t, y: 0, wIn: t, hIn: hi, wCm: dCm, hCm });
+          const auto = !(w !== 'island' && gap < 15 / 2.54 + 0.05); // not against the room wall
+          if (np[side] === false || (!auto && np[side] !== true)) return;
+          out.push({ it, d, side, kind: 'side', manual: !auto, x: side === 'L' ? a : b - t, y: 0, wIn: t, hIn: hi, wCm: dCm, hCm });
         });
-        out.push({ it, d, kind: 'top', x: a, y: top(d), wIn: d.widthIn, hIn: t, wCm: Math.round(d.widthCm), hCm: dCm });
+        if (np.T !== false) out.push({ it, d, kind: 'top', x: a, y: top(d), wIn: d.widthIn, hIn: t, wCm: Math.round(d.widthCm), hCm: dCm });
       });
     });
     return out;
@@ -614,7 +624,8 @@
     if (HG) {
       placed.forEach(it => {
         const d = itemDef(it); if (!d.prices) return;
-        if (state.style === 'handles') {
+        // Handle kitchens, or a cabinet given its own handle in a groove kitchen.
+        if (state.style === 'handles' || (ownHandle(it) && it.handle !== '-')) {
           const H = handleModel(it); if (!H) return;
           const fw = frontsOf(d);
           const ln = lines.find(l => l.it === it);
@@ -1191,7 +1202,7 @@
     if (T.counterSq && state.counter !== 'none') rows.push(sub(`Countertop ${Math.round(T.counterSq).toLocaleString()} sq in`, ''));
     if (T.splashSq && state.splash !== 'none') rows.push(sub(`Backsplash ${Math.round(T.splashSq).toLocaleString()} sq in`, ''));
     if (T.f < 1) rows.push(row('Additional discount', `${r1((1 - T.f) * 100)}% applied`));
-    rows.push(row(T.inEuro ? 'Est. Custom Duties (not in € total)' : 'Estimated Custom Duties', `$${Math.round(T.dutyLow).toLocaleString()}`));
+    rows.push(row(T.inEuro ? 'Est. Custom Duties (not in catalog total)' : 'Estimated Custom Duties', `$${Math.round(T.dutyLow).toLocaleString()}`));
     $('kt-breakdown').innerHTML = rows.join('');
 
     // size card
@@ -1213,8 +1224,17 @@
       its.forEach(l => {
         const cc = colorOfItem(l.it, l.d);
         const lv = cc ? ` · ${esc(colorName(cc))}` : l.d.matLabels ? ` · ${esc(famLabel(famOf(l.it, l.d)) || l.d.matLabels[priceIndex(l.it, l.d)])}` : hasOwn(l.it) ? ` · Price List ${l.it.level}` : '';
-        const hd = ownHandle(l.it) && state.style === 'handles' ? ` · ${l.it.handle === '-' ? 'no handle' : 'handle ' + esc(l.it.handle)}` : '';
+        const hd = ownHandle(l.it) && (state.style === 'handles' || l.it.handle !== '-') ? ` · ${l.it.handle === '-' ? 'no handle' : 'handle ' + esc(l.it.handle)}` : '';
         out.push(`<div class="kt-line${state.selected === l.it.uid ? ' on' : ''}" data-uid="${l.it.uid}"><span>${esc(codeOf(l.d))} <em>${esc(l.d.name)}${lv}${hd}</em></span><span>${!l.d.prices ? '—' : money(u(l.eur + (l.hEur || 0) + (l.led ? l.led.eur : 0)), sym)}${l.hN ? `<small class="kt-muted kt-line-h">incl. ${l.hN} × ${esc(l.hId)} ${money(u(l.hEur), sym)}</small>` : ''}${l.led ? `<small class="kt-muted kt-line-h">incl. LED ${r1(l.led.mm / 10)} cm ${money(u(l.led.eur), sym)}</small>` : ''}${l.sw && l.sw.eur ? `<small class="kt-muted kt-line-h">incl. ${esc(l.sw.parts.map(p => p.label).join(', '))} ${money(u(l.sw.eur), sym)}</small>` : ''}${l.tr ? `<small class="kt-muted kt-line-h">incl. ${l.tr} × Triade ${money(u(l.tr * catalog.thickShelves.triade), sym)}</small>` : ''}</span></div>`);
+        // Its finished side panels (teal on the drawings), each a line of its own in the cabinet's finish.
+        const fin = cc ? ` · ${esc(colorName(cc))}` : '';
+        T.sides.filter(x => x.it === l.it).forEach(x => {
+          const what = x.filler ? `Filler ${esc(codeOf(x.filler))} at the wall, with side panel` : `${x.smart ? 'Smart side panel 22 mm, to the floor' : 'Side panel 22 mm'}${x.manual ? ' (added by hand)' : x.atWall ? ' (against the wall)' : ' (exposed end)'}`;
+          out.push(`<div class="kt-line kt-line-panel" data-uid="${l.it.uid}"><span>↳ ${x.side === 'L' ? 'Left' : 'Right'}: <em>${what}, ${x.hCm} × ${x.dCm} cm${fin}</em></span><span>${money(u(x.eur), sym)}</span></div>`);
+        });
+        T.niche.filter(x => x.it === l.it).forEach(x => {
+          out.push(`<div class="kt-line kt-line-panel" data-uid="${l.it.uid}"><span>↳ ${x.kind === 'top' ? 'Top' : x.side === 'L' ? 'Left' : 'Right'}: <em>Smart panel 22 mm, ${x.wCm} × ${x.hCm} cm${fin}</em></span><span>${money(u(x.eur), sym)}</span></div>`);
+        });
       });
     });
     if (out.length === 1) out.push('<p class="kt-hint">No cabinets yet. Drag one from the list onto a wall.</p>');
@@ -1240,31 +1260,79 @@
       ${isResizable(d) ? `<label>${d.category === 'shelf' ? 'Length' : 'Width'} <span class="kt-ftin"><input type="number" id="kt-sel-w" step="0.5" min="6" value="${r1(d.widthIn)}"><em>in</em></span></label>
       ${d.category === 'shelf' ? '' : `<label>Height <span class="kt-ftin"><input type="number" id="kt-sel-h" step="0.5" min="6" value="${r1(d.heightIn)}"><em>in</em></span></label>`}` : ''}
       ${d.thick ? `<label>Depth <span class="kt-ftin"><input type="number" id="kt-sel-dp" step="0.5" min="6.7" max="47" value="${r1(d.depthCustomCm / 2.54)}"><em>in</em></span></label>
-      <label>Triade brackets <span class="kt-ftin"><input type="number" id="kt-sel-tr" step="1" min="0" max="12" value="${triadeOf(it, d)}"><em>× €${catalog.thickShelves.triade}</em></span></label>
+      <label>Triade brackets <span class="kt-ftin"><input type="number" id="kt-sel-tr" step="1" min="0" max="12" value="${triadeOf(it, d)}"><em>× ${px(catalog.thickShelves.triade)}</em></span></label>
       ${thickNote(it, d)}` : ''}
       ${canReduce(byId[it.id]) && catalog.specialWorks ? `<label>Width <span class="kt-ftin"><input type="number" id="kt-sel-rw" step="0.1" min="${r1(byId[it.id].widthIn / 2)}" max="${r1(byId[it.id].widthIn)}" value="${r1(d.widthIn)}"><em>in</em></span></label>
-      <p class="kt-hint">${d.reducedFromCm ? `Reduced from the ${d.reducedFromCm} cm list width (${d.widthCm} cm), special work +€${specialWorks(it, d).parts[0].eur}.` : `List width ${d.widthCm} cm. A narrower width is made to order: +€${catalog.specialWorks.widthReduction}${/^drawers/.test(d.kind) ? ` + €${catalog.specialWorks.drawerReduction} per drawer` : ''}.`}</p>` : ''}
-      ${canHood(d) && catalog.specialWorks ? `<label class="kt-check"><input type="checkbox" id="kt-sel-hood" ${it.hoodPrep ? 'checked' : ''}> Prepared for the client's own hood <span class="kt-muted">+€${catalog.specialWorks.clientHood}</span></label>` : ''}
-      ${ledAllowed(d) ? `<div class="kt-led-row"><button type="button" id="kt-sel-led" class="${ledOn(it, d) ? 'kt-led-on' : ''}">${ledOn(it, d) ? '✕ Remove lighting' : '💡 Add lighting'}</button>${ledOn(it, d) ? `<span class="kt-muted">SKY_B LED ${r1(ledInfo(d).mm / 10)} cm: ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)}, power supply added in the summary${isUpper(d) && it.led !== true ? ' (standard on wall units)' : ''}</span>` : '<span class="kt-muted">SKY_B LED strip under this unit, €179/m</span>'}</div>` : ''}
+      <p class="kt-hint">${d.reducedFromCm ? `Reduced from the ${d.reducedFromCm} cm list width (${d.widthCm} cm), special work +${px(specialWorks(it, d).parts[0].eur)}.` : `List width ${d.widthCm} cm. A narrower width is made to order: +${px(catalog.specialWorks.widthReduction)}${/^drawers/.test(d.kind) ? ` + ${px(catalog.specialWorks.drawerReduction)} per drawer` : ''}.`}</p>` : ''}
+      ${canHood(d) && catalog.specialWorks ? `<label class="kt-check"><input type="checkbox" id="kt-sel-hood" ${it.hoodPrep ? 'checked' : ''}> Prepared for the client's own hood <span class="kt-muted">+${px(catalog.specialWorks.clientHood)}</span></label>` : ''}
+      ${hasHood(d) && d.mount === 'wall' && catalog.lighting ? '<p class="kt-hint">No lighting: this unit has a hood.</p>' : ''}
+      ${ledAllowed(d) ? `<div class="kt-led-row"><button type="button" id="kt-sel-led" class="${ledOn(it, d) ? 'kt-led-on' : ''}">${ledOn(it, d) ? '✕ Remove lighting' : '💡 Add lighting'}</button>${ledOn(it, d) ? `<span class="kt-muted">SKY_B LED ${r1(ledInfo(d).mm / 10)} cm: ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)}, power supply added in the summary${isUpper(d) && it.led !== true ? ' (standard on wall units)' : ''}</span>` : `<span class="kt-muted">SKY_B LED strip under this unit, ${px(catalog.lighting ? catalog.lighting.perM || 179 : 179)}/m</span>`}</div>` : ''}
       ${sidePanelRow(it, d)}
+      ${nichePanelRow(it, d)}
       ${panelNote(it, d)}
       ${isLiftable(d) ? `<label>Bottom above floor <span class="kt-ftin"><input type="number" id="kt-sel-y" step="0.5" min="0" value="${r1(d.bottomIn)}"><em>in</em></span></label>
       <p class="kt-hint">Drag it up or down on the wall drawing too (Alt = no snapping).</p>` : ''}
-      ${d.prices ? `<label>Colour / material <span class="kt-color-pick"><input type="search" id="kt-sel-q" class="kt-color-q" placeholder="Search colour or code" autocomplete="off"><select id="${d.matLabels ? 'kt-sel-finish' : 'kt-sel-level'}">${levels}</select></span></label>` : ''}
-      ${d.prices ? '<a class="kt-ref-a" href="assets/reference/novacucina-2026-finishes-pp8-49.pdf" target="_blank" rel="noopener">See the colours (PDF)</a>' : ''}
+      ${d.prices ? `<label class="kt-sel-colorrow">Color / material <span class="kt-color-pick"><select id="${d.matLabels ? 'kt-sel-finish' : 'kt-sel-level'}">${levels}</select></span></label>` : ''}
+      ${d.prices ? '<a class="kt-ref-a" href="assets/reference/novacucina-2026-finishes-pp8-49.pdf" target="_blank" rel="noopener">See the colors (PDF)</a>' : ''}
       ${handlePicker(it, d)}
       <div class="kt-sel-actions"><button type="button" id="kt-sel-dup">Duplicate</button>
-      <button type="button" id="kt-sel-del" class="kt-danger">Remove</button></div>
-      ${d.prices && !usesSmart(d, it) ? (d.matLabels ? famTable(it, d) : priceTable(d, priceIndex(it, d))) : ''}`;
+      <button type="button" id="kt-sel-del" class="kt-danger">Remove</button></div>`;
+    colorPicker(host.querySelector('#kt-sel-level, #kt-sel-finish'));
+    colorPicker(host.querySelector('#kt-sel-handle'));
   }
 
-  // Colour choices for the selected item, filtered by a search text.
+  // Color dropdown with a search box at the top and a swatch picture for every color.
+  // It drives a hidden <select> (the source of truth): picking sets its value and fires 'change'.
+  const optPic = o => o && o.dataset.img ? `<img class="kt-sw kt-sw-h" src="${esc(o.dataset.img)}" alt="" loading="lazy">` : o && o.dataset.sw ? swatchImg(o.dataset.sw) : '<span class="kt-sw kt-sw-none"></span>';
+  const swatchImg = code => code ? `<img class="kt-sw" src="assets/colors/${encodeURIComponent(code)}.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="kt-sw"></span>';
+  document.addEventListener('pointerdown', e => {
+    document.querySelectorAll('.kt-cpick.open').forEach(w => { if (!w.contains(e.target)) { w.classList.remove('open'); w.lastChild.hidden = true; } });
+  });
+  function colorPicker(sel) {
+    if (!sel) return;
+    let wrap = sel.nextElementSibling && sel.nextElementSibling.classList.contains('kt-cpick') ? sel.nextElementSibling : null;
+    if (!wrap) {
+      wrap = document.createElement('div'); wrap.className = 'kt-cpick';
+      wrap.innerHTML = '<button type="button" class="kt-cpick-btn" aria-haspopup="listbox"></button><div class="kt-cpick-pop" hidden><input type="search" class="kt-cpick-q" placeholder="' + esc(sel.dataset.ph || 'Search color or code, e.g. M9016, larice, fenix') + '" autocomplete="off"><div class="kt-cpick-list" role="listbox"></div></div>';
+      sel.after(wrap); sel.classList.add('kt-cpick-src');
+      const btn = wrap.firstChild, pop = wrap.lastChild, q = pop.firstChild, list = pop.lastChild;
+      const fill = () => {
+        const words = fold(q.value).split(/\s+/).filter(Boolean);
+        let html = '', n = 0;
+        [...sel.children].forEach(g => {
+          const opts = g.tagName === 'OPTGROUP' ? [...g.children] : [g];
+          const rows = opts.filter(o => o.value !== '#' && (!words.length || words.every(w => (o.dataset.q || fold(o.textContent)).includes(w))))
+            .map(o => { n++; return `<button type="button" role="option" class="kt-cpick-opt${o.value === sel.value ? ' on' : ''}" data-v="${esc(o.value)}">${optPic(o)}<span>${esc(o.textContent)}</span></button>`; });
+          if (rows.length) html += (g.tagName === 'OPTGROUP' ? `<div class="kt-cpick-grp">${esc(g.label)}</div>` : '') + rows.join('');
+        });
+        list.innerHTML = html || '<p class="kt-hint">No color matches that search.</p>';
+        return n;
+      };
+      const close = () => { pop.hidden = true; wrap.classList.remove('open'); };
+      const pick = v => { close(); if (v !== sel.value) { sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); } };
+      btn.addEventListener('click', () => {
+        if (!pop.hidden) { close(); return; }
+        document.querySelectorAll('.kt-cpick.open').forEach(w => { w.classList.remove('open'); w.lastChild.hidden = true; });
+        q.value = ''; fill(); pop.hidden = false; wrap.classList.add('open'); q.focus();
+        const on = list.querySelector('.on'); if (on) on.scrollIntoView({ block: 'center' });
+      });
+      q.addEventListener('input', fill);
+      q.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { e.stopPropagation(); close(); btn.focus(); }
+        if (e.key === 'Enter') { e.preventDefault(); const o = list.querySelector('.kt-cpick-opt'); if (o) pick(o.dataset.v); }
+      });
+      list.addEventListener('click', e => { const o = e.target.closest('.kt-cpick-opt'); if (o) pick(o.dataset.v); });
+    }
+    const o = sel.selectedOptions[0];
+    wrap.firstChild.innerHTML = `${optPic(o)}<span>${esc(o ? o.textContent : 'Pick a color')}</span><i>▾</i>`;
+  }
+  // Color choices for the selected item, filtered by a search text.
   function selColorOptions(it, d, q) {
     const selC = colorOfItem(it, d), cur = d.matLabels ? famOf(it, d) : null;
     return d.matLabels
-      ? (selC ? '' : `<option value="" selected>${esc(famLabel(cur))}, pick a colour</option>`) + colorOptions(selC && selC.k, famsFor(d).map(f => f.id), q)
+      ? (selC ? '' : `<option value="" selected>${esc(famLabel(cur))}, pick a color</option>`) + colorOptions(selC && selC.k, famsFor(d).map(f => f.id), q)
       : `<option value="" ${hasOwn(it) ? '' : 'selected'}>Same as overall${state.color ? ` (${esc(colorName(colorBy(state.color)))})` : ''}</option>`
-        + (hasOwn(it) && !selC ? `<option value="#" selected>Price List ${it.level}, colour not picked</option>` : '')
+        + (hasOwn(it) && !selC ? `<option value="#" selected>Price List ${it.level}, color not picked</option>` : '')
         + colorOptions(hasOwn(it) && selC ? selC.k : null, FCOLORS().filter(c => { const f = famById(c.f); return f && f.pl !== null && f.pl <= 10; }).map(c => c.f), q);
   }
   // Thick shelf: area, minimum and the largest board for its finish.
@@ -1272,7 +1340,7 @@
     const T = catalog.thickShelves, i = priceIndex(it, d), m2 = d.widthCm * d.depthCustomCm / 10000;
     const lim = mm => `${r1(mm / 25.4)}" (${r1(mm / 10)} cm)`;
     const long = Math.max(d.widthCm, d.depthCustomCm) * 10, short = Math.min(d.widthCm, d.depthCustomCm) * 10, maxS = T.maxShortMm[i];
-    let out = `<p class="kt-hint">${esc(catalog.materialSets.thick[i])}: €${T.rates[i]}/m² × ${Math.max(T.minM2, m2).toFixed(2)} m²${m2 < T.minM2 ? ' (list minimum)' : ''}, plus Triade brackets. Depth ${r1(d.depthCustomCm)} cm.</p>`;
+    let out = `<p class="kt-hint">${esc(catalog.materialSets.thick[i])}: ${px(T.rates[i])}/m² × ${Math.max(T.minM2, m2).toFixed(2)} m²${m2 < T.minM2 ? ' (list minimum)' : ''}, plus Triade brackets. Depth ${r1(d.depthCustomCm)} cm.</p>`;
     if (long > T.maxLongMm + 0.5 || short > maxS + 0.5) out += `<p class="kt-hint kt-bad">Too big for one board: the largest is ${lim(T.maxLongMm)} × ${lim(maxS)}.</p>`;
     if (d.depthCustomCm < 17) out += '<p class="kt-hint kt-bad">Triade brackets need a shelf at least 17 cm deep.</p>';
     return out;
@@ -1283,7 +1351,7 @@
     const S = catalog.smartPanels, sm = S ? smartInfo(d, it) : null, m = multipliers(), f = discountFactor();
     const tab = needsSmart(d) ? null : itemEuro(d, it.wall, priceIndex(it, d));
     if (!usesSmart(d, it)) return `<p class="kt-hint">Priced as a 22 mm front/side panel (list pp. 408–409) by height and width${sm ? `, the dearer option here (Smart panel would be ${money(sm.eur * m.cab * f, m.sym)})` : ''}.</p>`;
-    if (!sm) return '<p class="kt-hint kt-bad">Pick a colour: this finish has no Smart panel price.</p>';
+    if (!sm) return '<p class="kt-hint kt-bad">Pick a color: this finish has no Smart panel price.</p>';
     return `<p class="kt-hint">${tab === null ? 'Larger than the front/side panel table' : `Dearer than the front/side panel table (${money(tab * m.cab * f, m.sym)})`}, so priced as a Smart panel (ZPL, ${S.thickMm} mm, list p. ${S.page}): ${esc(sm.fam.name)} ${money(sm.rate * m.cab * f, m.sym)}/m² × ${sm.m2.toFixed(2)} m²${sm.m2 <= S.minM2 + 1e-9 ? ' (list minimum)' : ''} = <b>${money(sm.eur * m.cab * f, m.sym)}</b>.</p>`
       + (sm.tooBig ? smartLimitNote(d, sm) : '');
   }
@@ -1300,30 +1368,19 @@
   // Per-cabinet handle: same as the whole kitchen, its own model (and finish), or none.
   function handlePicker(it, d) {
     const HG = catalog && catalog.handles;
-    if (!HG || state.style !== 'handles' || !d.prices || !frontsOf(d).length) return '';
+    if (!HG || !d.prices || !frontsOf(d).length) return '';
+    const grooveK = state.style !== 'handles';
     const ov = HG.models.find(m => m.id === state.handle);
     const own = ownHandle(it) ? it.handle : '';
     const M = ownHandle(it) && it.handle !== '-' ? HG.models.find(m => m.id === it.handle) : null;
-    const opts = `<option value="" ${own ? '' : 'selected'}>Same as kitchen${ov ? ` (${esc(ov.id)})` : ''}</option><option value="-" ${own === '-' ? 'selected' : ''}>No handle</option>`
-      + HG.models.map(m => `<option value="${esc(m.id)}" ${own === m.id ? 'selected' : ''}>${esc(m.id)}: ${esc(m.name)}</option>`).join('');
+    const opts = `<option value="" ${own && !(grooveK && own === '-') ? '' : 'selected'}>Same as kitchen${grooveK ? ` (${state.grooveType === 'flat' ? 'flat' : 'classic'} groove)` : ov ? ` (${esc(ov.id)})` : ''}</option>${grooveK ? '' : `<option value="-" ${own === '-' ? 'selected' : ''}>No handle</option>`}`
+      + HG.models.map(m => `<option value="${esc(m.id)}" data-img="${esc(m.img)}" data-q="${esc(fold(`${m.id} ${m.name} ${m.shape || ''}`))}" ${own === m.id ? 'selected' : ''}>${esc(m.id)}: ${esc(m.name)}</option>`).join('');
     const fin = M && M.finishes.length > 1 ? `<label>Handle finish <select id="kt-sel-hfin">${M.finishes.map((f, i) => `<option value="${i}" ${i === handleFinOf(it) ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>` : '';
     const H = handleModel(it), fw = frontsOf(d);
     let cost = '';
     if (H) { const m = multipliers(), f = discountFactor(); let sum = 0, np = 0; fw.forEach(w => { const p = handlePrice(w, d, it); if (p === null) np++; else sum += p; });
       cost = `<p class="kt-hint">${fw.length - np} × ${esc(H.id)} on this cabinet: ${money(sum * m.cab * f, m.sym)}${np ? ` (${np} front${np > 1 ? 's' : ''} not priced: tall doors only)` : ''}</p>`; }
-    return `<label>Handle <select id="kt-sel-handle">${opts}</select></label>${fin}${cost}`;
-  }
-  // Material-priced item: price for every finish family it comes in (click one to choose it).
-  function famTable(it, d) {
-    const m = multipliers(), f = discountFactor(), cur = famOf(it, d);
-    const cells = famsFor(d).map(F => `<td class="${cur && cur.id === F.id ? 'on' : ''}" data-set-finish="${esc(F.id)}" title="Use this finish for this item"><span>${esc(F.name)}</span>${money(d.prices[F.cols[d.materials]] * m.cab * f, m.sym)}</td>`).join('');
-    return `<div class="kt-ptable kt-ptable-mat"><div class="kt-muted">Price by finish (${m.sym === '€' ? 'catalog' : esc($('kt-dealer-type').selectedOptions[0].textContent)}${f < 1 ? ', after discount' : ''}). Not listed = not available for this item:</div><table><tr>${cells}</tr></table></div>`;
-  }
-  // Price of one cabinet at every finish level, in the selected sale group.
-  function priceTable(d, cur) {
-    const m = multipliers(), f = discountFactor();
-    const cells = d.prices.map((p, i) => `<td class="${i === cur ? 'on' : ''}" data-set-level="${i}" title="Use this ${d.matLabels ? 'material' : 'finish level'} for this cabinet"><span>${d.matLabels ? esc(d.matLabels[i]) : `PL ${i}`}</span>${money(p * m.cab * f, m.sym)}</td>`).join('');
-    return `<div class="kt-ptable${d.matLabels ? ' kt-ptable-mat' : ''}"><div class="kt-muted">Price by ${d.matLabels ? 'material' : 'finish level'} (${m.sym === '€' ? 'catalog' : esc($('kt-dealer-type').selectedOptions[0].textContent)}${f < 1 ? ', after discount' : ''}):</div><table><tr>${cells}</tr></table></div>`;
+    return `<label class="kt-sel-colorrow">Handle on this cabinet <span class="kt-color-pick"><select id="kt-sel-handle" data-ph="Search handle, e.g. M550, edge, bar">${opts}</select></span></label>${fin}${cost}`;
   }
 
   function renderAll() {
@@ -1350,7 +1407,7 @@
     const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     const HG = catalog && catalog.handles, H = HG && HG.models.find(m => m.id === state.handle);
     const opts = [
-      ['Door colour / material', txt('kt-level') ? `${txt('kt-level')}` : ''],
+      ['Door color / material', txt('kt-level') ? `${txt('kt-level')}` : ''],
       ['Handles or groove', state.style === 'handles' ? (H ? `${H.id}: ${H.name}${H.finishes.length > 1 ? ', ' + (H.finishes[Math.min(+state.handleFin, H.finishes.length - 1)] || '') : ''}` : 'Handles (not selected)') : `${state.grooveType === 'flat' ? 'Flat groove' : 'Classic groove'}, ${txt('kt-groove-fin')}`],
       ['Plinth', catalog && catalog.plinth ? `10 cm, ${txt('kt-plinth-fin')}` : ''],
       ['Countertop', txt('kt-counter')],
@@ -1393,6 +1450,14 @@
     const desc = have.map(x => `${x.side === 'L' ? 'Left' : 'Right'}: ${x.manual ? 'added by hand' : x.filler ? 'filler at the wall' : x.atWall ? 'against the wall' : 'exposed side'}`).join(' · ');
     return `<div class="kt-led-row"><span class="kt-dim-label" style="margin:4px 0 0">Finished side panels</span><div class="kt-sp-btns">${btn('L', 'left')}${btn('R', 'right')}</div><span class="kt-muted">${desc || 'None on this cabinet. Exposed ends get one automatically.'}</span></div>`;
   }
+  // Appliance gap (washer/dryer niche): add or remove its left, right and top Smart panels.
+  function nichePanelRow(it, d) {
+    if (d.kind !== 'applspace' || !catalog || !catalog.specialWorks || !catalog.specialWorks.nicheDepthCm || !catalog.smartPanels) return '';
+    const have = nichePanels([it.wall]).filter(x => x.it === it);
+    const on = k => have.some(x => (k === 'T' ? x.kind === 'top' : x.side === k));
+    const btn = (k, label) => `<button type="button" class="kt-sel-sp${on(k) ? ' kt-led-on' : ''}" data-np="${k}">${on(k) ? `✕ ${label}` : `＋ ${label}`}</button>`;
+    return `<div class="kt-led-row"><span class="kt-dim-label" style="margin:4px 0 0">Panels around this gap</span><div class="kt-sp-btns">${btn('L', 'Left')}${btn('T', 'Top')}${btn('R', 'Right')}</div><span class="kt-muted">22 mm Smart panels, ${catalog.specialWorks.nicheDepthCm} cm deep. ${have.length ? `${have.length} on this gap.` : 'None on this gap.'}</span></div>`;
+  }
   function initFloatingSelection() {
     const anchor = $('kt-sel-anchor'), box = $('kt-selection');
     if (!anchor || !box || !('IntersectionObserver' in window)) return;
@@ -1400,13 +1465,16 @@
     const spacer = document.createElement('div');
     anchor.after(spacer);
     floatSync = () => {
-      const on = out && state.selected != null;
+      // Elia: the box must never cover the wall drawings or the estimate summary. On wide screens the right column is
+      // sticky and stops at the bottom of the wall drawings; on narrow screens the box sits below the plan. So it never floats.
+      const on = false && out;
       // Keep the box's space while it floats, so the page layout (and the anchor) doesn't move.
       if (on && !box.classList.contains('kt-sel-float')) spacer.style.height = box.offsetHeight + 'px';
       if (!on) spacer.style.height = '';
       box.classList.toggle('kt-sel-float', on);
     };
     new IntersectionObserver(es => { out = !es[0].isIntersecting; floatSync(); }, { threshold: 0 }).observe(anchor);
+    window.addEventListener('resize', () => floatSync());
   }
   function printQuote() {
     if (!catalog) return;
@@ -1574,13 +1642,14 @@
     show();
   }
 
-  // Overall door colour (needs the catalog): fill the grouped list and show its family and price list level.
+  // Overall door color (needs the catalog): fill the grouped list and show its family and price list level.
   function fillColorSelect() {
     if (!colorBy(state.color)) {
       const c = FCOLORS().find(c => { const f = famById(c.f); return f && f.pl === +state.level; }) || FCOLORS()[0];
       state.color = c ? c.k : undefined;
     }
-    $('kt-level').innerHTML = colorOptions(state.color, FCOLORS().filter(c => { const f = famById(c.f); return f && f.pl !== null; }).map(c => c.f), ($('kt-level-q') || {}).value);
+    $('kt-level').innerHTML = colorOptions(state.color, FCOLORS().filter(c => { const f = famById(c.f); return f && f.pl !== null; }).map(c => c.f));
+    colorPicker($('kt-level'));
     showLevelColor();
   }
   function showLevelColor() {
@@ -1617,20 +1686,10 @@
       renderAll();
     });
 
-    const lvl = $('kt-level'), lq = $('kt-level-q');
-    lq.addEventListener('input', () => {
-      fillColorSelect();
-      const n = [...lvl.options].length;
-      lvl.size = lq.value && n > 1 ? Math.min(8, n + lvl.querySelectorAll('optgroup').length) : 0;
-    });
-    lq.addEventListener('keydown', e => {
-      if (e.key !== 'Enter') return; e.preventDefault();
-      const o = [...lvl.options].find(o => o.value !== state.color) || lvl.options[0];
-      if (o && o.value !== state.color) { lvl.value = o.value; lvl.dispatchEvent(new Event('change')); }
-    });
+    const lvl = $('kt-level');
     lvl.addEventListener('change', () => {
       const c = colorBy(lvl.value), f = c && famById(c.f); if (!f) return;
-      state.color = c.k; state.level = f.pl; lq.value = ''; lvl.size = 0; fillColorSelect(); renderAll();
+      state.color = c.k; state.level = f.pl; fillColorSelect(); renderAll();
     });
     const simple = [['kt-counter', 'counter'], ['kt-splash', 'splash'], ['kt-dealer-type', 'dealer']];
     simple.forEach(([id, key]) => { const el = $(id); el.value = state[key]; el.addEventListener('change', () => { state[key] = el.value; renderAll(); }); });
@@ -1729,7 +1788,11 @@
     const selHost = $('kt-selection');
     selHost.addEventListener('click', e => {
       if (e.target.closest('#kt-sel-close')) { state.selected = null; renderAll(); return; }
-      const spb = e.target.closest('.kt-sel-sp');
+      const npb = e.target.closest('[data-np]');
+      if (npb) { const it = state.items.find(i => i.uid === state.selected); if (!it) return; const k = npb.dataset.np;
+        const on = nichePanels([it.wall]).some(x => x.it === it && (k === 'T' ? x.kind === 'top' : x.side === k));
+        pushHistory(); it.np = Object.assign({}, it.np, { [k]: !on }); renderAll(); return; }
+      const spb = e.target.closest('.kt-sel-sp[data-sp]');
       if (spb) { const it = state.items.find(i => i.uid === state.selected); if (!it) return; const side = spb.dataset.sp;
         const on = exposedSides([it.wall]).some(x => x.it === it && x.side === side);
         pushHistory(); it.sp = Object.assign({}, it.sp, { [side]: !on }); renderAll(); return; }
@@ -1741,7 +1804,7 @@
         const pos = placeOnWall(it.wall, d, it.x + d.widthIn, null, false);
         if (!pos) { toast('No room for a copy on this wall.'); return; }
         pushHistory();
-        const n = { uid: uidCounter++, id: it.id, wall: it.wall, x: pos.x, level: it.level, finish: it.finish, color: it.color, handle: it.handle, handleFin: it.handleFin, led: it.led, sp: it.sp ? { ...it.sp } : undefined, tr: it.tr, dp: it.dp, w: it.w, h: it.h, y: it.y };
+        const n = { uid: uidCounter++, id: it.id, wall: it.wall, x: pos.x, level: it.level, finish: it.finish, color: it.color, handle: it.handle, handleFin: it.handleFin, led: it.led, sp: it.sp ? { ...it.sp } : undefined, np: it.np ? { ...it.np } : undefined, tr: it.tr, dp: it.dp, w: it.w, h: it.h, y: it.y };
         state.items.push(n); state.selected = n.uid; renderAll();
       }
     });
@@ -1756,21 +1819,6 @@
     $('kt-breakdown').addEventListener('click', e => {
       if (!e.target.closest('[data-goto-handles]')) return;
       const g = $('kt-handle-grid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-    // Colour search in the selected-item box: filter the list as you type; Enter picks the first match.
-    const pickFirst = sel => { const o = [...sel.options].find(o => o.value.includes(':') && !o.selected) || [...sel.options].find(o => o.value.includes(':')); if (o && sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); } };
-    selHost.addEventListener('input', e => {
-      if (e.target.id !== 'kt-sel-q') return;
-      const it = state.items.find(i => i.uid === state.selected); if (!it) return;
-      const d = itemDef(it), sel = $(d.matLabels ? 'kt-sel-finish' : 'kt-sel-level');
-      sel.innerHTML = selColorOptions(it, d, e.target.value);
-      const n = [...sel.options].filter(o => o.value.includes(':')).length;
-      sel.size = e.target.value && n > 1 ? Math.min(8, n + sel.querySelectorAll('optgroup').length) : 0;
-    });
-    selHost.addEventListener('keydown', e => {
-      if (e.target.id !== 'kt-sel-q' || e.key !== 'Enter') return;
-      e.preventDefault(); const it = state.items.find(i => i.uid === state.selected); if (!it) return;
-      pickFirst($(itemDef(it).matLabels ? 'kt-sel-finish' : 'kt-sel-level'));
     });
     selHost.addEventListener('change', e => {
       const it = state.items.find(i => i.uid === state.selected); if (!it) return;
@@ -2078,7 +2126,7 @@
     const pf = $('kt-plinth-fin'), prow = $('kt-plinth-row');
     if (catalog.plinth) {
       const pm = catalog.plinth.perMetre[String(state.plinthH)] || [], base = Math.min(...pm.filter(x => x > 0));
-      pf.innerHTML = catalog.plinth.finishes.map((n, i) => `<option value="${i}">${esc(n)} · €${pm[i]}/m${pm[i] > base ? ' (upgrade)' : ''}</option>`).join('');
+      pf.innerHTML = catalog.plinth.finishes.map((n, i) => `<option value="${i}">${esc(n)} · ${px(pm[i])}/m${pm[i] > base ? ' (upgrade)' : ''}</option>`).join('');
       pf.value = state.plinthFin; prow.style.display = '';
     } else prow.style.display = 'none';
     $('kt-placeholder-note').style.display = catalog.placeholder ? '' : 'none';
