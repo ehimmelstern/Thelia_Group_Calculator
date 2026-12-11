@@ -408,9 +408,10 @@
         const lo = d.bottomIn, hi = top(d), a = it.x, b = it.x + d.widthIn;
         const covered = edge => others.some(o => o.uid !== it.uid && Math.abs((edge === 'L' ? o.b : o.a) - (edge === 'L' ? a : b)) < 0.6 && o.lo <= lo + 0.8 && o.hi >= hi - 0.8);
         ['L', 'R'].forEach(side => {
-          if (w !== 'island' && (side === 'L' ? a < 0.6 : b > L - 0.6)) return; // against the side wall
           if (covered(side)) return;
-          out.push({ it, d, side, hCm: d.heightCm, dCm: Math.round(d.depthIn * 2.54) });
+          // Against a side wall: a side panel there too, so doors and drawers clear the wall.
+          const atWall = w !== 'island' && (side === 'L' ? a < 0.6 : b > L - 0.6);
+          out.push({ it, d, side, atWall, hCm: d.heightCm, dCm: Math.round(d.depthIn * 2.54) });
         });
       });
     });
@@ -749,8 +750,8 @@
       });
       // exposed sides that get a side panel
       if (catalog && catalog.panels) exposedSides([w]).forEach(x => {
-        const sx = x.side === 'L' ? x.it.x - 0.9 : x.it.x + x.d.widthIn;
-        s.push(`<rect x="${sx}" y="${Y(top(x.d))}" width="0.9" height="${x.d.heightIn - (x.d.toeIn || 0)}" fill="#c8a24a" opacity="0.85"><title>Exposed side: side panel ${x.hCm} × ${x.dCm} cm added</title></rect>`);
+        const sx = x.atWall ? (x.side === 'L' ? x.it.x : x.it.x + x.d.widthIn - 0.9) : x.side === 'L' ? x.it.x - 0.9 : x.it.x + x.d.widthIn;
+        s.push(`<rect x="${sx}" y="${Y(top(x.d))}" width="0.9" height="${x.d.heightIn - (x.d.toeIn || 0)}" fill="#c8a24a" opacity="0.85"><title>${x.atWall ? 'Against the wall: side panel so doors and drawers clear the wall' : 'Exposed side: side panel'}, ${x.hCm} × ${x.dCm} cm added</title></rect>`);
       });
       // dimensions: each cabinet (base/tall row, then wall-unit row), the full run, then the wall
       const floorItems = items.filter(it => itemDef(it).category !== 'room');
@@ -984,7 +985,8 @@
     if (state.style === 'handles' && T.unpricedFronts) rows.push(sub(`${T.unpricedFronts} non-tall fronts`, 'no handle priced (tall-only handle)'));
     if (missing) rows.push(sub('<b class="kt-bad">Handles: not selected yet</b>', '<button type="button" class="kt-link" data-goto-handles="1">Choose a handle</button>'));
     if (T.euro.wallDeduct) rows.push(sub('Wall units without groove', `−${money(u(T.euro.wallDeduct), sym)}`));
-    if (T.sides.length) rows.push(sub(`Exposed side panels (${T.sides.length})`, money(u(T.euro.sidePanels), sym)));
+    if (T.sides.length) { const nw = T.sides.filter(x => x.atWall).length, ne = T.sides.length - nw;
+      rows.push(sub(`Side panels (${[ne ? `${ne} exposed` : '', nw ? `${nw} against a wall` : ''].filter(Boolean).join(', ')})`, money(u(T.euro.sidePanels), sym))); }
     if (T.euro.islandPanel) rows.push(sub(`Island back panel (${inch(T.islandRun)} × 30")`, money(u(T.euro.islandPanel), sym)));
     if (state.style === 'handles' && !(catalog && catalog.handles) && T.lines.some(l => l.d.prices)) rows.push(sub('Handles', 'not included'));
     rows.push(row('Countertop & Backsplash', money(T.surface, sym)));
