@@ -1131,6 +1131,61 @@
   }
 
   // ---------------------------------------------------------------- actions
+  // ---------------------------------------------------------------- printable quote
+  // Builds a print-only page (#kt-print) from the current plan, then opens the browser's print dialog,
+  // where "Save as PDF" gives the PDF.
+  function buildPrint() {
+    let host = document.getElementById('kt-print');
+    if (!host) { host = document.createElement('div'); host.id = 'kt-print'; document.body.appendChild(host); }
+    const txt = id => { const el = $(id); return el && el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : ''; };
+    const clone = id => { const el = $(id); if (!el) return ''; const c = el.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('button, input, select').forEach(x => x.remove()); return c.outerHTML; };
+    const name = ($('kt-quote-name') && $('kt-quote-name').value.trim()) || '';
+    const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const HG = catalog && catalog.handles, H = HG && HG.models.find(m => m.id === state.handle);
+    const opts = [
+      ['Door colour / material', txt('kt-level') ? `${txt('kt-level')}` : ''],
+      ['Handles or groove', state.style === 'handles' ? (H ? `${H.id}: ${H.name}${H.finishes.length > 1 ? ', ' + (H.finishes[Math.min(+state.handleFin, H.finishes.length - 1)] || '') : ''}` : 'Handles (not selected)') : `${txt('kt-groove-type')}, ${txt('kt-groove-fin')}`],
+      ['Plinth', catalog && catalog.plinth ? `10 cm, ${txt('kt-plinth-fin')}` : ''],
+      ['Countertop', txt('kt-counter')],
+      ['Backsplash', txt('kt-splash') + (state.splash !== 'none' ? `, ${state.splashH}" high` : '')],
+      ['Sale group', txt('kt-dealer-type') + (+state.discount ? `, extra ${state.discount}% off` : '')],
+    ].filter(r => r[1]);
+    const hasItems = w => state.items.some(it => it.wall === w && itemDef(it) && itemDef(it).category !== 'room');
+    const walls = [...$('kt-elevations').querySelectorAll('.kt-wall')].filter(card => hasItems(card.dataset.wall)).map(card => {
+      const c = card.cloneNode(true);
+      c.querySelectorAll('button, .kt-badge').forEach(x => x.remove());
+      c.className = 'ktp-wall';
+      const svg = c.querySelector('svg'); if (svg) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
+      return c.outerHTML;
+    }).join('');
+    const fp = $('kt-floorplan').querySelector('svg');
+    let fpHtml = '';
+    if (fp) { const c = fp.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); fpHtml = c.outerHTML; }
+    host.innerHTML = `
+      <header class="ktp-head"><div><h1>Kitchen estimate</h1>${name ? `<p class="ktp-name">${esc(name)}</p>` : ''}</div>
+        <div class="ktp-meta"><b>Thelia Group</b><br>${esc(date)}<br>Novacucina 2026 price list</div></header>
+      <section class="ktp-top">
+        <div class="ktp-total"><span>Total</span><b>${esc($('kt-total').textContent)}</b>${clone('kt-breakdown')}</div>
+        <div class="ktp-opts"><h2>Selections</h2><table>${opts.map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>${clone('kt-size')}</div>
+      </section>
+      ${fpHtml ? `<section class="ktp-fp"><h2>Floor plan</h2>${fpHtml}</section>` : ''}
+      <section class="ktp-walls"><h2>Wall elevations</h2>${walls}</section>
+      <section class="ktp-items">${clone('kt-items')}</section>
+      <p class="ktp-disc">This is a high-level estimate based on the Novacucina 2026 list. For a precise quote, contact Thelia Group with your project details.</p>`;
+  }
+  function printQuote() {
+    if (!catalog) return;
+    const sel = state.selected;
+    if (sel != null) { state.selected = null; renderAll(); }   // no selection outline in the printout
+    buildPrint();
+    if (sel != null) { state.selected = sel; renderAll(); }
+    document.body.classList.add('kt-printing');
+    const done = () => { document.body.classList.remove('kt-printing'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  }
+  document.addEventListener('click', e => { if (e.target.closest('[data-kt-print]')) printQuote(); });
+
   function toast(msg) {
     const t = $('kt-toast');
     t.textContent = msg; t.classList.add('show');
