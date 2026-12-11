@@ -298,3 +298,10 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 @media print { .kt-selection.kt-sel-float { display: none !important; } }
 .kt .kt-selection .kt-sel-sp { padding: 6px 8px; border: 1px solid #1f8a9c; background: #e3f3f6; color: #0d4f5c; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
 .kt .kt-selection .kt-sel-sp.kt-led-on { background: #fff; border-color: #c9bfb4; color: #463930; font-weight: 500; }
+/* drawing legend */
+.kt-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 12px; margin: 0 0 10px; background: #fff; border: 1px solid #e6ddd0; border-radius: 8px; font-size: 0.8rem; color: #463930; }
+.kt-legend b { font-weight: 600; }
+.kt-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.kt-legend i { display: inline-block; width: 18px; height: 12px; border: 1px solid; border-radius: 2px; }
+.kt-legend i.kt-lg-led { height: 4px; background: #ffd34d; border-color: #e0a800; box-shadow: 0 4px 6px rgba(255, 211, 77, 0.7); }
+@media print { .kt-legend { break-inside: avoid; } }

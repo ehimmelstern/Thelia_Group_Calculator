@@ -1351,7 +1351,7 @@
     const HG = catalog && catalog.handles, H = HG && HG.models.find(m => m.id === state.handle);
     const opts = [
       ['Door colour / material', txt('kt-level') ? `${txt('kt-level')}` : ''],
-      ['Handles or groove', state.style === 'handles' ? (H ? `${H.id}: ${H.name}${H.finishes.length > 1 ? ', ' + (H.finishes[Math.min(+state.handleFin, H.finishes.length - 1)] || '') : ''}` : 'Handles (not selected)') : `${txt('kt-groove-type')}, ${txt('kt-groove-fin')}`],
+      ['Handles or groove', state.style === 'handles' ? (H ? `${H.id}: ${H.name}${H.finishes.length > 1 ? ', ' + (H.finishes[Math.min(+state.handleFin, H.finishes.length - 1)] || '') : ''}` : 'Handles (not selected)') : `${state.grooveType === 'flat' ? 'Flat groove' : 'Classic groove'}, ${txt('kt-groove-fin')}`],
       ['Plinth', catalog && catalog.plinth ? `10 cm, ${txt('kt-plinth-fin')}` : ''],
       ['Countertop', txt('kt-counter')],
       ['Backsplash', txt('kt-splash') + (state.splash !== 'none' ? `, ${state.splashH}" high` : '')],
@@ -1376,7 +1376,7 @@
         <div class="ktp-opts"><h2>Selections</h2><table>${opts.map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>${clone('kt-size')}</div>
       </section>
       ${fpHtml ? `<section class="ktp-fp"><h2>Floor plan</h2>${fpHtml}</section>` : ''}
-      <section class="ktp-walls"><h2>Wall elevations</h2>${walls}</section>
+      <section class="ktp-walls"><h2>Wall elevations</h2>${walls ? clone('kt-legend') : ''}${walls}</section>
       <section class="ktp-items">${clone('kt-items')}</section>
       <p class="ktp-disc">This is a high-level estimate based on the Novacucina 2026 list. For a precise quote, contact Thelia Group with your project details.</p>`;
   }
@@ -1632,14 +1632,19 @@
       const c = colorBy(lvl.value), f = c && famById(c.f); if (!f) return;
       state.color = c.k; state.level = f.pl; lq.value = ''; lvl.size = 0; fillColorSelect(); renderAll();
     });
-    const simple = [['kt-style', 'style'], ['kt-counter', 'counter'], ['kt-splash', 'splash'], ['kt-dealer-type', 'dealer']];
+    const simple = [['kt-counter', 'counter'], ['kt-splash', 'splash'], ['kt-dealer-type', 'dealer']];
     simple.forEach(([id, key]) => { const el = $(id); el.value = state[key]; el.addEventListener('change', () => { state[key] = el.value; renderAll(); }); });
-    const hm = $('kt-handle-grid'), hf = $('kt-handle-fin'), gt = $('kt-groove-type'), gf = $('kt-groove-fin');
+    // One dropdown: Handles, Classic groove or Flat groove (state.style + state.grooveType underneath).
+    const st = $('kt-style');
+    st.value = state.style === 'handles' ? 'handles' : (state.grooveType === 'flat' ? 'flat' : 'classic');
+    st.addEventListener('change', () => {
+      if (st.value === 'handles') state.style = 'handles'; else { state.style = 'profiles'; state.grooveType = st.value; }
+      fillHandleUI(); renderAll();
+    });
+    const hm = $('kt-handle-grid'), hf = $('kt-handle-fin'), gf = $('kt-groove-fin');
     hm.addEventListener('click', e => { const b = e.target.closest('[data-handle]'); if (!b) return; state.handle = b.dataset.handle; state.handlePicked = true; state.handleFin = 0; fillHandleUI(); renderAll(); });
     hf.addEventListener('change', () => { state.handleFin = +hf.value; renderAll(); });
-    gt.addEventListener('change', () => { state.grooveType = gt.value; renderAll(); });
     gf.addEventListener('change', () => { state.grooveFin = +gf.value; renderAll(); });
-    $('kt-style').addEventListener('change', fillHandleUI);
     const pf = $('kt-plinth-fin');
     pf.addEventListener('change', () => { state.plinthFin = +pf.value; renderAll(); });
     const sh = $('kt-splash-h'); sh.value = state.splashH;
@@ -1847,7 +1852,7 @@
     const HG = catalog && catalog.handles;
     const hr = $('kt-handle-row'), gr = $('kt-groove-row');
     if (!HG) { hr.style.display = gr.style.display = 'none'; return; }
-    const hm = $('kt-handle-grid'), hf = $('kt-handle-fin'), gt = $('kt-groove-type'), gf = $('kt-groove-fin');
+    const hm = $('kt-handle-grid'), hf = $('kt-handle-fin'), gf = $('kt-groove-fin');
     const M = HG.models.find(m => m.id === state.handle) || null;
     const mul = multipliers(), fac = discountFactor();
     hm.innerHTML = HG.models.map(m => {
@@ -1867,7 +1872,7 @@
     }
     hf.style.display = M && M.finishes.length > 1 ? '' : 'none';
     if (gf.options.length !== HG.grooveFinishes.length) gf.innerHTML = HG.grooveFinishes.map((f, i) => `<option value="${i}">${esc(f)}</option>`).join('');
-    gf.value = state.grooveFin; gt.value = state.grooveType;
+    gf.value = state.grooveFin;
     const isH = state.style === 'handles';
     hr.style.display = isH ? '' : 'none'; gr.style.display = isH ? 'none' : '';
   }
