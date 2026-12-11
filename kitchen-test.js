@@ -182,7 +182,18 @@
   const ledAllowed = d => !!(catalog && catalog.lighting) && !hasHood(d) && (['shelf', 'panel'].includes(d.category) || ['wall', 'hung'].includes(d.mount));
   // Thelia rule: wall units (uppers) are always planned with integrated lighting, unless it is removed on that unit (it.led === false).
   const isUpper = d => d.mount === 'wall' && !!d.prices && !['filler', 'endpanel', 'room'].includes(d.category);
-  const ledOn = (it, d) => !!it && ledAllowed(d) && (it.led === true || (it.led !== false && isUpper(d)));
+  // Elia: no automatic lighting on a wall unit whose underside is covered by a panel (a custom panel, or the top
+  // panel over an appliance niche) that sits right below it and spans at least half its width.
+  function bottomCovered(it, d) {
+    if (!catalog || !it || !d) return false;
+    const a = it.x, b = it.x + d.widthIn, need = d.widthIn / 2;
+    const hit = (x0, x1, topIn) => topIn <= d.bottomIn + 0.5 && topIn >= d.bottomIn - 2 && Math.min(b, x1) - Math.max(a, x0) >= need;
+    const panels = state.items.filter(o => o.uid !== it.uid && o.wall === it.wall && itemDef(o) && itemDef(o).category === 'panel');
+    if (panels.some(o => { const od = itemDef(o); return hit(o.x, o.x + od.widthIn, top(od)); })) return true;
+    return nichePanels([it.wall]).some(x => x.kind === 'top' && hit(x.x, x.x + x.wIn, x.y + x.hIn));
+  }
+  const ledAuto = (it, d) => isUpper(d) && !bottomCovered(it, d);
+  const ledOn = (it, d) => !!it && ledAllowed(d) && (it.led === true || (it.led !== false && ledAuto(it, d)));
   function ledInfo(d) {
     const Lg = catalog.lighting;
     const mm = Math.max(Lg.minMm, Math.min(Lg.maxMm, d.widthCm * 10 - Lg.trimMm));
@@ -1299,7 +1310,7 @@
       <p class="kt-hint">${d.reducedFromCm ? `Reduced from the ${cmIn(d.reducedFromCm)} list width to ${cmIn(d.widthCm)}, special work +${px(specialWorks(it, d).parts[0].eur)}.` : `List width ${cmIn(d.widthCm)}. A narrower width is made to order: +${px(catalog.specialWorks.widthReduction)}${/^drawers/.test(d.kind) ? ` + ${px(catalog.specialWorks.drawerReduction)} per drawer` : ''}.`}</p>` : ''}
       ${canHood(d) && catalog.specialWorks ? `<label class="kt-check"><input type="checkbox" id="kt-sel-hood" ${it.hoodPrep ? 'checked' : ''}> Prepared for the client's own hood <span class="kt-muted">+${px(catalog.specialWorks.clientHood)}</span></label>` : ''}
       ${hasHood(d) && d.mount === 'wall' && catalog.lighting ? '<p class="kt-hint">No lighting: this unit has a hood.</p>' : ''}
-      ${ledAllowed(d) ? `<div class="kt-led-row"><button type="button" id="kt-sel-led" class="${ledOn(it, d) ? 'kt-led-on' : ''}">${ledOn(it, d) ? '✕ Remove lighting' : '💡 Add lighting'}</button>${ledOn(it, d) ? `<span class="kt-muted">SKY_B LED ${cmIn(ledInfo(d).mm / 10)}: ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)}, power supply added in the summary${isUpper(d) && it.led !== true ? ' (standard on wall units)' : ''}</span>` : `<span class="kt-muted">SKY_B LED strip under this unit, ${px(catalog.lighting ? catalog.lighting.perM || 179 : 179)}/m</span>`}</div>` : ''}
+      ${ledAllowed(d) ? `<div class="kt-led-row"><button type="button" id="kt-sel-led" class="${ledOn(it, d) ? 'kt-led-on' : ''}">${ledOn(it, d) ? '✕ Remove lighting' : '💡 Add lighting'}</button>${ledOn(it, d) ? `<span class="kt-muted">SKY_B LED ${cmIn(ledInfo(d).mm / 10)}: ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)}, power supply added in the summary${ledAuto(it, d) && it.led !== true ? ' (standard on wall units)' : ''}</span>` : `<span class="kt-muted">SKY_B LED strip under this unit, ${px(catalog.lighting ? catalog.lighting.perM || 179 : 179)}/m</span>`}</div>` : ''}
       ${sidePanelRow(it, d)}
       ${nichePanelRow(it, d)}
       ${panelNote(it, d)}
@@ -1832,7 +1843,7 @@
       if (spb) { const it = state.items.find(i => i.uid === state.selected); if (!it) return; const side = spb.dataset.sp;
         const on = exposedSides([it.wall]).some(x => x.it === it && x.side === side);
         pushHistory(); it.sp = Object.assign({}, it.sp, { [side]: !on }); renderAll(); return; }
-      if (e.target.closest('#kt-sel-led')) { const it = state.items.find(i => i.uid === state.selected); if (!it) return; const d = itemDef(it); pushHistory(); it.led = ledOn(it, d) ? (isUpper(d) ? false : undefined) : (isUpper(d) ? undefined : true); renderAll(); return; }
+      if (e.target.closest('#kt-sel-led')) { const it = state.items.find(i => i.uid === state.selected); if (!it) return; const d = itemDef(it); pushHistory(); const auto = ledAuto(it, d); it.led = ledOn(it, d) ? (auto ? false : undefined) : (auto ? undefined : true); renderAll(); return; }
       if (e.target.id === 'kt-sel-del') removeSelected();
       if (e.target.id === 'kt-sel-dup') {
         const it = state.items.find(i => i.uid === state.selected); if (!it) return;
