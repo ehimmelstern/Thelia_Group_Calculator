@@ -187,3 +187,11 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt-dim-cab text { fill: #7d7065; }
 .kt-fp-item { cursor: grab; touch-action: none; }
 .kt-fp-svg { touch-action: none; user-select: none; }
+/* price cells in the selected-cabinet box pick that level / material */
+.kt-ptable td[data-set-level] { cursor: pointer; transition: background 0.12s; }
+.kt-ptable td[data-set-level]:hover { background: #fff1c9; }
+.kt-ptable td[data-set-level].on:hover { background: #E1B12C; }
+/* no handle chosen yet */
+.kt .kt-hgrid.kt-need, .kt-hgrid.kt-need { outline: 2px solid #c0392b; outline-offset: 2px; border-radius: 8px; }
+.kt-total-missing { color: #c0392b !important; font-size: 1rem !important; }
+.kt-bad { color: #c0392b; }

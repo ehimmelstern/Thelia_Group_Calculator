@@ -63,7 +63,7 @@
     heightFilter: 'all',
     style: 'handles',
     plinthFin: 2,
-    handle: 'M1138',
+    handle: '',        // no handle until the user picks one
     handleFin: 0,
     grooveType: 'classic',
     grooveFin: 2,
@@ -85,6 +85,7 @@
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (saved && Array.isArray(saved.items)) {
       state = Object.assign(defaults(), saved, { selected: null });
+      if (!saved.handlePicked) state.handle = ''; // older saved plans had a default handle: ask again
       state.items.forEach(it => { uidCounter = Math.max(uidCounter, (it.uid || 0) + 1); });
     }
   } catch (e) { /* ignore a bad saved plan */ }
@@ -290,7 +291,8 @@
     }
   }
   const isTallUnit = d => ['tall', 'tallapp', 'tallcorner'].includes(d.category) || (d.mount === 'floor' && d.heightCm >= 139);
-  const handleModel = () => catalog.handles.models.find(m => m.id === state.handle) || catalog.handles.models[0];
+  const handleModel = () => catalog.handles.models.find(m => m.id === state.handle) || null;
+  const needHandle = () => !!(catalog && catalog.handles && state.style === 'handles' && !handleModel());
   // Price of one handle for a front. Tall-only handles are priced by door height and only on tall units (null = not priced).
   function handlePrice(frontCm, d) {
     const H = handleModel();
@@ -338,6 +340,7 @@
       placed.forEach(it => {
         const d = itemDef(it); if (!d.prices) return;
         if (state.style === 'handles') {
+          if (!handleModel()) return;
           const fw = frontsOf(d);
           fw.forEach(w => { const p = handlePrice(w, d); if (p === null) unpricedFronts++; else { fronts++; handles += p; } });
           if (d.mount === 'wall' && ['wall', 'wallhood', 'usa'].includes(d.category)) wallDeduct += HG.wallGrooveDeduct[String(Math.round(d.widthCm))] || 0;
@@ -841,7 +844,9 @@
     const sym = T.m.sym;
     const range = (a, b) => Math.round(a) === Math.round(b) ? money(a, sym) : `${money(a, sym)} – ${money(b, sym)}`;
     if (!T.ready) { $('kt-total').textContent = '…'; $('kt-breakdown').innerHTML = '<p class="kt-hint">Loading prices…</p>'; return; }
-    $('kt-total').textContent = range(T.totalLow, T.totalHigh);
+    const missing = needHandle() && T.lines.some(l => l.d.prices && frontsOf(l.d).length);
+    $('kt-total').textContent = missing ? 'Select a handle' : range(T.totalLow, T.totalHigh);
+    $('kt-total').classList.toggle('kt-total-missing', missing);
     const row = (l, v, cls) => `<div class="breakdown-row ${cls || ''}"><span>${l}</span><span>${v}</span></div>`;
     const sub = (l, v) => `<div class="breakdown-subrow"><span>${l}</span><span>${v}</span></div>`;
     const u = T.unit;
@@ -852,6 +857,7 @@
     if (T.euro.profiles) rows.push(sub(catalog && catalog.handles ? `Groove (${[T.grooveM.top ? `${T.grooveM.top.toFixed(1)} m under top` : '', T.grooveM.mid ? `${T.grooveM.mid.toFixed(1)} m between drawers` : ''].filter(Boolean).join(', ')})` : `Profiles (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.profiles), sym)));
     if (T.euro.handles) rows.push(sub(`Handles (${T.fronts} × ${esc(state.handle)})`, money(u(T.euro.handles), sym)));
     if (state.style === 'handles' && T.unpricedFronts) rows.push(sub(`${T.unpricedFronts} non-tall fronts`, `no ${esc(state.handle)} (tall only)`));
+    if (missing) rows.push(sub('<b class="kt-bad">Handles: not selected yet</b>', '<button type="button" class="kt-link" data-goto-handles="1">Choose a handle</button>'));
     if (T.euro.wallDeduct) rows.push(sub('Wall units without groove', `−${money(u(T.euro.wallDeduct), sym)}`));
     if (T.euro.islandPanel) rows.push(sub(`Island back panel (${inch(T.islandRun)} × 30")`, money(u(T.euro.islandPanel), sym)));
     if (state.style === 'handles' && !(catalog && catalog.handles) && T.lines.some(l => l.d.prices)) rows.push(sub('Handles', 'not included'));
@@ -911,7 +917,7 @@
   // Price of one cabinet at every finish level, in the selected sale group.
   function priceTable(d, cur) {
     const m = multipliers(), f = discountFactor();
-    const cells = d.prices.map((p, i) => `<td class="${i === cur ? 'on' : ''}"><span>${d.matLabels ? esc(d.matLabels[i]) : `PL ${i}`}</span>${money(p * m.cab * f, m.sym)}</td>`).join('');
+    const cells = d.prices.map((p, i) => `<td class="${i === cur ? 'on' : ''}" data-set-level="${i}" title="Use this ${d.matLabels ? 'material' : 'finish level'} for this cabinet"><span>${d.matLabels ? esc(d.matLabels[i]) : `PL ${i}`}</span>${money(p * m.cab * f, m.sym)}</td>`).join('');
     return `<div class="kt-ptable${d.matLabels ? ' kt-ptable-mat' : ''}"><div class="kt-muted">Price by ${d.matLabels ? 'material' : 'finish level'} (${m.sym === '€' ? 'catalog' : esc($('kt-dealer-type').selectedOptions[0].textContent)}${f < 1 ? ', after discount' : ''}):</div><table><tr>${cells}</tr></table></div>`;
   }
 
@@ -1099,7 +1105,7 @@
     const simple = [['kt-level', 'level'], ['kt-style', 'style'], ['kt-counter', 'counter'], ['kt-splash', 'splash'], ['kt-dealer-type', 'dealer']];
     simple.forEach(([id, key]) => { const el = $(id); el.value = state[key]; el.addEventListener('change', () => { state[key] = el.value; renderAll(); }); });
     const hm = $('kt-handle-grid'), hf = $('kt-handle-fin'), gt = $('kt-groove-type'), gf = $('kt-groove-fin');
-    hm.addEventListener('click', e => { const b = e.target.closest('[data-handle]'); if (!b) return; state.handle = b.dataset.handle; state.handleFin = 0; fillHandleUI(); renderAll(); });
+    hm.addEventListener('click', e => { const b = e.target.closest('[data-handle]'); if (!b) return; state.handle = b.dataset.handle; state.handlePicked = true; state.handleFin = 0; fillHandleUI(); renderAll(); });
     hf.addEventListener('change', () => { state.handleFin = +hf.value; renderAll(); });
     gt.addEventListener('change', () => { state.grooveType = gt.value; renderAll(); });
     gf.addEventListener('change', () => { state.grooveFin = +gf.value; renderAll(); });
@@ -1198,6 +1204,15 @@
         state.items.push(n); state.selected = n.uid; renderAll();
       }
     });
+    selHost.addEventListener('click', e => {
+      const td = e.target.closest('[data-set-level]'); if (!td) return;
+      const it = state.items.find(i => i.uid === state.selected); if (!it) return;
+      pushHistory(); it.level = +td.dataset.setLevel; renderAll();
+    });
+    $('kt-breakdown').addEventListener('click', e => {
+      if (!e.target.closest('[data-goto-handles]')) return;
+      const g = $('kt-handle-grid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
     selHost.addEventListener('change', e => {
       const it = state.items.find(i => i.uid === state.selected); if (!it) return;
       if (e.target.id === 'kt-sel-level') { pushHistory(); it.level = e.target.value === '' ? undefined : +e.target.value; renderAll(); }
@@ -1237,8 +1252,7 @@
     const hr = $('kt-handle-row'), gr = $('kt-groove-row');
     if (!HG) { hr.style.display = gr.style.display = 'none'; return; }
     const hm = $('kt-handle-grid'), hf = $('kt-handle-fin'), gt = $('kt-groove-type'), gf = $('kt-groove-fin');
-    if (!HG.models.some(m => m.id === state.handle)) state.handle = HG.models[0].id;
-    const M = HG.models.find(m => m.id === state.handle);
+    const M = HG.models.find(m => m.id === state.handle) || null;
     const mul = multipliers(), fac = discountFactor();
     hm.innerHTML = HG.models.map(m => {
       const fi = m.id === state.handle ? Math.min(+state.handleFin, m.finishes.length - 1) : 0;
@@ -1247,10 +1261,15 @@
       return `<button type="button" class="kt-hcard${m.id === state.handle ? ' on' : ''}" data-handle="${esc(m.id)}" title="${esc(m.name)}${m.note ? ' · ' + esc(m.note) : ''}">
         <span class="kt-himg"><img src="${esc(m.img)}" alt="${esc(m.name)}" loading="lazy"></span><b>${esc(m.id)}</b><em>${esc(m.tallOnly ? 'Tall doors only' : m.shape === 'edge' || m.shape === 'edge30' ? 'Edge profile' : m.shape === 'inset' ? 'Inset' : m.shape === 'recess' ? 'Milled into door' : 'Bar handle')}</em><span>${money(p * mul.cab * fac, mul.sym)}${m.tallOnly ? ' / tall door' : ''}</span></button>`;
     }).join('');
-    $('kt-handle-info').innerHTML = `<b>${esc(M.name)}</b>${M.note ? ` · ${esc(M.note)}` : ''} · list p. ${M.page}`;
-    hf.innerHTML = M.finishes.map((f, i) => `<option value="${i}">${esc(f)}</option>`).join('');
-    hf.value = Math.min(+state.handleFin, M.finishes.length - 1);
-    hf.style.display = M.finishes.length > 1 ? '' : 'none';
+    $('kt-handle-info').innerHTML = M ? `<b>${esc(M.name)}</b>${M.note ? ` · ${esc(M.note)}` : ''} · list p. ${M.page}`
+      : '<b class="kt-bad">Select a handle below.</b> The price is not complete until a handle is chosen.';
+    $('kt-handle-info').classList.toggle('kt-need', !M);
+    hm.classList.toggle('kt-need', !M);
+    if (M) {
+      hf.innerHTML = M.finishes.map((f, i) => `<option value="${i}">${esc(f)}</option>`).join('');
+      hf.value = Math.min(+state.handleFin, M.finishes.length - 1);
+    }
+    hf.style.display = M && M.finishes.length > 1 ? '' : 'none';
     if (gf.options.length !== HG.grooveFinishes.length) gf.innerHTML = HG.grooveFinishes.map((f, i) => `<option value="${i}">${esc(f)}</option>`).join('');
     gf.value = state.grooveFin; gt.value = state.grooveType;
     const isH = state.style === 'handles';
