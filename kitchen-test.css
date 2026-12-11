@@ -137,6 +137,8 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt-items-wall { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #7d7065; margin: 8px 0 2px; }
 .kt-line { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; padding: 3px 4px; border-radius: 4px; cursor: pointer; }
 .kt-line em { font-style: normal; color: #7d7065; font-size: 0.78rem; }
+.kt-line > span:last-child { text-align: right; white-space: nowrap; }
+.kt-line-h { display: block; font-size: 0.72rem; }
 .kt-line:hover, .kt-line.on { background: #fff8e6; }
 .kt-disclaimer { font-size: 0.85rem; color: #333; margin-top: 1rem; }
 
