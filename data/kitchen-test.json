@@ -161,6 +161,161 @@
   "source": "Novacucina 2026 list pp.70-107. Handle price is per handle, by front width (mm); grooves are per metre (minimum billable 2 m).",
   "models": [
    {
+    "id": "M805A",
+    "name": "M805A aluminium edge profile, full width",
+    "shape": "edge",
+    "finishes": [
+     "Aluminium, white painted",
+     "Aluminium, champagne",
+     "Microtec matt lacquer",
+     "Lacquer in door colour (metal / satin / vintage / matt metallic)"
+    ],
+    "table": [
+     [
+      150,
+      [
+       26,
+       26,
+       46,
+       95
+      ]
+     ],
+     [
+      300,
+      [
+       30,
+       30,
+       50,
+       98
+      ]
+     ],
+     [
+      400,
+      [
+       30,
+       30,
+       50,
+       98
+      ]
+     ],
+     [
+      450,
+      [
+       33,
+       33,
+       53,
+       100
+      ]
+     ],
+     [
+      500,
+      [
+       33,
+       33,
+       53,
+       100
+      ]
+     ],
+     [
+      600,
+      [
+       36,
+       36,
+       56,
+       114
+      ]
+     ],
+     [
+      750,
+      [
+       42,
+       42,
+       62,
+       136
+      ]
+     ],
+     [
+      900,
+      [
+       42,
+       42,
+       62,
+       158
+      ]
+     ],
+     [
+      1050,
+      [
+       47,
+       47,
+       67,
+       180
+      ]
+     ],
+     [
+      1200,
+      [
+       53,
+       53,
+       73,
+       203
+      ]
+     ]
+    ],
+    "lenMm": 596.5,
+    "page": 71,
+    "note": "Priced as the full-width version on base and wall fronts; full-height vertical version on tall doors. Sistema 2.2 Line only",
+    "tallMinCm": 139,
+    "tallTable": [
+     [
+      1990,
+      [
+       74,
+       74,
+       134,
+       326
+      ]
+     ],
+     [
+      2180,
+      [
+       74,
+       74,
+       134,
+       350
+      ]
+     ],
+     [
+      2350,
+      [
+       74,
+       74,
+       134,
+       371
+      ]
+     ],
+     [
+      2590,
+      [
+       74,
+       74,
+       134,
+       401
+      ]
+     ],
+     [
+      2710,
+      [
+       74,
+       74,
+       134,
+       416
+      ]
+     ]
+    ],
+    "img": "assets/handles/M805A.jpg"
+   },
+   {
     "id": "M805B",
     "name": "M805B aluminium edge profile, 150 mm",
     "shape": "edge",
@@ -184,11 +339,7 @@
     "lenMm": 150,
     "page": 72,
     "note": "Always 150 mm wide, centred on the top edge",
-    "side": {
-     "t": "edge",
-     "h": 22,
-     "d": 19
-    }
+    "img": "assets/handles/M805B.jpg"
    },
    {
     "id": "M992",
@@ -300,11 +451,7 @@
     "lenMm": 597,
     "page": 76,
     "note": "Runs the full width of the front",
-    "side": {
-     "t": "edge",
-     "h": 30,
-     "d": 22
-    }
+    "img": "assets/handles/M992.jpg"
    },
    {
     "id": "M30",
@@ -416,11 +563,7 @@
     "lenMm": 596.5,
     "page": 77,
     "note": "Runs the full width of the front",
-    "side": {
-     "t": "edge30",
-     "h": 30,
-     "d": 22
-    }
+    "img": "assets/handles/M30.jpg"
    },
    {
     "id": "M101",
@@ -512,11 +655,7 @@
     "lenMm": 597,
     "page": 78,
     "note": "Base units only, always horizontal, with K01 bases. 45° end surcharge €30 not included",
-    "side": {
-     "t": "edge",
-     "h": 30,
-     "d": 22
-    }
+    "img": "assets/handles/M101.jpg"
    },
    {
     "id": "M1136",
@@ -536,11 +675,7 @@
     "lenMm": 202,
     "page": 81,
     "note": "One size for every front",
-    "side": {
-     "t": "bar",
-     "P": 35,
-     "T": 9.5
-    }
+    "img": "assets/handles/M1136.jpg"
    },
    {
     "id": "M1138",
@@ -624,11 +759,7 @@
     ],
     "lenMm": 201,
     "page": 82,
-    "side": {
-     "t": "bar",
-     "P": 28,
-     "T": 9
-    }
+    "img": "assets/handles/M1138.jpg"
    },
    {
     "id": "M1135",
@@ -701,11 +832,7 @@
     ],
     "lenMm": 266,
     "page": 83,
-    "side": {
-     "t": "bar",
-     "P": 32,
-     "T": 10
-    }
+    "img": "assets/handles/M1135.jpg"
    },
    {
     "id": "M140",
@@ -778,11 +905,7 @@
     ],
     "lenMm": 494,
     "page": 84,
-    "side": {
-     "t": "bar",
-     "P": 30,
-     "T": 10.5
-    }
+    "img": "assets/handles/M140.jpg"
    },
    {
     "id": "M875",
@@ -850,11 +973,7 @@
     "lenMm": 384,
     "page": 85,
     "note": "No 15 cm size; the 30 cm size is used",
-    "side": {
-     "t": "bar",
-     "P": 22,
-     "T": 10.5
-    }
+    "img": "assets/handles/M875.jpg"
    },
    {
     "id": "M1151",
@@ -934,11 +1053,7 @@
     "lenMm": 300,
     "page": 87,
     "note": "Listed up to 90 cm fronts; wider fronts use the 90 cm size",
-    "side": {
-     "t": "bar",
-     "P": 30,
-     "T": 10
-    }
+    "img": "assets/handles/M1151.jpg"
    },
    {
     "id": "M1139",
@@ -1022,11 +1137,7 @@
     ],
     "lenMm": 482,
     "page": 89,
-    "side": {
-     "t": "bar",
-     "P": 25,
-     "T": 12
-    }
+    "img": "assets/handles/M1139.jpg"
    },
    {
     "id": "M1142",
@@ -1099,37 +1210,38 @@
     ],
     "lenMm": 482,
     "page": 90,
-    "side": {
-     "t": "bar",
-     "P": 20,
-     "T": 12
-    }
+    "img": "assets/handles/M1142.jpg"
    },
    {
     "id": "M1143",
-    "name": "M1143 handle",
+    "name": "M1143 tall-door handle, 1248 mm",
     "shape": "bar",
     "finishes": [
      "Scratched nickel",
-     "Black lacquer"
+     "Black lacquer",
+     "Lacquer in door colour: metal",
+     "Lacquer in door colour: satin",
+     "Lacquer in door colour: matt metallic",
+     "Lacquer in door colour: vintage"
     ],
     "table": [
      [
-      1200,
+      2590,
       [
-       30,
-       30
+       138,
+       295,
+       295,
+       295,
+       295,
+       295
       ]
      ]
     ],
-    "lenMm": 224,
+    "lenMm": 1248,
     "page": 91,
-    "note": "One size. The list also offers lacquer in door colour, but its price is not readable in the text copy",
-    "side": {
-     "t": "bar",
-     "P": 30,
-     "T": 12
-    }
+    "note": "Tall units only (vertical). Other fronts are not priced with this handle",
+    "tallOnly": true,
+    "img": "assets/handles/M1143.jpg"
    },
    {
     "id": "M1152",
@@ -1151,11 +1263,7 @@
     "lenMm": 128,
     "page": 95,
     "note": "One size for every front",
-    "side": {
-     "t": "knob",
-     "P": 27,
-     "T": 9
-    }
+    "img": "assets/handles/M1152.jpg"
    },
    {
     "id": "M1153",
@@ -1185,11 +1293,7 @@
     "lenMm": 120,
     "page": 95,
     "note": "One size for every front",
-    "side": {
-     "t": "bar",
-     "P": 35,
-     "T": 10
-    }
+    "img": "assets/handles/M1153.jpg"
    },
    {
     "id": "M113",
@@ -1327,11 +1431,7 @@
     "lenMm": 597,
     "page": 96,
     "note": "Runs the full width of the front",
-    "side": {
-     "t": "edge",
-     "h": 27,
-     "d": 24
-    }
+    "img": "assets/handles/M113.jpg"
    },
    {
     "id": "M450",
@@ -1363,11 +1463,7 @@
     "lenMm": 182,
     "page": 98,
     "note": "Set into the door (MK1 Doga)",
-    "side": {
-     "t": "inset",
-     "w": 11,
-     "dd": 9
-    }
+    "img": "assets/handles/M450.jpg"
    },
    {
     "id": "M550",
@@ -1411,11 +1507,7 @@
     "lenMm": 182,
     "page": 99,
     "note": "54 mm on fronts up to 30 cm, 182 mm on wider fronts",
-    "side": {
-     "t": "inset",
-     "w": 16,
-     "dd": 14
-    }
+    "img": "assets/handles/M550.jpg"
    },
    {
     "id": "M953",
@@ -1435,11 +1527,7 @@
     "lenMm": 85,
     "page": 101,
     "note": "One size for every front",
-    "side": {
-     "t": "bar",
-     "P": 23,
-     "T": 10
-    }
+    "img": "assets/handles/M953.jpg"
    },
    {
     "id": "M389",
@@ -1460,11 +1548,7 @@
     "page": 93,
     "note": "Tall units only (vertical). Other fronts are not priced with this handle",
     "tallOnly": true,
-    "side": {
-     "t": "bar",
-     "P": 25,
-     "T": 8
-    }
+    "img": "assets/handles/M389.jpg"
    },
    {
     "id": "M1149",
@@ -1506,11 +1590,7 @@
     "page": 94,
     "note": "Tall units only (vertical), priced by door height. Other fronts are not priced with this handle",
     "tallOnly": true,
-    "side": {
-     "t": "bar",
-     "P": 30,
-     "T": 12
-    }
+    "img": "assets/handles/M1149.jpg"
    },
    {
     "id": "M804",
@@ -1541,12 +1621,7 @@
       ]
      ]
     ],
-    "side": {
-     "t": "recess",
-     "h": 40,
-     "w": 28,
-     "lip": 12
-    }
+    "img": "assets/handles/M804.jpg"
    }
   ],
   "grooveFinishes": [
