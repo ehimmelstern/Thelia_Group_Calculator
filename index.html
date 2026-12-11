@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>Calculator</title>
   <link rel="stylesheet" href="styles.css" >
-  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-17b" >
+  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-18d" >
 </head>
 
 <body>
@@ -1427,6 +1427,52 @@
             <select id="kt-level"></select>
             <p class="kt-hint" id="kt-level-pl"></p>
             <p class="kt-hint kt-ref-link"><a href="assets/reference/novacucina-2026-finishes-pp8-49.pdf" target="_blank" rel="noopener">See the colours (PDF)</a>: swatches for every door finish (Novacucina 2026 list, pp. 8–49).</p>
+            <h4 class="kt-sub">Handles &amp; plinth</h4>
+            <label for="kt-style" class="kt-dim-label">Handles or groove?</label>
+            <select id="kt-style">
+              <option value="handles">Handles</option>
+              <option value="profiles">Groove (gola)</option>
+            </select>
+            <div id="kt-handle-row" style="display:none">
+              <div id="kt-handle-grid" class="kt-hgrid" role="group" aria-label="Handle model"></div>
+              <p id="kt-handle-info" class="kt-hint"></p>
+              <span class="kt-plinth"><select id="kt-handle-fin" aria-label="Handle finish"></select></span>
+            </div>
+            <div id="kt-groove-row" style="display:none">
+              <span class="kt-plinth"><select id="kt-groove-type" aria-label="Groove type"><option value="classic">Classic groove</option><option value="flat">Flat groove</option></select>
+              <select id="kt-groove-fin" aria-label="Groove finish"></select></span>
+            </div>
+            <div id="kt-plinth-row" style="display:none">
+              <label for="kt-plinth-fin" class="kt-dim-label">Plinth finish</label>
+              <span class="kt-plinth"><select id="kt-plinth-fin"></select></span>
+              <span class="kt-hint">Plinth height: 10 cm. Length is worked out from every base, tall and on-feet unit on the plan.</span>
+            </div>
+            <h4 class="kt-sub">Countertop &amp; backsplash</h4>
+            <label for="kt-counter" class="kt-dim-label">Countertop</label>
+            <select id="kt-counter">
+              <option value="none">Not included</option>
+              <option value="fenix">Fenix</option>
+              <option value="glass">Glass Matte</option>
+              <option value="granite">Granite</option>
+              <option value="quartz">Quartz</option>
+              <option value="laminate">Laminate</option>
+              <option value="porcelain">Porcelain</option>
+              <option value="stainless">Stainless Steel</option>
+            </select>
+            <label for="kt-splash" class="kt-dim-label">Backsplash</label>
+            <div class="kt-inline">
+              <select id="kt-splash">
+                <option value="none">Not included</option>
+                <option value="fenix">Fenix</option>
+                <option value="glass">Glass Matte</option>
+                <option value="granite">Granite</option>
+                <option value="quartz">Quartz</option>
+                <option value="laminate">Laminate</option>
+                <option value="porcelain">Porcelain</option>
+                <option value="stainless">Stainless Steel</option>
+              </select>
+              <span class="kt-ftin"><input type="number" id="kt-splash-h" min="0" max="60" step="1"><em>in high</em></span>
+            </div>
           </div>
           <div class="kt-panel kt-import" id="kt-import">
             <h3>Start from a drawing <span class="kt-beta">beta</span></h3>
@@ -1482,53 +1528,6 @@
       <aside class="kt-right">
         <div id="kt-sel-anchor"></div>
         <div class="kt-selection" id="kt-selection"></div>
-        <div class="kt-panel">
-        <h3>Handles &amp; plinth</h3>
-        <label for="kt-style" class="kt-dim-label">Handles or groove?</label>
-        <select id="kt-style">
-          <option value="handles">Handles</option>
-          <option value="profiles">Groove (gola)</option>
-        </select>
-        <div id="kt-handle-row" style="display:none">
-          <div id="kt-handle-grid" class="kt-hgrid" role="group" aria-label="Handle model"></div>
-          <p id="kt-handle-info" class="kt-hint"></p>
-          <span class="kt-plinth"><select id="kt-handle-fin" aria-label="Handle finish"></select></span>
-        </div>
-        <div id="kt-groove-row" style="display:none">
-          <span class="kt-plinth"><select id="kt-groove-type" aria-label="Groove type"><option value="classic">Classic groove</option><option value="flat">Flat groove</option></select>
-          <select id="kt-groove-fin" aria-label="Groove finish"></select></span>
-        </div>
-        <div id="kt-plinth-row" style="display:none">
-          <label for="kt-plinth-fin" class="kt-dim-label">Plinth finish</label>
-          <span class="kt-plinth"><select id="kt-plinth-fin"></select></span>
-          <span class="kt-hint">Plinth height: 10 cm. Length is worked out from every base, tall and on-feet unit on the plan.</span>
-        </div>
-        <label for="kt-counter" class="kt-dim-label">Countertop</label>
-        <select id="kt-counter">
-          <option value="none">Not included</option>
-          <option value="fenix">Fenix</option>
-          <option value="glass">Glass Matte</option>
-          <option value="granite">Granite</option>
-          <option value="quartz">Quartz</option>
-          <option value="laminate">Laminate</option>
-          <option value="porcelain">Porcelain</option>
-          <option value="stainless">Stainless Steel</option>
-        </select>
-        <label for="kt-splash" class="kt-dim-label">Backsplash</label>
-        <div class="kt-inline">
-          <select id="kt-splash">
-            <option value="none">Not included</option>
-            <option value="fenix">Fenix</option>
-            <option value="glass">Glass Matte</option>
-            <option value="granite">Granite</option>
-            <option value="quartz">Quartz</option>
-            <option value="laminate">Laminate</option>
-            <option value="porcelain">Porcelain</option>
-            <option value="stainless">Stainless Steel</option>
-          </select>
-          <span class="kt-ftin"><input type="number" id="kt-splash-h" min="0" max="60" step="1"><em>in high</em></span>
-        </div>
-      </div>
 
       </aside>
     </div>
@@ -1578,7 +1577,7 @@
  
 <script src="script.js?v=2026-12-10b"></script> <!-- ✅ Place this last -->
 <script src="kitchen-elevation.js?v=2026-12-17a"></script> <!-- Kitchen (test): read an elevation drawing -->
-<script src="kitchen-test.js?v=2026-12-17b"></script> <!-- Kitchen (test) planner; loads after script.js -->    
+<script src="kitchen-test.js?v=2026-12-18d"></script> <!-- Kitchen (test) planner; loads after script.js -->    
 </body>
 </html>
     

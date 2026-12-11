@@ -144,7 +144,7 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 
 @media (max-width: 1200px) {
   .kt-toprow { grid-template-columns: 270px minmax(0, 1fr); }
-  .kt-right { grid-column: 1 / -1; position: static; max-height: none; display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .kt-right { grid-column: 1 / -1; position: static; max-height: none; display: grid; grid-template-columns: 1fr; align-items: start; }
   .kt-summary { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 900px) { .kt-summary, .kt-right { grid-template-columns: 1fr; } }
@@ -275,6 +275,8 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 
 /* lighting */
 .kt-led-row { display: flex; flex-direction: column; gap: 3px; }
+.kt-sp-btns { display: flex; gap: 6px; }
+.kt-sp-btns button { flex: 1; }
 #kt-sel-led { align-self: flex-start; padding: 6px 12px; border: 1px solid #e0a800; background: #fff8d6; border-radius: 6px; cursor: pointer; font-weight: 600; }
 #kt-sel-led.kt-led-on { background: #fff; border-color: #c9bfb4; font-weight: 500; }
 
@@ -289,4 +291,10 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt-selection.kt-sel-float label { justify-content: space-between; }
 .kt-selection.kt-sel-float select { max-width: 190px; }
 .kt-finish-panel select { width: 100%; }
+.kt-finish-panel .kt-sub { margin: 16px 0 2px; padding-top: 10px; border-top: 1px solid #eee3d3; font-size: 0.95rem; color: #463930; }
+.kt-finish-panel .kt-inline select { width: auto; }
+.kt .kt-finish-panel .kt-hgrid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.kt-finish-panel > select, .kt-finish-panel #kt-level-q, .kt-finish-panel .kt-plinth, .kt-finish-panel .kt-inline { max-width: 560px; }
 @media print { .kt-selection.kt-sel-float { display: none !important; } }
+.kt .kt-selection .kt-sel-sp { padding: 6px 8px; border: 1px solid #1f8a9c; background: #e3f3f6; color: #0d4f5c; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
+.kt .kt-selection .kt-sel-sp.kt-led-on { background: #fff; border-color: #c9bfb4; color: #463930; font-weight: 500; }
