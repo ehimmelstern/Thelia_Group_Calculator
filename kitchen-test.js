@@ -895,7 +895,7 @@
     const host = $('kt-elevations');
     const avail = Math.max(320, (host.clientWidth || 800) - 8);
     const maxLen = Math.max(...activeWalls().map(wallLength), 48);
-    scale = Math.max(1.2, Math.min(5, avail / (maxLen + 26)));
+    scale = Math.max(1.2, Math.min(5, avail / (maxLen + 54))); // + side padding and the height labels on the right
   }
 
   function renderElevations() {
@@ -907,7 +907,7 @@
     const html = [];
     walls.forEach(w => {
       const L = wallLength(w);
-      const padL = 6, padR = 6 + fs * 5.2; // room on the right for the height dimensions
+      const padL = 6, padR = 6 + fs * 8.5; // room on the right for the heights
       const Y = y => H - y;
       const items = state.items.filter(it => it.wall === w && itemDef(it));
       const zones = cornerZones(w);
@@ -987,17 +987,19 @@
       }
       s.push(dimLine(0, L, dimY, `${w === 'island' ? 'Island' : 'Wall'} ${ftinFull(L)}`, fs * 0.8));
       // heights, on the right: a chain floor → base top → wall-unit bottom → wall-unit top / tall top, then the ceiling
-      if (floorItems.length) {
+      {
         const cabs = floorItems.map(it => itemDef(it)).filter(d => d.heightIn > 0);
         const low = cabs.filter(d => d.bottomIn === 0), high = cabs.filter(d => d.bottomIn > 0);
         const baseTop = low.filter(d => top(d) < 50).map(top), tallTop = low.filter(d => top(d) >= 50).map(top);
         const pts = [0, baseTop.length ? Math.max(...baseTop) : null, high.length ? Math.min(...high.map(d => d.bottomIn)) : null,
           high.length ? Math.max(...high.map(top)) : null, tallTop.length ? Math.max(...tallTop) : null]
-          .filter(v => v !== null).map(r1).sort((p, q) => p - q).filter((v, i, a) => i === 0 || v - a[i - 1] > 0.4);
-        const x1 = L + fs * 1.6;
-        for (let i = 1; i < pts.length; i++) s.push(vDim(x1, pts[i - 1], pts[i], inch(pts[i] - pts[i - 1]), fs * 0.72, Y));
+          .filter(v => v !== null).map(r1).filter(v => v < H - 0.4).concat([r1(H)]).sort((p, q) => p - q).filter((v, i, a) => i === 0 || v - a[i - 1] > 0.4);
+        // Elia: show the total height from the floor at each point, not the length of each segment.
+        const x1 = L + fs * 1.2, top_ = pts[pts.length - 1], tf = fs * 0.72;
+        s.push(`<g class="kt-dim-line kt-dim-v"><line x1="${x1}" y1="${Y(0)}" x2="${x1}" y2="${Y(top_)}" stroke="#7d7065" stroke-width="0.35"/>`
+          + pts.map(v => `<line x1="${x1 - 1.5}" y1="${Y(v)}" x2="${x1 + 1.5}" y2="${Y(v)}" stroke="#7d7065" stroke-width="0.35"/>`
+            + (v > 0 ? `<text x="${x1 + 2}" y="${Y(v) + tf * (v >= r1(H) ? 1.1 : 0.35)}" class="kt-svg-dim" style="font-size:${tf}px">${v >= r1(H) ? 'Ceiling ' : ''}${inch(v)}</text>` : '')).join('') + '</g>');
       }
-      s.push(vDim(L + fs * 3.9, 0, H, `Ceiling ${ftinFull(H)}`, fs * 0.8, Y));
       const padB = dimY - H + fs * 1.2;
       s.push('<g class="kt-preview"></g>');
       const vbW = L + padL + padR, vbH = H + padB;
