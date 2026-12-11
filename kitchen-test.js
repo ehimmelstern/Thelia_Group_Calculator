@@ -497,10 +497,13 @@
         ['L', 'R'].forEach(side => {
           if (covered(side)) return;
           // Against a side wall: a side panel there too, so doors and drawers clear the wall.
-          const atWall = w !== 'island' && (side === 'L' ? a < 0.6 : b > L - 0.6);
+          // At a wall, or within 15 cm of it: the filler (2-15 cm, one price) closes the gap.
+          const gapIn = side === 'L' ? a : L - b;
+          const inGap = others.some(o => o.uid !== it.uid && o.lo < hi - 0.8 && o.hi > lo + 0.8 && (side === 'L' ? o.b <= a + 0.05 && o.b > 0.05 : o.a >= b - 0.05 && o.a < L - 0.05));
+          const atWall = w !== 'island' && gapIn < 15 / 2.54 + 0.05 && !inGap;
           // Against a wall: a 2 cm filler (with its side panel), as on Thelia's orders (LRB82 / MRBM2).
           const fl = atWall ? wallFiller(d) : null;
-          if (fl) { out.push({ it, d, side, atWall, filler: fl, hCm: d.heightCm, dCm: Math.round(d.depthIn * 2.54) }); return; }
+          if (fl) { out.push({ it, d, side, atWall, filler: fl, gapIn: Math.max(0, gapIn), hCm: d.heightCm, dCm: Math.round(d.depthIn * 2.54) }); return; }
           // Floor units: a 22 mm Smart panel down to the floor (over the plinth), a little deeper than the cabinet.
           const SW = catalog.specialWorks, floor = d.bottomIn === 0 && d.toeIn != null && !!catalog.smartPanels && !!SW;
           if (floor) out.push({ it, d, side, atWall, smart: true, hCm: Math.round(d.heightIn * 2.54), dCm: Math.round(d.depthIn * 2.54) + (SW.endPanelExtraDepthCm || 0) });
@@ -739,6 +742,9 @@
       case 'hood':
         front(x, b, w, h);
         s.push(`<path d="M ${x + w * 0.12} ${Y(b)} L ${x + w * 0.88} ${Y(b)} L ${x + w * 0.8} ${Y(b - 3)} L ${x + w * 0.2} ${Y(b - 3)} Z" fill="${COLORS.appliance}" stroke="${COLORS.applianceDark}" stroke-width="0.3"/>`); break;
+      case 'applspace':
+        rect(x + 0.3, b, w - 0.6, h, '#f4f1ec', `stroke="${COLORS.applianceDark}" stroke-width="0.4" stroke-dasharray="2 1.2"`);
+        break;
       case 'range':
         rect(x + 0.3, b, w - 0.6, h, COLORS.appliance, `stroke="${COLORS.applianceDark}" stroke-width="0.4" rx="0.5"`);
         rect(x + 2.5, b + 6, w - 5, h - 16, '#2a2e33', 'rx="0.8"');
@@ -863,10 +869,11 @@
       });
       // exposed sides that get a side panel
       if (catalog && catalog.panels) exposedSides([w]).forEach(x => {
-        const sx = x.atWall ? (x.side === 'L' ? x.it.x : x.it.x + x.d.widthIn - 0.9) : x.side === 'L' ? x.it.x - 0.9 : x.it.x + x.d.widthIn;
+        const fw = x.filler && x.gapIn > 0.9 ? x.gapIn : 0.9; // a filler fills the gap to the wall
+        const sx = x.filler && x.gapIn > 0.9 ? (x.side === 'L' ? 0 : x.it.x + x.d.widthIn) : x.atWall ? (x.side === 'L' ? x.it.x : x.it.x + x.d.widthIn - 0.9) : x.side === 'L' ? x.it.x - 0.9 : x.it.x + x.d.widthIn;
         const ph = x.smart ? x.d.heightIn : x.d.heightIn - (x.d.toeIn || 0);
-        const tip = x.filler ? `Against the wall: 2 cm filler ${x.filler.code} with side panel` : x.smart ? `Exposed side: 22 mm Smart panel to the floor, ${x.dCm} × ${x.hCm} cm` : `${x.atWall ? 'Against the wall: side panel so doors and drawers clear the wall' : 'Exposed side: side panel'}, ${x.hCm} × ${x.dCm} cm`;
-        s.push(`<rect x="${sx}" y="${Y(top(x.d))}" width="0.9" height="${ph}" fill="${x.filler ? '#9b8b7e' : '#c8a24a'}" opacity="0.85"><title>${esc(tip)} added</title></rect>`);
+        const tip = x.filler ? `At the wall: ${Math.max(2, Math.round(x.gapIn * 2.54))} cm filler ${x.filler.code} with side panel` : x.smart ? `Exposed side: 22 mm Smart panel to the floor, ${x.dCm} × ${x.hCm} cm` : `${x.atWall ? 'Against the wall: side panel so doors and drawers clear the wall' : 'Exposed side: side panel'}, ${x.hCm} × ${x.dCm} cm`;
+        s.push(`<rect x="${sx}" y="${Y(top(x.d))}" width="${fw}" height="${ph}" fill="${x.filler ? '#9b8b7e' : '#c8a24a'}" opacity="0.85"><title>${esc(tip)} added</title></rect>`);
       });
       // dimensions: each cabinet (base/tall row, then wall-unit row), the full run, then the wall
       const floorItems = items.filter(it => itemDef(it).category !== 'room');
@@ -1102,7 +1109,7 @@
     if (missing) rows.push(sub('<b class="kt-bad">Handles: not selected yet</b>', '<button type="button" class="kt-link" data-goto-handles="1">Choose a handle</button>'));
     if (T.euro.wallDeduct) rows.push(sub('Wall units without groove', `−${money(u(T.euro.wallDeduct), sym)}`));
     if (T.sides.length) { const nf = T.sides.filter(x => x.filler).length, nw = T.sides.filter(x => x.atWall && !x.filler).length, ne = T.sides.length - nw - nf;
-      rows.push(sub(`Side panels (${[ne ? `${ne} exposed` : '', nw ? `${nw} against a wall` : '', nf ? `${nf} × 2 cm filler at a wall` : ''].filter(Boolean).join(', ')})`, money(u(T.euro.sidePanels), sym))); }
+      rows.push(sub(`Side panels (${[ne ? `${ne} exposed` : '', nw ? `${nw} against a wall` : '', nf ? `${nf} filler${nf > 1 ? 's' : ''} at a wall` : ''].filter(Boolean).join(', ')})`, money(u(T.euro.sidePanels), sym))); }
     if (T.led.n) {
       rows.push(sub(`LED lighting (${T.led.n} SKY_B strip${T.led.n > 1 ? 's' : ''}, ${(T.led.mm / 1000).toFixed(2)} m)`, money(u(T.euro.ledEur), sym)));
       rows.push(sub(`LED power: ${T.led.power.list.map(x => `${x.n} × ${x.code}`).join(', ')}`, money(u(T.euro.power), sym)));
@@ -1786,6 +1793,7 @@
     state.items = []; state.selected = null;
     const notes = plan.notes.slice();
     let placed = 0;
+    const rowEnd = {};
     // Tall and base units first, then wall units, so the floor row keeps the drawn positions.
     const order = p => { const d = byId[p.id]; return d.bottomIn > 0 ? 1 : 0; };
     plan.place.filter(p => byId[p.id]).sort((a, b) => order(a) - order(b) || a.xIn - b.xIn).forEach(p => {
@@ -1803,11 +1811,28 @@
       if (p.bottom != null && p.bottom > 0 && isLiftable(d) && Math.abs(p.bottom / 2.54 - d.bottomIn) > 0.5) it.y = r1(p.bottom / 2.54);
       d = itemDef(it);
       if (!allowedOn(d, p.wall)) { notes.push(`${p.wallName}: ${d.code} can't go on the island, left out.`); return; }
-      const pos = placeOnWall(p.wall, d, Math.max(0, p.xIn), null, false);
+      // Keep the drawn order: a unit starts no earlier than the end of the one before it in its row.
+      const rows = isPanel(d) || d.category === 'room' ? [] : p.row === 'tall' ? ['floor', 'up'] : p.row === 'base' ? ['floor'] : p.row ? ['up'] : d.bottomIn > 0 ? ['up'] : top(d) > 60 ? ['floor', 'up'] : ['floor'];
+      const prev = rows.flatMap(r => rowEnd[p.wall + r] || []);
+      const touching = prev.filter(q => Math.abs(q.de - p.xIn) < 1); // drawn right against the unit before it: keep it that way
+      const after = touching.length ? Math.max(...touching.map(q => q.b)) : Math.max(0, p.xIn, ...prev.filter(q => q.a < p.xIn - 0.05).map(q => q.b));
+      let pos = placeOnWall(p.wall, d, after, null, false);
+      // No room at the drawn spot: make it narrower to fit (width reduction), as Thelia does, if it keeps at least half its width.
+      if (pos && (Math.abs(pos.x - after) > 2 || !pos.fits) && canReduce(byId[d.id] || d)) {
+        const next = Math.min(wallLength(p.wall), ...blockers(p.wall, d, null).filter(k => k.a >= after - 0.05).map(k => k.a));
+        const room = r1(next - after);
+        if (room < d.widthIn - 0.05 && room >= byId[d.id].widthIn * 0.5) {
+          it.rw = room; d = itemDef(it);
+          const p2 = placeOnWall(p.wall, d, after, null, false);
+          if (p2 && Math.abs(p2.x - after) < 0.1) { pos = p2; notes.push(`${p.wallName}: ${d.code} reduced to ${d.widthCm} cm to fit the drawn space (special work).`); }
+          else { delete it.rw; d = itemDef(it); }
+        }
+      }
       if (!pos) { notes.push(`${p.wallName}: no room left for ${d.code}, left out.`); return; }
       if (!pos.fits) notes.push(`${p.wallName}: ${d.code} does not fit and runs past the end of the wall. Move or remove it.`);
-      else if (Math.abs(pos.x - p.xIn) > 2) notes.push(`${p.wallName}: ${d.code} moved ${inch(Math.abs(pos.x - p.xIn))} to fit next to its neighbours.`);
+      else if (!touching.length && Math.abs(pos.x - p.xIn) > 2) notes.push(`${p.wallName}: ${d.code} moved ${inch(Math.abs(pos.x - p.xIn))} to fit next to its neighbours.`);
       it.x = pos.x; state.items.push(it);
+      rows.forEach(r => { (rowEnd[p.wall + r] = rowEnd[p.wall + r] || []).push({ a: p.xIn, b: pos.x + d.widthIn, de: p.xIn + (p.drawnW || d.widthCm) / 2.54 }); });
       placed++;
     });
     state.activeWall = activeWalls()[0] === 'w2' && activeWalls().includes('w1') ? 'w1' : activeWalls()[0];

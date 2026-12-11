@@ -15,7 +15,7 @@
 
   const TYPES = ['base', 'drawers', 'sink', 'cooktop', 'oven_under', 'range', 'dishwasher', 'fridge',
     'tall_pantry', 'tall_oven', 'tall_oven_micro', 'wall', 'wall_lift', 'hood', 'corner_base', 'tall_corner',
-    'filler', 'end_panel', 'top_panel', 'open_shelf', 'window', 'door', 'gap'];
+    'filler', 'end_panel', 'top_panel', 'appliance_space', 'open_shelf', 'window', 'door', 'gap'];
   const ROWS = ['base', 'wall', 'tall', 'top'];
 
   const num = { type: 'number' };
@@ -45,6 +45,7 @@
             row: { type: 'string', enum: ROWS },
             type: { type: 'string', enum: TYPES },
             doors: intOrNull,
+            sized: { type: 'string', enum: ['written', 'estimated'] },
             x: num,
             width: num,
             height: numOrNull,
@@ -68,7 +69,8 @@
     '4. Unit callouts: some drawings put a number on every unit and panel (circled numbers, 1, 2, 3...). Then report exactly one item per numbered callout, put the number in callout, and do not report any unit that has no number of its own. Material or finish tags (codes such as WD-4, APP-1, PS-1, LAM-1, PL-2) are NOT unit callouts: there, find the units from the door and drawer outlines and the dimensions, and use callout null.',
     '4b. Architect drawings may show several elevations, a floor plan and a legend on one sheet, often in feet-and-inches. Read only the kitchen elevations; use the plan only to tell which walls meet at corners. A panelled appliance (fridge, freezer, dishwasher with a cabinet-style front) is still an appliance: tags like APP, REF, FRZ or DW mark them.',
     '5. Count doors from the vertical split lines inside the unit outline: one leaf = 1 door, a centre split = 2 doors. Put the count in doors (null for drawers, appliances, panels).',
-    '6. Empty wall areas, splashbacks and countertops produce no item.',
+    '6. Empty wall areas, splashbacks and countertops produce no item. But a space marked EMPTY, W/D, washer, dryer or similar under or between cabinets is an appliance_space.',
+    '7. Sketches with only an overall dimension: measure each unit against that overall dimension (proportionally) and set sized "estimated". Set sized "written" only when the unit\'s own width is written on the drawing.',
     '',
     'FOR EACH WALL ELEVATION (and the island, if one is drawn), report:',
     '- label: the wall name used in the drawing, or "Elevation 1", "Elevation 2"...',
@@ -84,7 +86,7 @@
     '- type, one of:',
     '  base (door base), drawers (drawer base), sink (base under the sink: taps or a sink drawn above it), cooktop (base under a hob), oven_under (built-in oven in a base, hob above),',
     '  range (freestanding range or cooker), dishwasher (integrated dishwasher: a base-row front that is one plain panel with no drawer or door split, usually next to the sink, often 450 or 600/610 mm wide, often with a dishwasher symbol or the letters DW),',
-    '  fridge, tall_pantry, tall_oven, tall_oven_micro, corner_base, tall_corner,',
+    '  fridge, appliance_space (washer, dryer, stacked washer-dryer or a freestanding appliance: an open space with no cabinet), tall_pantry, tall_oven, tall_oven_micro, corner_base, tall_corner,',
     '  wall (wall cabinet with doors), wall_lift (flap / lift-up wall cabinet), hood (a wall cabinet above the cooktop, oven or range: it has the hood built in),',
     '  top_panel (any panel, filler or bulkhead in the top row above the wall units or tall units; report each one with its own width, height and bottom),',
     '  filler (narrow filler strip in the base or wall row), end_panel (side panel at the end of a run or beside a tall unit),',
@@ -171,7 +173,7 @@
 
   // ---------------------------------------------------------------- layout -> catalog cabinets
   // For each drawn type: catalog category, preferred kinds (best first), standard depth.
-  function spec(type, wCm, doors) {
+  function spec(type, wCm, doors, deep) {
     const narrow = doors ? doors === 1 : wCm <= 50;
     switch (type) {
       case 'base': return { cat: 'base', kinds: narrow ? ['door1', 'door2'] : ['door2', 'door1'], depth: '57/61' };
@@ -186,8 +188,9 @@
       case 'tall_pantry': return { cat: 'tall', kinds: wCm <= 60 ? ['tall1', 'tall2', 'pantry'] : ['tall2w', 'tall1'], depth: '57/61' };
       case 'tall_oven': return { cat: 'tallapp', kinds: ['ovencol', 'ovencol1'], depth: '57/61' };
       case 'tall_oven_micro': return { cat: 'tallapp', kinds: ['ovenmicro1', 'ovencol'], depth: '57/61' };
-      case 'wall': return { cat: 'wall', kinds: narrow ? ['wdoor1', 'wdoor2'] : ['wdoor2', 'wdoor1'], depth: '34' };
-      case 'wall_lift': return { cat: 'wall', kinds: ['wlift', 'wlift2', 'wdoor2'], depth: '34' };
+      case 'wall': return { cat: 'wall', kinds: narrow ? ['wdoor1', 'wdoor2'] : ['wdoor2', 'wdoor1'], depth: deep ? '67' : '34' };
+      case 'wall_lift': return { cat: 'wall', kinds: ['wlift', 'wlift2', 'wdoor2'], depth: deep ? '67' : '34' };
+      case 'appliance_space': return { cat: 'space', kinds: ['applspace'], depth: null, only: 'SPACE-APPL', free: true };
       case 'hood': return { cat: 'wallhood', kinds: doors === 1 ? ['hood', 'hood2', 'hoodlift'] : doors === 2 ? ['hood2', 'hood', 'hoodlift'] : ['hood', 'hood2', 'hoodlift'], depth: '34' };
       case 'top_panel': return { cat: 'panel', kinds: ['panel'], depth: null, only: 'PANEL', free: true };
       case 'corner_base': return { cat: 'corner', kinds: ['corner', 'lcorner'], depth: '57/61' };
@@ -199,15 +202,18 @@
       default: return null;
     }
   }
+  // Reduce to the drawn width only when that width is written on the drawing; a width measured from a
+  // sketch snaps to the nearest list width instead (the leftover becomes a filler at the wall).
+  const isReducible = (el, s) => !!s && !s.free && el.sized !== 'estimated' && !['fridge', 'filler', 'dishwasher', 'range', 'end_panel', 'appliance_space'].includes(el.type);
   const PLINTH_CM = 10;
   // Overall height of a catalog unit as it would be drawn (floor units stand on the plinth).
   const drawnH = d => d.heightCm + (d.mount === 'floor' && d.prices ? PLINTH_CM : 0);
   const DEFAULT_H = { base: 89, drawers: 89, sink: 89, cooktop: 89, oven_under: 89, dishwasher: 89, corner_base: 89, tall_pantry: 228, tall_oven: 228, tall_oven_micro: 228, fridge: 228, tall_corner: 228, wall: 79, wall_lift: 60, hood: 60 };
 
   function pickItem(items, el, wCm, hCm, bottomCm) {
-    const s = spec(el.type, wCm, el.doors);
+    const s = spec(el.type, wCm, el.doors, el.deep);
     if (!s) return null;
-    s.reducible = !s.free && !['fridge', 'filler', 'dishwasher', 'range', 'end_panel'].includes(el.type);
+    s.reducible = isReducible(el, s);
     const cats = [].concat(s.cat);
     let pool = items.filter(d => cats.includes(d.category) && s.kinds.includes(d.kind) && (!s.only || d.id === s.only));
     if (el.type === 'filler') {
@@ -221,7 +227,8 @@
       // Novacucina makes a cabinet narrower to order (width reduction), never wider: take the next list width up
       // and reduce it. A narrower unit would leave a gap, so it is a last resort.
       const diff = d.widthCm - wCm;
-      let score = s.reducible ? (diff >= -0.5 ? diff * 0.8 : 60 - diff * 3) : Math.abs(diff) * 2;
+      // A width measured from a sketch: nearest list width, leaning narrower so the run still fits (a filler closes the gap).
+      let score = s.reducible ? (diff >= -0.5 ? diff * 0.8 : 60 - diff * 3) : el.sized === 'estimated' && !s.free ? (diff > 0 ? diff * 2.5 : -diff * 1.5) : Math.abs(diff) * 2;
       score += s.kinds.indexOf(d.kind) * (el.doors ? 15 : 6);
       if (s.avoid && s.avoid.test(d.id)) score += 3;
       if (s.depth && d.depth !== s.depth) score += 20;
@@ -263,6 +270,12 @@
     walls.forEach(w => {
       const its = w.items || [];
       its.forEach(el => { if (el.type === 'hood') { el.type = 'wall'; } });
+      // Wall units over a washer/dryer or fridge are the 67 cm deep ones (as on Thelia's laundry and fridge orders).
+      const tallApp = its.filter(el => ['appliance_space', 'fridge'].includes(el.type));
+      its.forEach(el => {
+        if (!['wall', 'wall_lift'].includes(el.type)) return;
+        if (tallApp.some(c => Math.min(el.x + el.width, c.x + c.width) - Math.max(el.x, c.x) >= 0.5 * Math.min(el.width, c.width))) el.deep = true;
+      });
       const cook = its.filter(el => ['cooktop', 'range', 'oven_under'].includes(el.type));
       its.forEach(el => {
         if (!['wall', 'wall_lift'].includes(el.type)) return;
@@ -322,14 +335,14 @@
         const wCm = toCm(el.width), hCm = el.height != null ? toCm(el.height) : null, bCm = el.bottom != null ? toCm(el.bottom) : null;
         const d = pickItem(items, el, wCm, hCm, bCm);
         if (!d) { notes.push(`${name}: no catalog match for the ${el.type.replace(/_/g, ' ')} at ${fmt(toCm(el.x))}, left out.`); return; }
-        const reducible = spec(el.type, wCm, el.doors).free !== true && !['fridge', 'filler', 'dishwasher', 'range', 'end_panel'].includes(el.type);
+        const reducible = isReducible(el, spec(el.type, wCm, el.doors, el.deep));
         if (reducible && d.widthCm > wCm + 0.5) notes.push(`${name}: ${d.code} (${fmt(d.widthCm)}) reduced to the drawn ${fmt(wCm)} (special work).`);
         else if (Math.abs(d.widthCm - wCm) > 1.5 && !['shelf', 'room', 'space', 'panel'].includes(d.category))
           notes.push(`${name}: ${fmt(wCm)} ${el.type.replace(/_/g, ' ')} drawn, closest list size is ${fmt(d.widthCm)} (${d.code}).`);
         if (wallId === 'island' && (d.mount !== 'floor' || drawnH(d) > 102 || d.category === 'corner' || d.category === 'space')) {
           notes.push(`${name}: ${d.code} can't go on the island in the planner, left out.`); return;
         }
-        place.push({ id: d.id, wall: wallId, xIn: toIn(el.x), label: el.label || null, drawnW: wCm, drawnH: hCm, bottom: bCm, usedW: d.widthCm, wallName: name, reduce: reducible, hoodPrep: !!el.hoodPrep });
+        place.push({ id: d.id, wall: wallId, xIn: toIn(el.x), label: el.label || null, drawnW: wCm, drawnH: hCm, bottom: bCm, usedW: d.widthCm, wallName: name, row: el.row || null, reduce: reducible, hoodPrep: !!el.hoodPrep });
       });
     }
     if (skipped.top) notes.push(`${skipped.top} top panel${skipped.top === 1 ? '' : 's'} above the wall units placed as custom panels at the drawn size.`);
