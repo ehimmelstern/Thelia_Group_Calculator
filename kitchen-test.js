@@ -488,6 +488,7 @@
   }
   // Exposed cabinet sides: the end of a run, or a side that a neighbour only partly covers (a tall unit next to a base
   // or wall unit). A side against the room wall or fully covered by a neighbour is not exposed.
+  const SIDE_PANEL_COLOR = '#1f8a9c'; // finished side panels: teal on the drawings, so they stand out from cabinets and selection
   const NO_SIDE_PANEL = ['room', 'filler', 'endpanel', 'sideboard', 'living', 'space', 'panel', 'shelf'];
   // Catalog filler (2-15 cm, priced as one) that matches a cabinet's height, mount and depth.
   function wallFiller(d) {
@@ -511,8 +512,17 @@
         const lo = d.bottomIn, hi = top(d), a = it.x, b = it.x + d.widthIn;
         const covered = edge => others.some(o => o.uid !== it.uid && Math.abs((edge === 'L' ? o.b : o.a) - (edge === 'L' ? a : b)) < 0.6 && o.lo <= lo + 0.8 && o.hi >= hi - 0.8);
         ['L', 'R'].forEach(side => {
-          if (covered(side)) return;
-          if (niches.some(n => Math.abs((side === 'L' ? n.b : n.a) - (side === 'L' ? a : b)) < 0.6)) return; // the niche's Smart panel covers it
+          // Per-cabinet choice (Selected box): it.sp.L / it.sp.R === true adds a finished side panel, false removes it.
+          const pref = it.sp && it.sp[side];
+          if (pref === false) return;
+          if (covered(side) || niches.some(n => Math.abs((side === 'L' ? n.b : n.a) - (side === 'L' ? a : b)) < 0.6)) { // the niche's Smart panel covers it
+            if (pref !== true) return;
+            // Added by hand on a covered side: a finished side panel between the two units.
+            const SW = catalog.specialWorks, floor = d.bottomIn === 0 && d.toeIn != null && !!catalog.smartPanels && !!SW;
+            out.push(floor ? { it, d, side, manual: true, smart: true, hCm: Math.round(d.heightIn * 2.54), dCm: Math.round(d.depthIn * 2.54) + (SW.endPanelExtraDepthCm || 0) }
+              : { it, d, side, manual: true, hCm: d.heightCm, dCm: Math.round(d.depthIn * 2.54) });
+            return;
+          }
           // Against a side wall: a side panel there too, so doors and drawers clear the wall.
           // At a wall, or within 15 cm of it: the filler (2-15 cm, one price) closes the gap.
           const gapIn = side === 'L' ? a : L - b;
@@ -925,14 +935,14 @@
       // exposed sides that get a side panel
       if (catalog && catalog.panels) exposedSides([w]).forEach(x => {
         const fw = x.filler && x.gapIn > 0.9 ? x.gapIn : 0.9; // a filler fills the gap to the wall
-        const sx = x.filler && x.gapIn > 0.9 ? (x.side === 'L' ? 0 : x.it.x + x.d.widthIn) : x.atWall ? (x.side === 'L' ? x.it.x : x.it.x + x.d.widthIn - 0.9) : x.side === 'L' ? x.it.x - 0.9 : x.it.x + x.d.widthIn;
+        const sx = x.filler && x.gapIn > 0.9 ? (x.side === 'L' ? 0 : x.it.x + x.d.widthIn) : x.atWall || x.manual ? (x.side === 'L' ? x.it.x : x.it.x + x.d.widthIn - 0.9) : x.side === 'L' ? x.it.x - 0.9 : x.it.x + x.d.widthIn;
         const ph = x.smart ? x.d.heightIn : x.d.heightIn - (x.d.toeIn || 0);
-        const tip = x.filler ? `At the wall: ${Math.max(2, Math.round(x.gapIn * 2.54))} cm filler ${codeOf(x.filler)} with side panel` : x.smart ? `Exposed side: 22 mm Smart panel to the floor, ${x.dCm} × ${x.hCm} cm` : `${x.atWall ? 'Against the wall: side panel so doors and drawers clear the wall' : 'Exposed side: side panel'}, ${x.hCm} × ${x.dCm} cm`;
-        s.push(`<rect x="${sx}" y="${Y(top(x.d))}" width="${fw}" height="${ph}" fill="${x.filler ? '#9b8b7e' : '#c8a24a'}" opacity="0.85"><title>${esc(tip)} added</title></rect>`);
+        const tip = x.manual ? `Finished side panel (added by hand), ${x.hCm} × ${x.dCm} cm` : x.filler ? `At the wall: ${Math.max(2, Math.round(x.gapIn * 2.54))} cm filler ${codeOf(x.filler)} with side panel` : x.smart ? `Exposed side: 22 mm Smart panel to the floor, ${x.dCm} × ${x.hCm} cm` : `${x.atWall ? 'Against the wall: side panel so doors and drawers clear the wall' : 'Exposed side: side panel'}, ${x.hCm} × ${x.dCm} cm`;
+        s.push(`<rect x="${sx}" y="${Y(top(x.d))}" width="${fw}" height="${ph}" class="kt-sidepanel${x.filler ? ' kt-sp-filler' : ''}" fill="${x.filler ? '#8a7a6e' : SIDE_PANEL_COLOR}" stroke="${x.filler ? '#5e5249' : '#0d4f5c'}" stroke-width="0.25"><title>${esc(tip)} added</title></rect>`);
       });
       if (catalog) nichePanels([w]).forEach(x => {
         const tip = x.kind === 'side' ? `Washer/dryer niche: full-height 22 mm Smart panel, ${x.wCm} × ${x.hCm} cm` : `Washer/dryer niche: Smart top panel, ${x.wCm} × ${x.hCm} cm`;
-        s.push(`<rect x="${x.x}" y="${Y(x.y + x.hIn)}" width="${x.wIn}" height="${x.hIn}" fill="#c8a24a" opacity="0.85"><title>${esc(tip)}</title></rect>`);
+        s.push(`<rect x="${x.x}" y="${Y(x.y + x.hIn)}" width="${x.wIn}" height="${x.hIn}" fill="${SIDE_PANEL_COLOR}" stroke="#0d4f5c" stroke-width="0.25"><title>${esc(tip)}</title></rect>`);
       });
       // dimensions: each cabinet (base/tall row, then wall-unit row), the full run, then the wall
       const floorItems = items.filter(it => itemDef(it).category !== 'room');
@@ -1167,8 +1177,8 @@
     if (state.style === 'handles' && T.unpricedFronts) rows.push(sub(`${T.unpricedFronts} non-tall fronts`, 'no handle priced (tall-only handle)'));
     if (missing) rows.push(sub('<b class="kt-bad">Handles: not selected yet</b>', '<button type="button" class="kt-link" data-goto-handles="1">Choose a handle</button>'));
     if (T.euro.wallDeduct) rows.push(sub('Wall units without groove', `−${money(u(T.euro.wallDeduct), sym)}`));
-    if (T.sides.length) { const nf = T.sides.filter(x => x.filler).length, nw = T.sides.filter(x => x.atWall && !x.filler).length, ne = T.sides.length - nw - nf;
-      rows.push(sub(`Side panels (${[ne ? `${ne} exposed` : '', nw ? `${nw} against a wall` : '', nf ? `${nf} filler${nf > 1 ? 's' : ''} at a wall` : ''].filter(Boolean).join(', ')})`, money(u(T.euro.sidePanels - T.nicheEur), sym))); }
+    if (T.sides.length) { const nf = T.sides.filter(x => x.filler).length, nw = T.sides.filter(x => x.atWall && !x.filler).length, nm = T.sides.filter(x => x.manual).length, ne = T.sides.length - nw - nf - nm;
+      rows.push(sub(`Side panels (${[ne ? `${ne} exposed` : '', nw ? `${nw} against a wall` : '', nf ? `${nf} filler${nf > 1 ? 's' : ''} at a wall` : '', nm ? `${nm} added by hand` : ''].filter(Boolean).join(', ')})`, money(u(T.euro.sidePanels - T.nicheEur), sym))); }
     if (T.niche.length) { const ns = T.niche.filter(x => x.kind === 'side').length, nt = T.niche.length - ns;
       rows.push(sub(`Washer/dryer niche: Smart panels (${[ns ? `${ns} full-height side${ns > 1 ? 's' : ''}` : '', nt ? `${nt} top` : ''].filter(Boolean).join(', ')}, ${catalog.specialWorks.nicheDepthCm} cm deep)`, money(u(T.nicheEur), sym))); }
     if (T.led.n) {
@@ -1236,6 +1246,7 @@
       <p class="kt-hint">${d.reducedFromCm ? `Reduced from the ${d.reducedFromCm} cm list width (${d.widthCm} cm), special work +€${specialWorks(it, d).parts[0].eur}.` : `List width ${d.widthCm} cm. A narrower width is made to order: +€${catalog.specialWorks.widthReduction}${/^drawers/.test(d.kind) ? ` + €${catalog.specialWorks.drawerReduction} per drawer` : ''}.`}</p>` : ''}
       ${canHood(d) && catalog.specialWorks ? `<label class="kt-check"><input type="checkbox" id="kt-sel-hood" ${it.hoodPrep ? 'checked' : ''}> Prepared for the client's own hood <span class="kt-muted">+€${catalog.specialWorks.clientHood}</span></label>` : ''}
       ${ledAllowed(d) ? `<div class="kt-led-row"><button type="button" id="kt-sel-led" class="${ledOn(it, d) ? 'kt-led-on' : ''}">${ledOn(it, d) ? '✕ Remove lighting' : '💡 Add lighting'}</button>${ledOn(it, d) ? `<span class="kt-muted">SKY_B LED ${r1(ledInfo(d).mm / 10)} cm: ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)}, power supply added in the summary${isUpper(d) && it.led !== true ? ' (standard on wall units)' : ''}</span>` : '<span class="kt-muted">SKY_B LED strip under this unit, €179/m</span>'}</div>` : ''}
+      ${sidePanelRow(it, d)}
       ${panelNote(it, d)}
       ${isLiftable(d) ? `<label>Bottom above floor <span class="kt-ftin"><input type="number" id="kt-sel-y" step="0.5" min="0" value="${r1(d.bottomIn)}"><em>in</em></span></label>
       <p class="kt-hint">Drag it up or down on the wall drawing too (Alt = no snapping).</p>` : ''}
@@ -1371,11 +1382,30 @@
   }
   // The selected-item box floats in the top-right corner whenever its own place in the right column is scrolled out of view.
   let floatSync = () => {};
+  // Finished side panel buttons in the Selected box, one per side (like Add lighting).
+  function sidePanelRow(it, d) {
+    if (!catalog || !catalog.panels || !d.prices || NO_SIDE_PANEL.includes(d.category) || d.matLabels) return '';
+    const have = exposedSides([it.wall]).filter(x => x.it === it);
+    const btn = (side, label) => {
+      const on = have.find(x => x.side === side);
+      return `<button type="button" class="kt-sel-sp${on ? ' kt-led-on' : ''}" data-sp="${side}">${on ? `✕ Remove ${label} panel` : `＋ ${label} side panel`}</button>`;
+    };
+    const desc = have.map(x => `${x.side === 'L' ? 'Left' : 'Right'}: ${x.manual ? 'added by hand' : x.filler ? 'filler at the wall' : x.atWall ? 'against the wall' : 'exposed side'}`).join(' · ');
+    return `<div class="kt-led-row"><span class="kt-dim-label" style="margin:4px 0 0">Finished side panels</span><div class="kt-sp-btns">${btn('L', 'left')}${btn('R', 'right')}</div><span class="kt-muted">${desc || 'None on this cabinet. Exposed ends get one automatically.'}</span></div>`;
+  }
   function initFloatingSelection() {
     const anchor = $('kt-sel-anchor'), box = $('kt-selection');
     if (!anchor || !box || !('IntersectionObserver' in window)) return;
     let out = false;
-    floatSync = () => box.classList.toggle('kt-sel-float', out && state.selected != null);
+    const spacer = document.createElement('div');
+    anchor.after(spacer);
+    floatSync = () => {
+      const on = out && state.selected != null;
+      // Keep the box's space while it floats, so the page layout (and the anchor) doesn't move.
+      if (on && !box.classList.contains('kt-sel-float')) spacer.style.height = box.offsetHeight + 'px';
+      if (!on) spacer.style.height = '';
+      box.classList.toggle('kt-sel-float', on);
+    };
     new IntersectionObserver(es => { out = !es[0].isIntersecting; floatSync(); }, { threshold: 0 }).observe(anchor);
   }
   function printQuote() {
@@ -1694,6 +1724,10 @@
     const selHost = $('kt-selection');
     selHost.addEventListener('click', e => {
       if (e.target.closest('#kt-sel-close')) { state.selected = null; renderAll(); return; }
+      const spb = e.target.closest('.kt-sel-sp');
+      if (spb) { const it = state.items.find(i => i.uid === state.selected); if (!it) return; const side = spb.dataset.sp;
+        const on = exposedSides([it.wall]).some(x => x.it === it && x.side === side);
+        pushHistory(); it.sp = Object.assign({}, it.sp, { [side]: !on }); renderAll(); return; }
       if (e.target.closest('#kt-sel-led')) { const it = state.items.find(i => i.uid === state.selected); if (!it) return; const d = itemDef(it); pushHistory(); it.led = ledOn(it, d) ? (isUpper(d) ? false : undefined) : (isUpper(d) ? undefined : true); renderAll(); return; }
       if (e.target.id === 'kt-sel-del') removeSelected();
       if (e.target.id === 'kt-sel-dup') {
@@ -1702,7 +1736,7 @@
         const pos = placeOnWall(it.wall, d, it.x + d.widthIn, null, false);
         if (!pos) { toast('No room for a copy on this wall.'); return; }
         pushHistory();
-        const n = { uid: uidCounter++, id: it.id, wall: it.wall, x: pos.x, level: it.level, finish: it.finish, color: it.color, handle: it.handle, handleFin: it.handleFin, led: it.led, tr: it.tr, dp: it.dp, w: it.w, h: it.h, y: it.y };
+        const n = { uid: uidCounter++, id: it.id, wall: it.wall, x: pos.x, level: it.level, finish: it.finish, color: it.color, handle: it.handle, handleFin: it.handleFin, led: it.led, sp: it.sp ? { ...it.sp } : undefined, tr: it.tr, dp: it.dp, w: it.w, h: it.h, y: it.y };
         state.items.push(n); state.selected = n.uid; renderAll();
       }
     });
