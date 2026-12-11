@@ -85,7 +85,8 @@
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (saved && Array.isArray(saved.items)) {
       state = Object.assign(defaults(), saved, { selected: null });
-      if (!saved.handlePicked) state.handle = ''; // older saved plans had a default handle: ask again
+      if (!saved.handlePicked) state.handle = '';
+      state.plinthH = 10; // plinth is always 10 cm // older saved plans had a default handle: ask again
       state.items.forEach(it => { uidCounter = Math.max(uidCounter, (it.uid || 0) + 1); });
     }
   } catch (e) { /* ignore a bad saved plan */ }
@@ -112,7 +113,22 @@
     const n = Math.round(v);
     return `${sym}${n.toLocaleString('en-US')}`;
   }
-  function itemDef(it) { return byId[it.id]; }
+  // Catalog entry for a placed item, with the item's own size / height-from-floor overrides applied.
+  function itemDef(it) {
+    const d = byId[it.id];
+    if (!d || (it.w == null && it.h == null && it.y == null)) return d;
+    return withOverrides(d, it.w, it.h, it.y);
+  }
+  function withOverrides(d, w, h, y) {
+    const o = Object.create(d);
+    if (w != null) { o.widthIn = +w; o.widthCm = r1(w * 2.54); }
+    if (h != null) { o.heightIn = +h; o.heightCm = r1(h * 2.54); }
+    if (y != null && isLiftable(d)) o.bottomIn = +y;
+    return o;
+  }
+  // Items that do not stand on the floor can be moved up and down; spaces, windows and doors can be resized.
+  const isLiftable = d => ['wall', 'window', 'stack', 'hung'].includes(d.mount);
+  const isResizable = d => d.category === 'space' || d.category === 'room';
   function activeWalls() {
     const lay = LAYOUTS.find(l => l.id === state.layout) || LAYOUTS[0];
     const ws = lay.walls.slice();
@@ -837,7 +853,7 @@
     if (state.heightFilter !== 'all' && String(d.heightCm) !== state.heightFilter) return false;
     const df = state.depthFilter;
     if (d.prices && df !== 'all') {
-      if (df === 'std' && d.depth !== ((d.mount === 'wall' || d.category === 'living') ? '34' : '57/61')) return false;
+      if (df === 'std' && d.depth !== (d.category === 'sideboard' ? '49' : (d.mount === 'wall' || d.category === 'living') ? '34' : '57/61')) return false;
       if (df !== 'std' && d.depth !== df) return false;
     }
     const q = f.q.trim().toLowerCase();
@@ -969,6 +985,10 @@
       <div class="kt-sel-name"><b>${esc(d.code)}</b> ${esc(d.name)}<br><span class="kt-muted">${d.widthCm} × ${d.heightCm} cm${d.prices ? `, depth ${esc(d.depth)}` : ''} (${r1(d.widthIn)}" W × ${r1(d.heightIn)}" H incl. plinth) · ${esc(WALLS[it.wall].name)}${d.page ? ` · list p. ${d.page}` : ''}${d.note ? ` · ${esc(d.note)}` : ''}</span></div>
       <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em></span></label>
       <label>Gap to right <span class="kt-muted">${inch(Math.max(0, L - it.x - d.widthIn))}</span></label>
+      ${isResizable(d) ? `<label>Width <span class="kt-ftin"><input type="number" id="kt-sel-w" step="0.5" min="6" value="${r1(d.widthIn)}"><em>in</em></span></label>
+      <label>Height <span class="kt-ftin"><input type="number" id="kt-sel-h" step="0.5" min="6" value="${r1(d.heightIn)}"><em>in</em></span></label>` : ''}
+      ${isLiftable(d) ? `<label>Bottom above floor <span class="kt-ftin"><input type="number" id="kt-sel-y" step="0.5" min="0" value="${r1(d.bottomIn)}"><em>in</em></span></label>
+      <p class="kt-hint">Drag it up or down on the wall drawing too (Alt = no snapping).</p>` : ''}
       ${d.prices ? `<label>Finish <select id="${d.matLabels ? 'kt-sel-finish' : 'kt-sel-level'}">${levels}</select></label>` : ''}
       ${d.prices ? '<a class="kt-ref-a" href="assets/reference/novacucina-2026-finishes-pp8-49.pdf" target="_blank" rel="noopener">Which price list is my finish?</a>' : ''}
       <div class="kt-sel-actions"><button type="button" id="kt-sel-dup">Duplicate</button>
@@ -1086,11 +1106,25 @@
       if (hit) raw = hit.t - Math.min(Math.max(drag.offset, 0), drag.d.widthIn);
     } else w = wallAt(e.clientX, e.clientY);
     if (!w) { dragPreview = drag.kind === 'move' ? { uid: drag.uid } : null; if (drag.ghost) drag.ghost.classList.remove('over'); renderPreview(); return; }
-    if (raw === undefined) { const p = svgPoint(elevSVG[w], e.clientX, e.clientY); if (!p) return; raw = p.x - drag.offset; }
-    const d = drag.d;
+    let d = drag.d, bottom = null;
+    if (raw === undefined) {
+      const p = svgPoint(elevSVG[w], e.clientX, e.clientY); if (!p) return; raw = p.x - drag.offset;
+      if (drag.kind === 'move' && isLiftable(d) && drag.offY != null) {
+        // vertical move: keep the grab point under the pointer, snap the top to the wall-unit line or back to the default height
+        const H = state.room.h, base = byId[d.id];
+        bottom = Math.max(0, Math.min(H - d.heightIn, (H - p.y) - drag.offY));
+        const wallTop = catalog.dimensions.wallTopCm / 2.54;
+        if (!e.altKey) {
+          if (Math.abs(bottom + d.heightIn - wallTop) < 2) bottom = wallTop - d.heightIn;
+          else if (Math.abs(bottom - base.bottomIn) < 2) bottom = base.bottomIn;
+        }
+        bottom = r1(bottom);
+        d = withOverrides(base, drag.it.w, drag.it.h, bottom);
+      }
+    }
     const ok = allowedOn(d, w);
     const pos = ok ? placeOnWall(w, d, raw, drag.uid, state.snap && !e.altKey) : null;
-    dragPreview = { wall: w, d, uid: drag.uid, x: pos ? pos.x : Math.max(0, raw), ok: !!pos && pos.fits, valid: !!pos };
+    dragPreview = { wall: w, d, uid: drag.uid, x: pos ? pos.x : Math.max(0, raw), ok: !!pos && pos.fits, valid: !!pos, bottom };
     if (drag.ghost) drag.ghost.classList.toggle('over', true);
     renderPreview();
   }
@@ -1120,6 +1154,7 @@
     if (it) {
       pushHistory();
       it.wall = pv.wall; it.x = pv.x; state.selected = it.uid; state.activeWall = pv.wall;
+      if (pv.bottom != null) it.y = Math.abs(pv.bottom - byId[it.id].bottomIn) < 0.05 ? undefined : pv.bottom;
       if (!pv.ok) toast('This cabinet runs past the end of the wall.');
     }
     renderAll();
@@ -1178,9 +1213,8 @@
     gt.addEventListener('change', () => { state.grooveType = gt.value; renderAll(); });
     gf.addEventListener('change', () => { state.grooveFin = +gf.value; renderAll(); });
     $('kt-style').addEventListener('change', fillHandleUI);
-    const pf = $('kt-plinth-fin'), ph = $('kt-plinth-h');
+    const pf = $('kt-plinth-fin');
     pf.addEventListener('change', () => { state.plinthFin = +pf.value; renderAll(); });
-    ph.addEventListener('change', () => { state.plinthH = +ph.value; onData(); });
     const sh = $('kt-splash-h'); sh.value = state.splashH;
     sh.addEventListener('input', () => { state.splashH = Math.max(0, parseFloat(sh.value) || 0); renderAll(); });
     const disc = $('kt-discount'); disc.value = state.discount || '';
@@ -1225,7 +1259,8 @@
         const it = state.items.find(i => i.uid === +g.dataset.uid); if (!it) return;
         const svg = g.ownerSVGElement; const p = svgPoint(svg, e.clientX, e.clientY);
         e.preventDefault();
-        startDrag(e, 'move', { uid: it.uid, d: itemDef(it), offset: p ? p.x - it.x : itemDef(it).widthIn / 2 });
+        const dd = itemDef(it);
+        startDrag(e, 'move', { uid: it.uid, it, d: dd, offset: p ? p.x - it.x : dd.widthIn / 2, offY: p ? (state.room.h - p.y) - dd.bottomIn : null });
         return;
       }
       const card = e.target.closest('.kt-wall');
@@ -1268,7 +1303,7 @@
         const pos = placeOnWall(it.wall, d, it.x + d.widthIn, null, false);
         if (!pos) { toast('No room for a copy on this wall.'); return; }
         pushHistory();
-        const n = { uid: uidCounter++, id: it.id, wall: it.wall, x: pos.x, level: it.level, finish: it.finish };
+        const n = { uid: uidCounter++, id: it.id, wall: it.wall, x: pos.x, level: it.level, finish: it.finish, w: it.w, h: it.h, y: it.y };
         state.items.push(n); state.selected = n.uid; renderAll();
       }
     });
@@ -1285,6 +1320,17 @@
     });
     selHost.addEventListener('change', e => {
       const it = state.items.find(i => i.uid === state.selected); if (!it) return;
+      if (['kt-sel-w', 'kt-sel-h', 'kt-sel-y'].includes(e.target.id)) {
+        const v = parseFloat(e.target.value); if (!(v >= 0)) { renderSelection(); return; }
+        const key = { 'kt-sel-w': 'w', 'kt-sel-h': 'h', 'kt-sel-y': 'y' }[e.target.id];
+        const old = it[key];
+        it[key] = key === 'y' ? v : Math.max(6, v);
+        const d = itemDef(it);
+        if (collides(it.x, d.widthIn, blockers(it.wall, d, it.uid)) || top(d) > state.room.h + 0.05) {
+          it[key] = old; toast('That size or height overlaps another item or the ceiling.'); renderSelection(); return;
+        }
+        it[key] = old; pushHistory(); it[key] = key === 'y' ? v : Math.max(6, v); renderAll(); return;
+      }
       if (e.target.id === 'kt-sel-finish') { pushHistory(); it.finish = e.target.value; renderAll(); }
       if (e.target.id === 'kt-sel-level') { pushHistory(); it.level = e.target.value === '' ? undefined : +e.target.value; renderAll(); }
       if (e.target.id === 'kt-sel-x') {
@@ -1372,10 +1418,10 @@
     });
     state.items = state.items.filter(it => byId[it.id]);
     fillHandleUI();
-    const pf = $('kt-plinth-fin'), ph = $('kt-plinth-h'), prow = $('kt-plinth-row');
+    const pf = $('kt-plinth-fin'), prow = $('kt-plinth-row');
     if (catalog.plinth) {
       if (pf.options.length !== catalog.plinth.finishes.length) pf.innerHTML = catalog.plinth.finishes.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
-      pf.value = state.plinthFin; ph.value = state.plinthH; prow.style.display = '';
+      pf.value = state.plinthFin; prow.style.display = '';
     } else prow.style.display = 'none';
     $('kt-placeholder-note').style.display = catalog.placeholder ? '' : 'none';
     $('kt-source-note').style.display = catalog.placeholder ? 'none' : '';
