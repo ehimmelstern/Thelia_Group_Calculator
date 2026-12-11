@@ -10,8 +10,16 @@
   display: grid; grid-template-columns: 270px minmax(0, 1fr) 320px; gap: 14px;
   max-width: 1600px; width: 98%; margin: 1.5rem auto 3rem; align-items: start;
 }
-.kt-left, .kt-summary { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; }
-.kt-left { display: flex; flex-direction: column; gap: 12px; }
+.kt-left, .kt-right { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; }
+.kt-left, .kt-right { display: flex; flex-direction: column; gap: 12px; }
+.kt-right > .kt-panel { flex-shrink: 0; }
+/* full-width estimate under everything */
+.kt-summary { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(280px, 1.1fr) minmax(240px, 1fr) minmax(260px, 1.2fr); gap: 18px; align-items: start; }
+.kt-summary .kt-size-card, .kt-summary .kt-items { margin-top: 0; }
+.kt-summary .kt-items { max-height: 520px; overflow-y: auto; }
+/* settings row now holds only the room panel */
+.kt-settings { align-items: start; grid-template-columns: 1fr !important; }
+.kt-settings .kt-layouts { max-width: 560px; }
 .kt-panel, .kt-card, .kt-summary {
   background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 14px 16px; color: #463930;
   box-shadow: 0 4px 12px rgba(0,0,0,0.04);
@@ -132,11 +140,13 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 
 @media (max-width: 1200px) {
   .kt-layout { grid-template-columns: 270px minmax(0, 1fr); }
-  .kt-summary { grid-column: 1 / -1; position: static; max-height: none; }
+  .kt-right { grid-column: 1 / -1; position: static; max-height: none; display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .kt-summary { grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 900px) { .kt-summary, .kt-right { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
   .kt-layout { grid-template-columns: 1fr; }
-  .kt-left { position: static; max-height: none; }
+  .kt-left, .kt-right { position: static; max-height: none; }
 }
 
 /* price-by-finish table in the selection bar */
@@ -162,3 +172,18 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt .kt-himg { display: flex; align-items: center; justify-content: center; width: 100%; height: 78px; background: #fff; border-radius: 4px; overflow: hidden; }
 .kt .kt-himg img { max-width: 100%; max-height: 78px; object-fit: contain; display: block; }
 .kt .kt-hcard em { font-style: normal; font-size: 0.66rem; color: #7d7065; text-align: center; line-height: 1.1; }
+
+/* selected-cabinet box in the right column */
+.kt-right .kt-selection { flex-direction: column; align-items: stretch; gap: 8px; }
+.kt-right .kt-selection label { justify-content: space-between; }
+.kt-right .kt-selection select { max-width: 190px; }
+.kt-sel-actions { display: flex; gap: 8px; }
+.kt-sel-empty { display: block !important; background: #faf8f5; border: 1px dashed #d6cec4; border-radius: 10px; padding: 10px 12px; color: #7d7065; font-size: 0.88rem; }
+.kt-right .kt-ptable tr { display: grid; grid-template-columns: repeat(3, 1fr); }
+.kt-right .kt-ptable-mat tr { grid-template-columns: repeat(2, 1fr); }
+/* labels and dimensions in the drawings */
+.kt-svg-desc { fill: #463930; font-weight: 600; paint-order: stroke; stroke: #f6f1ea; stroke-width: 0.6px; stroke-linejoin: round; }
+.kt-right .kt-sel-name { flex: none; }
+.kt-dim-cab text { fill: #7d7065; }
+.kt-fp-item { cursor: grab; touch-action: none; }
+.kt-fp-svg { touch-action: none; user-select: none; }

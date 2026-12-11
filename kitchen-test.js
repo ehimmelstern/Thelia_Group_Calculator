@@ -527,14 +527,43 @@
     }
     // labels
     const fs = opts.fs;
-    if (w >= fs * 2.2 && d.category !== 'room') {
-      const ly = d.bottomIn === 0 ? Math.min(b + h - fs * 1.4, b + toe + fs * 2.6) : b + h / 2;
-      s.push(`<text x="${x + w / 2}" y="${Y(ly)}" class="kt-svg-w" text-anchor="middle" style="font-size:${fs}px">${r1(w)}"</text>`);
-      if (h > fs * 4) s.push(`<text x="${x + w / 2}" y="${Y(ly) + fs * 1.05}" class="kt-svg-code" text-anchor="middle" style="font-size:${fs * 0.72}px">${esc(d.code)}</text>`);
+    if (d.category !== 'room' && w >= 4) {
+      // Short description of the cabinet (e.g. "Hob base, 1 door"), wrapped to fit the cabinet width.
+      const lines = labelLines(shortName(d), w, h, fs);
+      if (lines) {
+        const lh = lines.f * 1.15, mid = b + toe + (h - toe) / 2;
+        const y0 = Y(mid) - (lines.t.length - 1) * lh / 2 + lines.f * 0.35;
+        const bw = Math.min(w - 1, Math.max(...lines.t.map(t => t.length)) * lines.f * 0.55 + 1.6), bh = lines.t.length * lh + lines.f * 0.3;
+        s.push(`<rect x="${x + w / 2 - bw / 2}" y="${y0 - lines.f * 0.95}" width="${bw}" height="${bh}" rx="${lines.f * 0.3}" fill="#fbf8f3" fill-opacity="0.92"/>`);
+        s.push(`<text class="kt-svg-desc" text-anchor="middle" style="font-size:${lines.f}px;stroke-width:${r1(lines.f * 0.45)}px">${lines.t.map((t, i) => `<tspan x="${x + w / 2}" y="${y0 + i * lh}">${esc(t)}</tspan>`).join('')}</text>`);
+      }
     } else if (d.category === 'room') {
       s.push(`<text x="${x + w / 2}" y="${Y(b + h / 2)}" class="kt-svg-code" text-anchor="middle" style="font-size:${fs * 0.8}px">${d.kind === 'door' ? 'Door' : 'Window'}</text>`);
     }
     return s.join('');
+  }
+
+  // Cabinet description for the drawings: the list name without the bracketed notes.
+  function shortName(d) {
+    return String(d.name || d.code).replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  }
+  // Wrap a label into lines that fit width w (inches); shrink the font down to 55% before giving up.
+  function labelLines(text, w, h, fs) {
+    const words = text.split(' ');
+    for (let f = fs * 0.78; f >= fs * 0.42; f *= 0.88) {
+      const maxCh = Math.floor((w - 1.5) / (f * 0.52));
+      if (maxCh < 3) continue;
+      const out = []; let cur = '';
+      let ok = true;
+      words.forEach(wd => {
+        if (wd.length > maxCh) ok = false;
+        const nxt = cur ? `${cur} ${wd}` : wd;
+        if (nxt.length <= maxCh) cur = nxt; else { out.push(cur); cur = wd; }
+      });
+      if (cur) out.push(cur);
+      if (ok && out.length * f * 1.15 <= h - 3 && out.length <= 5) return { t: out, f };
+    }
+    return null;
   }
 
   // ---------------------------------------------------------------- plan rendering
@@ -558,8 +587,7 @@
     const html = [];
     walls.forEach(w => {
       const L = wallLength(w);
-      const padL = 6, padR = 6, padT = 6, padB = 16;
-      const vbW = L + padL + padR, vbH = H + padT + padB;
+      const padL = 6, padR = 6;
       const Y = y => H - y;
       const items = state.items.filter(it => it.wall === w && itemDef(it));
       const zones = cornerZones(w);
@@ -596,15 +624,30 @@
         if (sel || bad) s.push(`<rect x="${it.x - 0.4}" y="${Y(top(d)) - 0.4}" width="${d.widthIn + 0.8}" height="${d.heightIn + 0.8}" fill="none" stroke="${bad ? COLORS.bad : COLORS.select}" stroke-width="${sel ? 1.1 : 0.8}" ${bad && !sel ? 'stroke-dasharray="2 1"' : ''}/>`);
         s.push('</g>');
       });
-      // dimension: used run + wall length
+      // dimensions: each cabinet (base/tall row, then wall-unit row), the full run, then the wall
       const floorItems = items.filter(it => itemDef(it).category !== 'room');
-      const dimY = H + 5;
+      const rowGap = fs * 2.1;
+      let dimY = H + 4;
+      const cabRow = list => {
+        list.slice().sort((p, q) => p.x - q.x).forEach(it => {
+          const wd = itemDef(it).widthIn;
+          s.push(dimLine(it.x, it.x + wd, dimY, wd >= fs * 2.6 ? `${r1(wd)}"` : '', fs * 0.72, true));
+        });
+        dimY += rowGap;
+      };
+      const lowRow = floorItems.filter(it => itemDef(it).bottomIn === 0);
+      const highRow = floorItems.filter(it => itemDef(it).bottomIn > 0);
+      if (lowRow.length) cabRow(lowRow);
+      if (highRow.length) cabRow(highRow);
       if (floorItems.length) {
         const a = Math.min(...floorItems.map(it => it.x)), b = Math.max(...floorItems.map(it => it.x + itemDef(it).widthIn));
-        s.push(dimLine(a, b, dimY, `${inch(b - a)} (${ftin(b - a)}) cabinets`, fs * 0.8));
+        s.push(dimLine(a, b, dimY, `Cabinet run ${inch(b - a)} (${ftin(b - a)})`, fs * 0.8));
+        dimY += rowGap;
       }
-      s.push(dimLine(0, L, dimY + fs * 2.2, `${inch(L)} (${ftin(L)}) ${w === 'island' ? 'island' : 'wall'}`, fs * 0.8));
+      s.push(dimLine(0, L, dimY, `${w === 'island' ? 'Island' : 'Wall'} ${inch(L)} (${ftin(L)})`, fs * 0.8));
+      const padB = dimY - H + fs * 1.2;
       s.push('<g class="kt-preview"></g>');
+      const vbW = L + padL + padR, vbH = H + padB;
 
       const used = floorItems.length ? r1(Math.max(...floorItems.map(it => it.x + itemDef(it).widthIn))) : 0;
       html.push(`<div class="kt-card kt-wall${state.activeWall === w ? ' kt-active' : ''}" data-wall="${w}">
@@ -623,14 +666,40 @@
     walls.forEach(w => { elevSVG[w] = host.querySelector(`svg[data-wall="${w}"]`); });
   }
   function rect2(s, x, y, w, h, fill) { s.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`); }
-  function dimLine(a, b, y, label, fs) {
-    return `<g class="kt-dim-line"><line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="#7d7065" stroke-width="0.35"/>
+  function dimLine(a, b, y, label, fs, light) {
+    return `<g class="kt-dim-line${light ? ' kt-dim-cab' : ''}"><line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="#7d7065" stroke-width="0.35"/>
       <line x1="${a}" y1="${y - 1.5}" x2="${a}" y2="${y + 1.5}" stroke="#7d7065" stroke-width="0.35"/>
       <line x1="${b}" y1="${y - 1.5}" x2="${b}" y2="${y + 1.5}" stroke="#7d7065" stroke-width="0.35"/>
       <text x="${(a + b) / 2}" y="${y - 0.8}" text-anchor="middle" class="kt-svg-dim" style="font-size:${fs}px">${label}</text></g>`;
   }
 
+  // Floor plan: which wall a point (room inches) is nearest to, and where along that wall it falls.
+  function fpWallAt(px, py) {
+    const W = state.room.w, D = state.room.d;
+    const opts = [];
+    activeWalls().forEach(w => {
+      if (w === 'w1') opts.push([w, Math.abs(py), px]);
+      if (w === 'w4') opts.push([w, Math.abs(D - py), W - px]);
+      if (w === 'w2') opts.push([w, Math.abs(px), D - py]);
+      if (w === 'w3') opts.push([w, Math.abs(W - px), py]);
+      if (w === 'island') {
+        const ix = (W - state.island.len) / 2, iy = D / 2 - ISLAND_DEPTH_IN / 2;
+        const dx = Math.max(ix - px, 0, px - ix - state.island.len), dy = Math.max(iy - py, 0, py - iy - ISLAND_DEPTH_IN);
+        opts.push([w, Math.hypot(dx, dy) - 6, px - ix]);
+      }
+    });
+    opts.sort((a, b) => a[1] - b[1]);
+    return opts.length ? { wall: opts[0][0], t: opts[0][2] } : null;
+  }
+  function renderFpPreview() {
+    const g = $('kt-floorplan').querySelector('.kt-fp-preview'); if (!g) return;
+    if (!dragPreview || !dragPreview.wall) { g.innerHTML = ''; return; }
+    const f = footprint({ id: dragPreview.d.id, wall: dragPreview.wall, x: dragPreview.x });
+    const col = dragPreview.ok ? '#2e8b57' : COLORS.bad;
+    g.innerHTML = `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${col}" fill-opacity="0.25" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+  }
   function renderPreview() {
+    renderFpPreview();
     Object.keys(elevSVG).forEach(w => {
       const svg = elevSVG[w]; if (!svg) return;
       const g = svg.querySelector('.kt-preview'); if (!g) return;
@@ -668,6 +737,8 @@
       else if (d.bottomIn > 0) { fill = 'none'; stroke = '#7d7065'; extra = 'stroke-dasharray="3 2"'; }
       else if (d.rate === 'none' || d.category === 'space') fill = COLORS.appliance;
       const sel = state.selected === it.uid;
+      const moving = dragPreview && dragPreview.uid === it.uid && dragPreview.wall;
+      if (moving) extra += ' opacity="0.3"';
       s.push(`<rect class="kt-fp-item" data-uid="${it.uid}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${fill}" stroke="${sel ? COLORS.select : stroke}" stroke-width="${sel ? 2 : 0.7}" ${extra}/>`);
     });
     if (state.island.on) {
@@ -681,7 +752,8 @@
     lab(-fs * 0.9, D / 2, `${WALLS.w2.name} · ${ftin(D)}`, -90);
     lab(W + fs * 0.9, D / 2, `${WALLS.w3.name} · ${ftin(D)}`, 90);
     lab(W / 2, D + fs * 1.5, `${WALLS.w4.name}`);
-    host.innerHTML = `<svg viewBox="${-pad} ${-pad} ${W + 2 * pad} ${D + 2 * pad}" width="${(W + 2 * pad) * sc}" height="${(D + 2 * pad) * sc}" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>`;
+    s.push('<g class="kt-fp-preview"></g>');
+    host.innerHTML = `<svg class="kt-fp-svg" viewBox="${-pad} ${-pad} ${W + 2 * pad} ${D + 2 * pad}" width="${(W + 2 * pad) * sc}" height="${(D + 2 * pad) * sc}" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>`;
 
     // overall footprint
     const cabs = placed.filter(it => isCabinet(itemDef(it)) && it.wall !== 'island');
@@ -818,7 +890,8 @@
   function renderSelection() {
     const host = $('kt-selection');
     const it = state.items.find(i => i.uid === state.selected);
-    if (!it || !itemDef(it)) { host.innerHTML = ''; host.style.display = 'none'; return; }
+    if (!it || !itemDef(it)) { host.className = 'kt-selection kt-sel-empty'; host.innerHTML = 'Click a cabinet on the floor plan or a wall drawing to see its details, finish and price here.'; return; }
+    host.className = 'kt-selection';
     const d = itemDef(it);
     const L = wallLength(it.wall);
     const levels = d.matLabels
@@ -830,8 +903,8 @@
       <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em></span></label>
       <label>Gap to right <span class="kt-muted">${inch(Math.max(0, L - it.x - d.widthIn))}</span></label>
       ${d.prices ? `<label>${d.matLabels ? 'Material' : 'Finish'} <select id="kt-sel-level">${levels}</select></label>` : ''}
-      <button type="button" id="kt-sel-dup">Duplicate</button>
-      <button type="button" id="kt-sel-del" class="kt-danger">Remove</button>
+      <div class="kt-sel-actions"><button type="button" id="kt-sel-dup">Duplicate</button>
+      <button type="button" id="kt-sel-del" class="kt-danger">Remove</button></div>
       ${d.prices ? priceTable(d, priceIndex(it, d)) : ''}`;
   }
 
@@ -930,11 +1003,17 @@
     }
     e.preventDefault();
     if (drag.ghost) { drag.ghost.style.left = `${e.clientX + 12}px`; drag.ghost.style.top = `${e.clientY + 12}px`; }
-    const w = wallAt(e.clientX, e.clientY);
+    let w, raw;
+    if (drag.kind === 'fp') {
+      const svg = $('kt-floorplan').querySelector('svg');
+      const p = svg && svgPoint(svg, e.clientX, e.clientY);
+      const hit = p && fpWallAt(p.x, p.y);
+      w = hit ? hit.wall : null;
+      if (hit) raw = hit.t - Math.min(Math.max(drag.offset, 0), drag.d.widthIn);
+    } else w = wallAt(e.clientX, e.clientY);
     if (!w) { dragPreview = drag.kind === 'move' ? { uid: drag.uid } : null; if (drag.ghost) drag.ghost.classList.remove('over'); renderPreview(); return; }
-    const p = svgPoint(elevSVG[w], e.clientX, e.clientY); if (!p) return;
+    if (raw === undefined) { const p = svgPoint(elevSVG[w], e.clientX, e.clientY); if (!p) return; raw = p.x - drag.offset; }
     const d = drag.d;
-    const raw = p.x - drag.offset;
     const ok = allowedOn(d, w);
     const pos = ok ? placeOnWall(w, d, raw, drag.uid, state.snap && !e.altKey) : null;
     dragPreview = { wall: w, d, uid: drag.uid, x: pos ? pos.x : Math.max(0, raw), ok: !!pos && pos.fits, valid: !!pos };
@@ -1085,9 +1164,17 @@
     };
     $('kt-elevations').addEventListener('click', activate);
     $('kt-floorplan').addEventListener('click', e => {
-      const fi = e.target.closest('.kt-fp-item');
-      if (fi) { const it = state.items.find(i => i.uid === +fi.dataset.uid); if (it) { state.selected = it.uid; state.activeWall = it.wall; renderAll(); } return; }
+      if (e.target.closest('.kt-fp-item')) return; // handled by the drag code (click = select)
       activate(e);
+    });
+    // floor plan: drag cabinets along a wall or onto another wall
+    $('kt-floorplan').addEventListener('pointerdown', e => {
+      const fi = e.target.closest('.kt-fp-item'); if (!fi) return;
+      const it = state.items.find(i => i.uid === +fi.dataset.uid); if (!it) return;
+      const svg = fi.ownerSVGElement; const p = svgPoint(svg, e.clientX, e.clientY);
+      const hit = p && fpWallAt(p.x, p.y);
+      e.preventDefault();
+      startDrag(e, 'fp', { uid: it.uid, d: itemDef(it), offset: hit && hit.wall === it.wall ? hit.t - it.x : itemDef(it).widthIn / 2 });
     });
     $('kt-items').addEventListener('click', e => {
       const l = e.target.closest('[data-uid]'); if (!l) return;
