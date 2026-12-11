@@ -305,10 +305,18 @@
   const colorBy = k => k ? FCOLORS().find(c => c.k === k) : null;
   const colorName = c => c ? `${c.c ? c.c + ' ' : ''}${c.n} (${c.g})` : '';
   const firstColorOf = famId => FCOLORS().find(c => c.f === famId);
-  function colorOptions(sel, famIds) {
+  const fold = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  // Search by code, colour name, finish or category; every word must match. The current choice always stays listed.
+  function colorMatches(c, q) {
+    const words = fold(q).split(/\s+/).filter(Boolean); if (!words.length) return true;
+    const hay = fold(`${c.c} ${c.n} ${c.g} ${c.cat} ${c.it || ""}`);
+    return words.every(w => hay.includes(w));
+  }
+  function colorOptions(sel, famIds, q) {
     let html = '', cat = null;
     for (const c of FCOLORS()) {
       if (famIds && !famIds.includes(c.f)) continue;
+      if (q && c.k !== sel && !colorMatches(c, q)) continue;
       if (c.cat !== cat) { if (cat !== null) html += '</optgroup>'; cat = c.cat; html += `<optgroup label="${esc(cat)}">`; }
       html += `<option value="${esc(c.k)}" ${c.k === sel ? 'selected' : ''}>${esc(c.g)}: ${c.c ? esc(c.c) + ' ' : ''}${esc(c.n)}</option>`;
     }
@@ -1057,13 +1065,9 @@
     const d = itemDef(it);
     const L = wallLength(it.wall);
     const cur = d.matLabels ? famOf(it, d) : null;
-    const selC = colorOfItem(it, d);
-    const levels = d.matLabels
-      ? (selC ? '' : `<option value="" selected>${esc(famLabel(cur))}, pick a colour</option>`) + colorOptions(selC && selC.k, famsFor(d).map(f => f.id))
-      : `<option value="" ${hasOwn(it) ? '' : 'selected'}>Same as overall${state.color ? ` (${esc(colorName(colorBy(state.color)))})` : ''}</option>`
-        + (hasOwn(it) && !selC ? `<option value="#" selected>Price List ${it.level}, colour not picked</option>` : '')
-        + colorOptions(hasOwn(it) && selC ? selC.k : null, FCOLORS().filter(c => { const f = famById(c.f); return f && f.pl !== null && f.pl <= 10; }).map(c => c.f));
+    const levels = selColorOptions(it, d, '');
     host.style.display = 'flex';
+
     host.innerHTML = `
       <div class="kt-sel-name"><b>${esc(d.code)}</b> ${esc(d.name)}<br><span class="kt-muted">${d.widthCm} × ${d.heightCm} cm${d.prices ? `, depth ${esc(d.depth)}` : ''} (${r1(d.widthIn)}" W × ${r1(d.heightIn)}" H incl. plinth) · ${esc(WALLS[it.wall].name)}${d.page ? ` · list p. ${d.page}` : ''}${d.note ? ` · ${esc(d.note)}` : ''}</span></div>
       <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em></span></label>
@@ -1073,7 +1077,7 @@
       ${panelNote(it, d)}
       ${isLiftable(d) ? `<label>Bottom above floor <span class="kt-ftin"><input type="number" id="kt-sel-y" step="0.5" min="0" value="${r1(d.bottomIn)}"><em>in</em></span></label>
       <p class="kt-hint">Drag it up or down on the wall drawing too (Alt = no snapping).</p>` : ''}
-      ${d.prices ? `<label>Colour / material <select id="${d.matLabels ? 'kt-sel-finish' : 'kt-sel-level'}">${levels}</select></label>` : ''}
+      ${d.prices ? `<label>Colour / material <span class="kt-color-pick"><input type="search" id="kt-sel-q" class="kt-color-q" placeholder="Search colour or code" autocomplete="off"><select id="${d.matLabels ? 'kt-sel-finish' : 'kt-sel-level'}">${levels}</select></span></label>` : ''}
       ${d.prices ? '<a class="kt-ref-a" href="assets/reference/novacucina-2026-finishes-pp8-49.pdf" target="_blank" rel="noopener">See the colours (PDF)</a>' : ''}
       ${handlePicker(it, d)}
       <div class="kt-sel-actions"><button type="button" id="kt-sel-dup">Duplicate</button>
@@ -1081,15 +1085,34 @@
       ${d.prices && !usesSmart(d, it) ? (d.matLabels ? famTable(it, d) : priceTable(d, priceIndex(it, d))) : ''}`;
   }
 
+  // Colour choices for the selected item, filtered by a search text.
+  function selColorOptions(it, d, q) {
+    const selC = colorOfItem(it, d), cur = d.matLabels ? famOf(it, d) : null;
+    return d.matLabels
+      ? (selC ? '' : `<option value="" selected>${esc(famLabel(cur))}, pick a colour</option>`) + colorOptions(selC && selC.k, famsFor(d).map(f => f.id), q)
+      : `<option value="" ${hasOwn(it) ? '' : 'selected'}>Same as overall${state.color ? ` (${esc(colorName(colorBy(state.color)))})` : ''}</option>`
+        + (hasOwn(it) && !selC ? `<option value="#" selected>Price List ${it.level}, colour not picked</option>` : '')
+        + colorOptions(hasOwn(it) && selC ? selC.k : null, FCOLORS().filter(c => { const f = famById(c.f); return f && f.pl !== null && f.pl <= 10; }).map(c => c.f), q);
+  }
   // Which panel table prices this panel, and why.
   function panelNote(it, d) {
-    if (d.category !== 'panel') return isPanel(d) && panelTooWide(d) ? `<p class="kt-hint kt-bad">Wider than the list's widest piece at this height (${panelTooWide(d)} cm): priced at the widest band.</p>` : '';
+    if (d.category !== 'panel') return '';
     const S = catalog.smartPanels, sm = S ? smartInfo(d, it) : null, m = multipliers(), f = discountFactor();
     const tab = needsSmart(d) ? null : itemEuro(d, it.wall, priceIndex(it, d));
     if (!usesSmart(d, it)) return `<p class="kt-hint">Priced as a 22 mm front/side panel (list pp. 408–409) by height and width${sm ? `, the dearer option here (Smart panel would be ${money(sm.eur * m.cab * f, m.sym)})` : ''}.</p>`;
     if (!sm) return '<p class="kt-hint kt-bad">Pick a colour: this finish has no Smart panel price.</p>';
     return `<p class="kt-hint">${tab === null ? 'Larger than the front/side panel table' : `Dearer than the front/side panel table (${money(tab * m.cab * f, m.sym)})`}, so priced as a Smart panel (ZPL, ${S.thickMm} mm, list p. ${S.page}): ${esc(sm.fam.name)} ${money(sm.rate * m.cab * f, m.sym)}/m² × ${sm.m2.toFixed(2)} m²${sm.m2 <= S.minM2 + 1e-9 ? ' (list minimum)' : ''} = <b>${money(sm.eur * m.cab * f, m.sym)}</b>.</p>`
-      + (sm.tooBig ? `<p class="kt-hint kt-bad">Over this finish's largest panel (${sm.maxLong} × ${sm.maxShort} mm): split it into two panels.</p>` : '');
+      + (sm.tooBig ? smartLimitNote(d, sm) : '');
+  }
+  // Size limit of one Smart panel in this finish, said as the width (and height) the panel can have.
+  function smartLimitNote(d, sm) {
+    const cm = mm => r1(mm / 10), inc = mm => r1(mm / 25.4);
+    const lim = mm => `${inc(mm)}" (${cm(mm)} cm)`;
+    // The panel can be turned: the longer side may be up to maxLong, the shorter up to maxShort.
+    const wide = d.widthCm >= d.heightCm;
+    const maxW = wide ? sm.maxLong : sm.maxShort, maxH = wide ? sm.maxShort : sm.maxLong;
+    const over = [d.widthCm * 10 > maxW + 0.5 ? `width ${r1(d.widthIn)}" is over the ${lim(maxW)} limit` : '', d.heightCm * 10 > maxH + 0.5 ? `height ${r1(d.heightIn)}" is over the ${lim(maxH)} limit` : ''].filter(Boolean);
+    return `<p class="kt-hint kt-bad">Too big for one panel in this finish (${esc(sm.fam.name)}): the largest is ${lim(sm.maxLong)} × ${lim(sm.maxShort)}. ${over.length ? over.join(' and ').replace(/^./, c => c.toUpperCase()) + '.' : ''} Split it into two panels.</p>`;
   }
   // Per-cabinet handle: same as the whole kitchen, its own model (and finish), or none.
   function handlePicker(it, d) {
@@ -1131,6 +1154,61 @@
   }
 
   // ---------------------------------------------------------------- actions
+  // ---------------------------------------------------------------- printable quote
+  // Builds a print-only page (#kt-print) from the current plan, then opens the browser's print dialog,
+  // where "Save as PDF" gives the PDF.
+  function buildPrint() {
+    let host = document.getElementById('kt-print');
+    if (!host) { host = document.createElement('div'); host.id = 'kt-print'; document.body.appendChild(host); }
+    const txt = id => { const el = $(id); return el && el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : ''; };
+    const clone = id => { const el = $(id); if (!el) return ''; const c = el.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('button, input, select').forEach(x => x.remove()); return c.outerHTML; };
+    const name = ($('kt-quote-name') && $('kt-quote-name').value.trim()) || '';
+    const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const HG = catalog && catalog.handles, H = HG && HG.models.find(m => m.id === state.handle);
+    const opts = [
+      ['Door colour / material', txt('kt-level') ? `${txt('kt-level')}` : ''],
+      ['Handles or groove', state.style === 'handles' ? (H ? `${H.id}: ${H.name}${H.finishes.length > 1 ? ', ' + (H.finishes[Math.min(+state.handleFin, H.finishes.length - 1)] || '') : ''}` : 'Handles (not selected)') : `${txt('kt-groove-type')}, ${txt('kt-groove-fin')}`],
+      ['Plinth', catalog && catalog.plinth ? `10 cm, ${txt('kt-plinth-fin')}` : ''],
+      ['Countertop', txt('kt-counter')],
+      ['Backsplash', txt('kt-splash') + (state.splash !== 'none' ? `, ${state.splashH}" high` : '')],
+      ['Sale group', txt('kt-dealer-type') + (+state.discount ? `, extra ${state.discount}% off` : '')],
+    ].filter(r => r[1]);
+    const hasItems = w => state.items.some(it => it.wall === w && itemDef(it) && itemDef(it).category !== 'room');
+    const walls = [...$('kt-elevations').querySelectorAll('.kt-wall')].filter(card => hasItems(card.dataset.wall)).map(card => {
+      const c = card.cloneNode(true);
+      c.querySelectorAll('button, .kt-badge').forEach(x => x.remove());
+      c.className = 'ktp-wall';
+      const svg = c.querySelector('svg'); if (svg) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
+      return c.outerHTML;
+    }).join('');
+    const fp = $('kt-floorplan').querySelector('svg');
+    let fpHtml = '';
+    if (fp) { const c = fp.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); fpHtml = c.outerHTML; }
+    host.innerHTML = `
+      <header class="ktp-head"><div><h1>Kitchen estimate</h1>${name ? `<p class="ktp-name">${esc(name)}</p>` : ''}</div>
+        <div class="ktp-meta"><b>Thelia Group</b><br>${esc(date)}<br>Novacucina 2026 price list</div></header>
+      <section class="ktp-top">
+        <div class="ktp-total"><span>Total</span><b>${esc($('kt-total').textContent)}</b>${clone('kt-breakdown')}</div>
+        <div class="ktp-opts"><h2>Selections</h2><table>${opts.map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>${clone('kt-size')}</div>
+      </section>
+      ${fpHtml ? `<section class="ktp-fp"><h2>Floor plan</h2>${fpHtml}</section>` : ''}
+      <section class="ktp-walls"><h2>Wall elevations</h2>${walls}</section>
+      <section class="ktp-items">${clone('kt-items')}</section>
+      <p class="ktp-disc">This is a high-level estimate based on the Novacucina 2026 list. For a precise quote, contact Thelia Group with your project details.</p>`;
+  }
+  function printQuote() {
+    if (!catalog) return;
+    const sel = state.selected;
+    if (sel != null) { state.selected = null; renderAll(); }   // no selection outline in the printout
+    buildPrint();
+    if (sel != null) { state.selected = sel; renderAll(); }
+    document.body.classList.add('kt-printing');
+    const done = () => { document.body.classList.remove('kt-printing'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  }
+  document.addEventListener('click', e => { if (e.target.closest('[data-kt-print]')) printQuote(); });
+
   function toast(msg) {
     const t = $('kt-toast');
     t.textContent = msg; t.classList.add('show');
@@ -1290,7 +1368,7 @@
       const c = FCOLORS().find(c => { const f = famById(c.f); return f && f.pl === +state.level; }) || FCOLORS()[0];
       state.color = c ? c.k : undefined;
     }
-    $('kt-level').innerHTML = colorOptions(state.color, FCOLORS().filter(c => { const f = famById(c.f); return f && f.pl !== null; }).map(c => c.f));
+    $('kt-level').innerHTML = colorOptions(state.color, FCOLORS().filter(c => { const f = famById(c.f); return f && f.pl !== null; }).map(c => c.f), ($('kt-level-q') || {}).value);
     showLevelColor();
   }
   function showLevelColor() {
@@ -1327,10 +1405,20 @@
       renderAll();
     });
 
-    const lvl = $('kt-level');
+    const lvl = $('kt-level'), lq = $('kt-level-q');
+    lq.addEventListener('input', () => {
+      fillColorSelect();
+      const n = [...lvl.options].length;
+      lvl.size = lq.value && n > 1 ? Math.min(8, n + lvl.querySelectorAll('optgroup').length) : 0;
+    });
+    lq.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return; e.preventDefault();
+      const o = [...lvl.options].find(o => o.value !== state.color) || lvl.options[0];
+      if (o && o.value !== state.color) { lvl.value = o.value; lvl.dispatchEvent(new Event('change')); }
+    });
     lvl.addEventListener('change', () => {
       const c = colorBy(lvl.value), f = c && famById(c.f); if (!f) return;
-      state.color = c.k; state.level = f.pl; showLevelColor(); renderAll();
+      state.color = c.k; state.level = f.pl; lq.value = ''; lvl.size = 0; fillColorSelect(); renderAll();
     });
     const simple = [['kt-style', 'style'], ['kt-counter', 'counter'], ['kt-splash', 'splash'], ['kt-dealer-type', 'dealer']];
     simple.forEach(([id, key]) => { const el = $(id); el.value = state[key]; el.addEventListener('change', () => { state[key] = el.value; renderAll(); }); });
@@ -1446,6 +1534,21 @@
       if (!e.target.closest('[data-goto-handles]')) return;
       const g = $('kt-handle-grid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
+    // Colour search in the selected-item box: filter the list as you type; Enter picks the first match.
+    const pickFirst = sel => { const o = [...sel.options].find(o => o.value.includes(':') && !o.selected) || [...sel.options].find(o => o.value.includes(':')); if (o && sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); } };
+    selHost.addEventListener('input', e => {
+      if (e.target.id !== 'kt-sel-q') return;
+      const it = state.items.find(i => i.uid === state.selected); if (!it) return;
+      const d = itemDef(it), sel = $(d.matLabels ? 'kt-sel-finish' : 'kt-sel-level');
+      sel.innerHTML = selColorOptions(it, d, e.target.value);
+      const n = [...sel.options].filter(o => o.value.includes(':')).length;
+      sel.size = e.target.value && n > 1 ? Math.min(8, n + sel.querySelectorAll('optgroup').length) : 0;
+    });
+    selHost.addEventListener('keydown', e => {
+      if (e.target.id !== 'kt-sel-q' || e.key !== 'Enter') return;
+      e.preventDefault(); const it = state.items.find(i => i.uid === state.selected); if (!it) return;
+      pickFirst($(itemDef(it).matLabels ? 'kt-sel-finish' : 'kt-sel-level'));
+    });
     selHost.addEventListener('change', e => {
       const it = state.items.find(i => i.uid === state.selected); if (!it) return;
       if (['kt-sel-w', 'kt-sel-h', 'kt-sel-y'].includes(e.target.id)) {
@@ -1454,8 +1557,18 @@
         const old = it[key];
         it[key] = key === 'y' ? v : Math.max(6, v);
         const d = itemDef(it);
-        if (collides(it.x, d.widthIn, blockers(it.wall, d, it.uid)) || top(d) > state.room.h + 0.05) {
-          it[key] = old; toast('That size or height overlaps another item or the ceiling.'); renderSelection(); return;
+        const bl = blockers(it.wall, d, it.uid), L = wallLength(it.wall);
+        const tooWideForWall = key === 'w' && it.x + d.widthIn > L + 0.05;
+        if (tooWideForWall || collides(it.x, d.widthIn, bl) || top(d) > state.room.h + 0.05) {
+          let msg = 'That size or height overlaps another item or the ceiling.';
+          if (key === 'w') {
+            const maxW = Math.max(0, Math.min(L, ...bl.filter(b => b.a >= it.x - 0.05).map(b => b.a)) - it.x);
+            msg = `Too wide: the maximum width here is ${inch(maxW)} (${r1(maxW * 2.54)} cm), up to ${bl.some(b => b.a >= it.x - 0.05 && b.a < L) && Math.min(...bl.filter(b => b.a >= it.x - 0.05).map(b => b.a)) < L ? 'the next item' : 'the end of the wall'}.`;
+          } else if (top(d) > state.room.h + 0.05) {
+            const maxH = state.room.h - (key === 'y' ? d.heightIn : d.bottomIn) ;
+            msg = key === 'y' ? `Too high: the bottom can be at most ${inch(Math.max(0, state.room.h - d.heightIn))} above the floor.` : `Too tall: the most that fits under the ceiling is ${inch(Math.max(0, maxH))}.`;
+          }
+          it[key] = old; toast(msg); renderSelection(); return;
         }
         it[key] = old; pushHistory(); it[key] = key === 'y' ? v : Math.max(6, v); renderAll(); return;
       }
