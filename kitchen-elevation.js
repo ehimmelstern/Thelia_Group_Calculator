@@ -206,6 +206,7 @@
   function pickItem(items, el, wCm, hCm, bottomCm) {
     const s = spec(el.type, wCm, el.doors);
     if (!s) return null;
+    s.reducible = !s.free && !['fridge', 'filler', 'dishwasher', 'range', 'end_panel'].includes(el.type);
     const cats = [].concat(s.cat);
     let pool = items.filter(d => cats.includes(d.category) && s.kinds.includes(d.kind) && (!s.only || d.id === s.only));
     if (el.type === 'filler') {
@@ -216,7 +217,10 @@
     const hWant = hCm != null ? hCm : DEFAULT_H[el.type];
     let best = null;
     pool.forEach(d => {
-      let score = Math.abs(d.widthCm - wCm) * (d.widthCm > wCm + 0.5 ? 3 : 2); // a wider unit pushes its neighbours along
+      // Novacucina makes a cabinet narrower to order (width reduction), never wider: take the next list width up
+      // and reduce it. A narrower unit would leave a gap, so it is a last resort.
+      const diff = d.widthCm - wCm;
+      let score = s.reducible ? (diff >= -0.5 ? diff * 0.8 : 60 - diff * 3) : Math.abs(diff) * 2;
       score += s.kinds.indexOf(d.kind) * (el.doors ? 15 : 6);
       if (s.avoid && s.avoid.test(d.id)) score += 3;
       if (s.depth && d.depth !== s.depth) score += 20;
@@ -257,13 +261,14 @@
   function hoodRule(walls, notes, fmt, toCm) {
     walls.forEach(w => {
       const its = w.items || [];
+      its.forEach(el => { if (el.type === 'hood') { el.type = 'wall'; } });
       const cook = its.filter(el => ['cooktop', 'range', 'oven_under'].includes(el.type));
       its.forEach(el => {
         if (!['wall', 'wall_lift'].includes(el.type)) return;
         const over = cook.some(c => Math.min(el.x + el.width, c.x + c.width) - Math.max(el.x, c.x) >= 0.5 * Math.min(el.width, c.width));
-        if (over && !cook.some(c => c === el)) {
-          el.type = 'hood';
-          notes.push(`${w.label || 'Wall'}: the wall unit over the cooktop at ${fmt(toCm(el.x))} is a hood unit.`);
+        if (over) {
+          el.hoodPrep = true;
+          notes.push(`${w.label || 'Wall'}: the wall unit over the cooktop at ${fmt(toCm(el.x))} is prepared for the client's hood.`);
         }
       });
     });
@@ -316,12 +321,14 @@
         const wCm = toCm(el.width), hCm = el.height != null ? toCm(el.height) : null, bCm = el.bottom != null ? toCm(el.bottom) : null;
         const d = pickItem(items, el, wCm, hCm, bCm);
         if (!d) { notes.push(`${name}: no catalog match for the ${el.type.replace(/_/g, ' ')} at ${fmt(toCm(el.x))}, left out.`); return; }
-        if (Math.abs(d.widthCm - wCm) > 1.5 && !['shelf', 'room', 'space', 'panel'].includes(d.category))
+        const reducible = spec(el.type, wCm, el.doors).free !== true && !['fridge', 'filler', 'dishwasher', 'range', 'end_panel'].includes(el.type);
+        if (reducible && d.widthCm > wCm + 0.5) notes.push(`${name}: ${d.code} (${fmt(d.widthCm)}) reduced to the drawn ${fmt(wCm)} (special work).`);
+        else if (Math.abs(d.widthCm - wCm) > 1.5 && !['shelf', 'room', 'space', 'panel'].includes(d.category))
           notes.push(`${name}: ${fmt(wCm)} ${el.type.replace(/_/g, ' ')} drawn, closest list size is ${fmt(d.widthCm)} (${d.code}).`);
         if (wallId === 'island' && (d.mount !== 'floor' || drawnH(d) > 102 || d.category === 'corner' || d.category === 'space')) {
           notes.push(`${name}: ${d.code} can't go on the island in the planner, left out.`); return;
         }
-        place.push({ id: d.id, wall: wallId, xIn: toIn(el.x), label: el.label || null, drawnW: wCm, drawnH: hCm, bottom: bCm, usedW: d.widthCm, wallName: name });
+        place.push({ id: d.id, wall: wallId, xIn: toIn(el.x), label: el.label || null, drawnW: wCm, drawnH: hCm, bottom: bCm, usedW: d.widthCm, wallName: name, reduce: reducible, hoodPrep: !!el.hoodPrep });
       });
     }
     if (skipped.top) notes.push(`${skipped.top} top panel${skipped.top === 1 ? '' : 's'} above the wall units placed as custom panels at the drawn size.`);

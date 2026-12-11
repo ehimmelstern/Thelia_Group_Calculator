@@ -116,8 +116,25 @@
   // Catalog entry for a placed item, with the item's own size / height-from-floor overrides applied.
   function itemDef(it) {
     const d = byId[it.id];
-    if (!d || (it.w == null && it.h == null && it.y == null && it.dp == null)) return d;
-    return withOverrides(d, it.w, it.h, it.y, it.dp);
+    if (!d || (it.w == null && it.h == null && it.y == null && it.dp == null && it.rw == null && !it.hoodPrep)) return d;
+    const o = withOverrides(d, it.w, it.h, it.y, it.dp);
+    // Width reduction (special work): a standard cabinet made narrower than its list width.
+    if (it.rw != null && canReduce(d) && it.rw < d.widthIn - 0.05) { o.widthIn = +it.rw; o.widthCm = r1(it.rw * 2.54); o.reducedFromCm = d.widthCm; }
+    if (it.hoodPrep && canHood(d)) o.hoodPrep = true;
+    return o;
+  }
+  const canReduce = d => !!d.prices && !isResizable(d) && !['endpanel', 'filler', 'usa', 'tallapp'].includes(d.category) && d.kind !== 'fridgepanel';
+  const canHood = d => d.category === 'wall';
+  // Special-work surcharges (EUR list): width reduction (+ per drawer box) and preparation for the client's own hood.
+  function specialWorks(it, d) {
+    const SW = catalog && catalog.specialWorks; if (!SW) return { eur: 0, parts: [] };
+    const parts = [];
+    if (d.reducedFromCm) {
+      const nDr = { drawers2: 2, drawers2b: 2, drawers3: 3, drawers4: 4 }[d.kind] || 0;
+      parts.push({ label: `width reduced from ${d.reducedFromCm} cm`, eur: SW.widthReduction + nDr * SW.drawerReduction });
+    }
+    if (d.hoodPrep) parts.push({ label: "prepared for the client's hood", eur: SW.clientHood });
+    return { eur: parts.reduce((t, x) => t + x.eur, 0), parts };
   }
   function withOverrides(d, w, h, y, dp) {
     const o = Object.create(d);
@@ -489,7 +506,8 @@
       const d = itemDef(it);
       const sm = usesSmart(d, it) ? smartInfo(d, it) : null;
       const tr = d.thick && catalog.thickShelves ? triadeOf(it, d) : 0;
-      const eur = (sm ? sm.eur : itemEuro(d, it.wall, priceIndex(it, d))) + tr * (tr ? catalog.thickShelves.triade : 0);
+      const sw = specialWorks(it, d);
+      const eur = (sm ? sm.eur : itemEuro(d, it.wall, priceIndex(it, d))) + tr * (tr ? catalog.thickShelves.triade : 0) + sw.eur;
       cabinets += eur;
       let led = null;
       if (it.led && ledAllowed(d)) { led = ledInfo(d); ledEur += led.eur; ledN++; ledW += led.w; ledMm += led.mm; }
@@ -500,7 +518,7 @@
         const k = ['tall', 'tallapp', 'tallcorner'].includes(d.category) ? 'tall' : d.category === 'wallhood' ? 'wall' : d.category === 'wall' ? 'wall' : d.category === 'stack' ? 'stack' : (d.bottomIn === 0 ? 'base' : null);
         if (k) lin[k] += d.widthIn;
       }
-      lines.push({ it, d, eur, led, tr });
+      lines.push({ it, d, eur, led, tr, sw });
     });
     const t = pricingTable();
     const lvl = +state.level;
@@ -717,6 +735,8 @@
         s.push(`<circle cx="${x + w - 5}" cy="${Y(b + 36)}" r="0.9" fill="#6d5a49"/>`); break;
       default: front(x, fy, w, fh);
     }
+    // Wall unit prepared for the client's own hood: show the hood under it.
+    if (d.hoodPrep) s.push(`<path d="M ${x + w * 0.12} ${Y(b)} L ${x + w * 0.88} ${Y(b)} L ${x + w * 0.8} ${Y(b - 3)} L ${x + w * 0.2} ${Y(b - 3)} Z" fill="${COLORS.appliance}" stroke="${COLORS.applianceDark}" stroke-width="0.3"/>`);
     // labels
     const fs = opts.fs;
     if (d.category !== 'room' && w >= 4) {
@@ -1088,7 +1108,7 @@
         const cc = colorOfItem(l.it, l.d);
         const lv = cc ? ` · ${esc(colorName(cc))}` : l.d.matLabels ? ` · ${esc(famLabel(famOf(l.it, l.d)) || l.d.matLabels[priceIndex(l.it, l.d)])}` : hasOwn(l.it) ? ` · Price List ${l.it.level}` : '';
         const hd = ownHandle(l.it) && state.style === 'handles' ? ` · ${l.it.handle === '-' ? 'no handle' : 'handle ' + esc(l.it.handle)}` : '';
-        out.push(`<div class="kt-line${state.selected === l.it.uid ? ' on' : ''}" data-uid="${l.it.uid}"><span>${esc(l.d.code)} <em>${esc(l.d.name)}${lv}${hd}</em></span><span>${!l.d.prices ? '—' : money(u(l.eur + (l.hEur || 0) + (l.led ? l.led.eur : 0)), sym)}${l.hN ? `<small class="kt-muted kt-line-h">incl. ${l.hN} × ${esc(l.hId)} ${money(u(l.hEur), sym)}</small>` : ''}${l.led ? `<small class="kt-muted kt-line-h">incl. LED ${r1(l.led.mm / 10)} cm ${money(u(l.led.eur), sym)}</small>` : ''}${l.tr ? `<small class="kt-muted kt-line-h">incl. ${l.tr} × Triade ${money(u(l.tr * catalog.thickShelves.triade), sym)}</small>` : ''}</span></div>`);
+        out.push(`<div class="kt-line${state.selected === l.it.uid ? ' on' : ''}" data-uid="${l.it.uid}"><span>${esc(l.d.code)} <em>${esc(l.d.name)}${lv}${hd}</em></span><span>${!l.d.prices ? '—' : money(u(l.eur + (l.hEur || 0) + (l.led ? l.led.eur : 0)), sym)}${l.hN ? `<small class="kt-muted kt-line-h">incl. ${l.hN} × ${esc(l.hId)} ${money(u(l.hEur), sym)}</small>` : ''}${l.led ? `<small class="kt-muted kt-line-h">incl. LED ${r1(l.led.mm / 10)} cm ${money(u(l.led.eur), sym)}</small>` : ''}${l.sw && l.sw.eur ? `<small class="kt-muted kt-line-h">incl. ${esc(l.sw.parts.map(p => p.label).join(', '))} ${money(u(l.sw.eur), sym)}</small>` : ''}${l.tr ? `<small class="kt-muted kt-line-h">incl. ${l.tr} × Triade ${money(u(l.tr * catalog.thickShelves.triade), sym)}</small>` : ''}</span></div>`);
       });
     });
     if (out.length === 1) out.push('<p class="kt-hint">No cabinets yet. Drag one from the list onto a wall.</p>');
@@ -1115,6 +1135,9 @@
       ${d.thick ? `<label>Depth <span class="kt-ftin"><input type="number" id="kt-sel-dp" step="0.5" min="6.7" max="47" value="${r1(d.depthCustomCm / 2.54)}"><em>in</em></span></label>
       <label>Triade brackets <span class="kt-ftin"><input type="number" id="kt-sel-tr" step="1" min="0" max="12" value="${triadeOf(it, d)}"><em>× €${catalog.thickShelves.triade}</em></span></label>
       ${thickNote(it, d)}` : ''}
+      ${canReduce(byId[it.id]) && catalog.specialWorks ? `<label>Width <span class="kt-ftin"><input type="number" id="kt-sel-rw" step="0.1" min="${r1(byId[it.id].widthIn / 2)}" max="${r1(byId[it.id].widthIn)}" value="${r1(d.widthIn)}"><em>in</em></span></label>
+      <p class="kt-hint">${d.reducedFromCm ? `Reduced from the ${d.reducedFromCm} cm list width (${d.widthCm} cm), special work +€${specialWorks(it, d).parts[0].eur}.` : `List width ${d.widthCm} cm. A narrower width is made to order: +€${catalog.specialWorks.widthReduction}${/^drawers/.test(d.kind) ? ` + €${catalog.specialWorks.drawerReduction} per drawer` : ''}.`}</p>` : ''}
+      ${canHood(d) && catalog.specialWorks ? `<label class="kt-check"><input type="checkbox" id="kt-sel-hood" ${it.hoodPrep ? 'checked' : ''}> Prepared for the client's own hood <span class="kt-muted">+€${catalog.specialWorks.clientHood}</span></label>` : ''}
       ${ledAllowed(d) ? `<label class="kt-check"><input type="checkbox" id="kt-sel-led" ${it.led ? 'checked' : ''}> LED strip (SKY_B)${it.led ? ` <span class="kt-muted">${r1(ledInfo(d).mm / 10)} cm, ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)} + power supply</span>` : ''}</label>` : ''}
       ${panelNote(it, d)}
       ${isLiftable(d) ? `<label>Bottom above floor <span class="kt-ftin"><input type="number" id="kt-sel-y" step="0.5" min="0" value="${r1(d.bottomIn)}"><em>in</em></span></label>
@@ -1624,6 +1647,16 @@
         }
         it[key] = old; pushHistory(); it[key] = key === 'y' ? v : Math.max(6, v); renderAll(); return;
       }
+      if (e.target.id === 'kt-sel-hood') { pushHistory(); it.hoodPrep = e.target.checked || undefined; renderAll(); return; }
+      if (e.target.id === 'kt-sel-rw') {
+        const full = byId[it.id], v = parseFloat(e.target.value);
+        if (!(v > 0)) { renderSelection(); return; }
+        const rw = v >= full.widthIn - 0.05 ? undefined : Math.max(r1(full.widthIn / 2), v);
+        const old = it.rw; it.rw = rw;
+        const d = itemDef(it);
+        if (it.x + d.widthIn > wallLength(it.wall) + 0.05 || collides(it.x, d.widthIn, blockers(it.wall, d, it.uid))) { it.rw = old; toast('That width overlaps another item or the end of the wall.'); renderSelection(); return; }
+        it.rw = old; pushHistory(); it.rw = rw; renderAll(); return;
+      }
       if (e.target.id === 'kt-sel-led') { pushHistory(); it.led = e.target.checked || undefined; renderAll(); return; }
       if (e.target.id === 'kt-sel-tr') { const v = parseInt(e.target.value, 10); pushHistory(); it.tr = v >= 0 ? Math.min(12, v) : undefined; renderAll(); return; }
       if (e.target.id === 'kt-sel-dp') { const v = parseFloat(e.target.value); if (!(v > 0)) { renderSelection(); return; } pushHistory(); it.dp = r1(Math.max(10, Math.min(120, v * 2.54))); renderAll(); return; }
@@ -1735,6 +1768,9 @@
         if (p.drawnW) it.w = r1(p.drawnW / 2.54);
         if (p.drawnH && (!isPanel(d) || d.category === 'panel')) it.h = r1(p.drawnH / 2.54);
       }
+      // A cabinet wider than drawn is reduced to the drawn width (special work), as Novacucina does.
+      if (p.reduce && canReduce(d) && p.drawnW / 2.54 < d.widthIn - 0.05) it.rw = r1(p.drawnW / 2.54);
+      if (p.hoodPrep && canHood(d)) it.hoodPrep = true;
       // Wall units, windows and panels hang at the drawn height.
       if (p.bottom != null && p.bottom > 0 && isLiftable(d) && Math.abs(p.bottom / 2.54 - d.bottomIn) > 0.5) it.y = r1(p.bottom / 2.54);
       d = itemDef(it);

@@ -2,6 +2,7 @@
  "_readme": "Kitchen (test) planner catalog, extracted from the Novacucina 2026 price list (Listino Cucine 2026). Each item's 'prices' are the catalog prices in EUR for price groups (finish levels) 0-10, as printed in the list. List prices EXCLUDE plinth, handle and groove. 'page' is the price-list page. Regenerate with care: names are English summaries of the list descriptions.",
  "source": "Novacucina Listino Cucine 2026",
  "placeholder": false,
+ "specialWorks": {"_source": "Novacucina 2026 list, as charged on order OCL/7519 (list prices): width reduction per cabinet, plus per drawer box of a reduced drawer unit; wall unit prepared for the client's hood", "widthReduction": 119, "drawerReduction": 65, "clientHood": 149},
  "categories": [
   {
    "id": "base",
