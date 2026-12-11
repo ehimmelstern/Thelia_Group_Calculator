@@ -7,9 +7,11 @@
   background: #fff6df; color: #5c4a1e; font-size: 0.92rem;
 }
 .kt-layout {
-  display: grid; grid-template-columns: 270px minmax(0, 1fr) 320px; gap: 14px;
-  max-width: 1600px; width: 98%; margin: 1.5rem auto 3rem; align-items: start;
+  display: flex; flex-direction: column; gap: 14px;
+  max-width: 1600px; width: 98%; margin: 1.5rem auto 3rem;
 }
+/* the sticky side columns live in their own row, so they can never slide over the estimate below */
+.kt-toprow { display: grid; grid-template-columns: 270px minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
 .kt-left, .kt-right { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; }
 .kt-left, .kt-right { display: flex; flex-direction: column; gap: 12px; }
 .kt-right > .kt-panel { flex-shrink: 0; }
@@ -139,13 +141,13 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt-disclaimer { font-size: 0.85rem; color: #333; margin-top: 1rem; }
 
 @media (max-width: 1200px) {
-  .kt-layout { grid-template-columns: 270px minmax(0, 1fr); }
+  .kt-toprow { grid-template-columns: 270px minmax(0, 1fr); }
   .kt-right { grid-column: 1 / -1; position: static; max-height: none; display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
   .kt-summary { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 900px) { .kt-summary, .kt-right { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
-  .kt-layout { grid-template-columns: 1fr; }
+  .kt-toprow { grid-template-columns: 1fr; }
   .kt-left, .kt-right { position: static; max-height: none; }
 }
 
