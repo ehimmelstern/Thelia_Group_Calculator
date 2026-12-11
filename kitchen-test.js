@@ -1410,6 +1410,8 @@
     return `<p class="kt-hint kt-bad">Too big for one panel in this finish (${esc(sm.fam.name)}): the largest is ${lim(sm.maxLong)} × ${lim(sm.maxShort)}. ${over.length ? over.join(' and ').replace(/^./, c => c.toUpperCase()) + '.' : ''} Split it into two panels.</p>`;
   }
   // Per-cabinet handle: same as the whole kitchen, its own model (and finish), or none.
+  // Elia: Push-pull is listed first among the handle options.
+  const pushFirst = models => [...models].sort((a, b) => (b.shape === 'push') - (a.shape === 'push'));
   function handlePicker(it, d) {
     const HG = catalog && catalog.handles;
     if (!HG || !d.prices || !frontsOf(d).length) return '';
@@ -1418,7 +1420,7 @@
     const own = ownHandle(it) ? it.handle : '';
     const M = ownHandle(it) && it.handle !== '-' ? HG.models.find(m => m.id === it.handle) : null;
     const opts = `<option value="" ${own && !(grooveK && own === '-') ? '' : 'selected'}>Same as kitchen${grooveK ? ` (${state.grooveType === 'flat' ? 'flat' : 'classic'} groove)` : ov ? ` (${esc(ov.id)})` : ''}</option>${grooveK ? '' : `<option value="-" ${own === '-' ? 'selected' : ''}>No handle</option>`}`
-      + HG.models.map(m => `<option value="${esc(m.id)}" data-img="${esc(m.img)}" data-q="${esc(fold(`${m.id} ${m.name} ${m.shape || ''}`))}" ${own === m.id ? 'selected' : ''}>${esc(m.id)}: ${esc(m.name)}</option>`).join('');
+      + pushFirst(HG.models).map(m => `<option value="${esc(m.id)}" data-img="${esc(m.img)}" data-q="${esc(fold(`${m.id} ${m.name} ${m.shape || ''}`))}" ${own === m.id ? 'selected' : ''}>${esc(m.id)}: ${esc(m.name)}</option>`).join('');
     const fin = M && M.finishes.length > 1 ? `<label>Handle finish <select id="kt-sel-hfin">${M.finishes.map((f, i) => `<option value="${i}" ${i === handleFinOf(it) ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>` : '';
     const H = handleModel(it), fw = frontsOf(d);
     let cost = '';
@@ -1950,7 +1952,7 @@
     const hm = $('kt-handle-grid'), hf = $('kt-handle-fin'), gf = $('kt-groove-fin');
     const M = HG.models.find(m => m.id === state.handle) || null;
     const mul = multipliers(), fac = discountFactor();
-    hm.innerHTML = HG.models.map(m => {
+    hm.innerHTML = pushFirst(HG.models).map(m => {
       const fi = m.id === state.handle ? Math.min(+state.handleFin, m.finishes.length - 1) : 0;
       const row = m.tallOnly ? m.table[0] : (m.table.find(r => r[0] >= 599) || m.table[m.table.length - 1]);
       const p = row[1][Math.min(fi, row[1].length - 1)];
