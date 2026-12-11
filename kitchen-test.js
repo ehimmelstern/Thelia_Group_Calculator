@@ -125,6 +125,18 @@
   }
   const canReduce = d => !!d.prices && !isResizable(d) && !['endpanel', 'filler', 'usa', 'tallapp'].includes(d.category) && d.kind !== 'fridgepanel';
   const canHood = d => d.category === 'wall';
+  // Groove (gola) bases are ordered as the list code with F in front, 82 cm high, at the list price (list p.111).
+  const GB = () => catalog && catalog.specialWorks && catalog.specialWorks.grooveBase;
+  const grooveBase = d => !!GB() && state.style === 'profiles' && d.mount === 'floor' && !!d.prices && Math.round(d.heightCm) === 79 && d.category !== 'endpanel';
+  const codeOf = d => grooveBase(d) ? GB().prefix + d.code : d.code;
+  const hCmOf = d => grooveBase(d) ? GB().heightCm : d.heightCm;
+  let baseStyle = null;
+  function syncBaseHeights() {
+    if (!catalog || baseStyle === state.style) return;
+    baseStyle = state.style;
+    const plinth = (catalog.plinth ? +state.plinthH : catalog.dimensions.plinthCm) / 2.54;
+    catalog.items.forEach(d => { if (d.mount === 'floor' && d.prices && Math.round(d.heightCm) === 79 && d.toeIn != null) d.heightIn = hCmOf(d) / 2.54 + plinth; });
+  }
   // Special-work surcharges (EUR list): width reduction (+ per drawer box) and preparation for the client's own hood.
   function specialWorks(it, d) {
     const SW = catalog && catalog.specialWorks; if (!SW) return { eur: 0, parts: [] };
@@ -487,6 +499,7 @@
     walls.forEach(w => {
       const items = state.items.filter(it => it.wall === w && itemDef(it));
       const L = wallLength(w);
+      const niches = catalog.specialWorks && catalog.specialWorks.nicheDepthCm ? items.filter(it => itemDef(it).kind === 'applspace').map(it => ({ a: it.x, b: it.x + itemDef(it).widthIn })) : [];
       const others = items.filter(it => itemDef(it).category !== 'room' && !isPanel(itemDef(it))).map(it => { const o = itemDef(it); return { a: it.x, b: it.x + o.widthIn, lo: o.bottomIn, hi: top(o), uid: it.uid }; })
         .concat(cornerZones(w).map(z => ({ a: z.x, b: z.x + z.w, lo: z.bottomIn, hi: z.bottomIn + z.heightIn, uid: z.uid })));
       items.forEach(it => {
@@ -496,6 +509,7 @@
         const covered = edge => others.some(o => o.uid !== it.uid && Math.abs((edge === 'L' ? o.b : o.a) - (edge === 'L' ? a : b)) < 0.6 && o.lo <= lo + 0.8 && o.hi >= hi - 0.8);
         ['L', 'R'].forEach(side => {
           if (covered(side)) return;
+          if (niches.some(n => Math.abs((side === 'L' ? n.b : n.a) - (side === 'L' ? a : b)) < 0.6)) return; // the niche's Smart panel covers it
           // Against a side wall: a side panel there too, so doors and drawers clear the wall.
           // At a wall, or within 15 cm of it: the filler (2-15 cm, one price) closes the gap.
           const gapIn = side === 'L' ? a : L - b;
@@ -509,6 +523,34 @@
           if (floor) out.push({ it, d, side, atWall, smart: true, hCm: Math.round(d.heightIn * 2.54), dCm: Math.round(d.depthIn * 2.54) + (SW.endPanelExtraDepthCm || 0) });
           else out.push({ it, d, side, atWall, hCm: d.heightCm, dCm: Math.round(d.depthIn * 2.54) });
         });
+      });
+    });
+    return out;
+  }
+  // Washer/dryer niche (as on estimate 2026/00440): a full-height 22 mm Smart panel on each open side, deeper than the
+  // cabinets, and a Smart top panel over the appliances. Side panels run up to the highest unit over or beside the niche.
+  function nichePanels(walls) {
+    const SW = catalog && catalog.specialWorks, out = [];
+    if (!SW || !SW.nicheDepthCm || !catalog.smartPanels) return out;
+    const dCm = SW.nicheDepthCm, t = 2.2 / 2.54;
+    walls.forEach(w => {
+      const items = state.items.filter(it => it.wall === w && itemDef(it));
+      const L = wallLength(w);
+      items.forEach(it => {
+        const d = itemDef(it); if (d.kind !== 'applspace') return;
+        const a = it.x, b = it.x + d.widthIn;
+        let hi = top(d);
+        items.forEach(o => {
+          if (o.uid === it.uid) return; const od = itemDef(o); if (od.category === 'room') return;
+          const oa = o.x, ob = o.x + od.widthIn;
+          if ((oa < b - 0.5 && ob > a + 0.5) || Math.abs(ob - a) < 0.6 || Math.abs(oa - b) < 0.6) hi = Math.max(hi, top(od));
+        });
+        const hCm = Math.round(hi * 2.54);
+        [['L', a], ['R', L - b]].forEach(([side, gap]) => {
+          if (w !== 'island' && gap < 15 / 2.54 + 0.05) return; // against the room wall
+          out.push({ it, d, side, kind: 'side', x: side === 'L' ? a : b - t, y: 0, wIn: t, hIn: hi, wCm: dCm, hCm });
+        });
+        out.push({ it, d, kind: 'top', x: a, y: top(d), wIn: d.widthIn, hIn: t, wCm: Math.round(d.widthCm), hCm: dCm });
       });
     });
     return out;
@@ -590,7 +632,10 @@
       if (x.smart) { const sm = smartInfo({ widthCm: x.dCm, heightCm: x.hCm }, x.it); if (sm) { x.eur = sm.eur; return; } x.smart = false; }
       x.eur = panelPrice(x.hCm, x.dCm, levelOf(x.it));
     });
-    const sidePanels = sides.reduce((t, x) => t + x.eur, 0);
+    const niche = catalog ? nichePanels(walls) : [];
+    niche.forEach(x => { const sm = smartInfo({ widthCm: x.wCm, heightCm: x.hCm }, x.it); x.eur = sm ? sm.eur : 0; });
+    const nicheEur = niche.reduce((t, x) => t + x.eur, 0);
+    const sidePanels = sides.reduce((t, x) => t + x.eur, 0) + nicheEur;
     const power = catalog && catalog.lighting ? ledPower(ledN, ledW) : { list: [], eur: 0 };
     const lighting = ledEur + power.eur;
     const cabinetEUR = cabinets + toeKick + plinthCornerEur + profiles + handles - wallDeduct + islandPanel + sidePanels + lighting;
@@ -605,7 +650,7 @@
     const inEuro = state.dealer === 'none';
     return {
       ready: !!t, lines, lin, floorInches, plinthM, counterSq, splashSq, islandRun,
-      plinthCorners, euro: { cabinets, toeKick, plinthCornerEur, profiles, handles, wallDeduct, islandPanel, sidePanels, counter, splash, ledEur, power: power.eur }, led: { n: ledN, mm: ledMm, w: ledW, power }, sides, fronts, unpricedFronts, grooveM, handleIds: [...handleIds],
+      plinthCorners, niche, nicheEur, euro: { cabinets, toeKick, plinthCornerEur, profiles, handles, wallDeduct, islandPanel, sidePanels, counter, splash, ledEur, power: power.eur }, led: { n: ledN, mm: ledMm, w: ledW, power }, sides, fronts, unpricedFronts, grooveM, handleIds: [...handleIds],
       m, f, cabLow, cabHigh, surface, dutyLow, dutyHigh, inEuro,
       totalLow: cabLow + surface + (inEuro ? 0 : dutyLow),
       totalHigh: cabHigh + surface + (inEuro ? 0 : dutyHigh),
@@ -872,8 +917,12 @@
         const fw = x.filler && x.gapIn > 0.9 ? x.gapIn : 0.9; // a filler fills the gap to the wall
         const sx = x.filler && x.gapIn > 0.9 ? (x.side === 'L' ? 0 : x.it.x + x.d.widthIn) : x.atWall ? (x.side === 'L' ? x.it.x : x.it.x + x.d.widthIn - 0.9) : x.side === 'L' ? x.it.x - 0.9 : x.it.x + x.d.widthIn;
         const ph = x.smart ? x.d.heightIn : x.d.heightIn - (x.d.toeIn || 0);
-        const tip = x.filler ? `At the wall: ${Math.max(2, Math.round(x.gapIn * 2.54))} cm filler ${x.filler.code} with side panel` : x.smart ? `Exposed side: 22 mm Smart panel to the floor, ${x.dCm} × ${x.hCm} cm` : `${x.atWall ? 'Against the wall: side panel so doors and drawers clear the wall' : 'Exposed side: side panel'}, ${x.hCm} × ${x.dCm} cm`;
+        const tip = x.filler ? `At the wall: ${Math.max(2, Math.round(x.gapIn * 2.54))} cm filler ${codeOf(x.filler)} with side panel` : x.smart ? `Exposed side: 22 mm Smart panel to the floor, ${x.dCm} × ${x.hCm} cm` : `${x.atWall ? 'Against the wall: side panel so doors and drawers clear the wall' : 'Exposed side: side panel'}, ${x.hCm} × ${x.dCm} cm`;
         s.push(`<rect x="${sx}" y="${Y(top(x.d))}" width="${fw}" height="${ph}" fill="${x.filler ? '#9b8b7e' : '#c8a24a'}" opacity="0.85"><title>${esc(tip)} added</title></rect>`);
+      });
+      if (catalog) nichePanels([w]).forEach(x => {
+        const tip = x.kind === 'side' ? `Washer/dryer niche: full-height 22 mm Smart panel, ${x.wCm} × ${x.hCm} cm` : `Washer/dryer niche: Smart top panel, ${x.wCm} × ${x.hCm} cm`;
+        s.push(`<rect x="${x.x}" y="${Y(x.y + x.hIn)}" width="${x.wIn}" height="${x.hIn}" fill="#c8a24a" opacity="0.85"><title>${esc(tip)}</title></rect>`);
       });
       // dimensions: each cabinet (base/tall row, then wall-unit row), the full run, then the wall
       const floorItems = items.filter(it => itemDef(it).category !== 'room');
@@ -1031,7 +1080,7 @@
     }
     const q = f.q.trim().toLowerCase();
     if (!q) return true;
-    const hay = [d.name, d.code, d.category, `${r1(d.widthIn)}"`, `${r1(d.widthIn)} in`, `${Math.round(d.widthIn)}`, `${d.widthCm} cm`, `${d.widthCm}cm`, `h${d.heightCm}`, `d${d.depth}`].join(' ').toLowerCase();
+    const hay = [d.name, d.code, codeOf(d), d.category, `${r1(d.widthIn)}"`, `${r1(d.widthIn)} in`, `${Math.round(d.widthIn)}`, `${d.widthCm} cm`, `${d.widthCm}cm`, `h${d.heightCm}`, `d${d.depth}`].join(' ').toLowerCase();
     return q.split(/\s+/).every(t => hay.includes(t));
   }
   function thumbSVG(d) {
@@ -1078,8 +1127,8 @@
         out.push(`<div class="kt-cab${dis ? ' kt-dis' : ''}" data-cat-id="${esc(d.id)}" title="${esc(d.note || d.name)}${dis ? ' (not for the island)' : ''}">
           <div class="kt-thumb">${thumbSVG(d)}</div>
           <div class="kt-cab-info"><div class="kt-cab-name">${esc(d.name)}</div>
-          <div class="kt-cab-size">${d.widthCm} cm (${r1(d.widthIn)}") W · H ${d.heightCm}${d.prices ? ` · D ${esc(d.depth)}` : ''}</div>
-          <div class="kt-cab-meta"><span>${esc(d.code)}</span><b>${price}</b></div></div></div>`);
+          <div class="kt-cab-size">${d.widthCm} cm (${r1(d.widthIn)}") W · H ${hCmOf(d)}${d.prices ? ` · D ${esc(d.depth)}` : ''}</div>
+          <div class="kt-cab-meta"><span>${esc(codeOf(d))}</span><b>${price}</b></div></div></div>`);
       });
     });
     if (all.length > MAX) out.push(`<p class="kt-hint">Showing ${MAX} of ${all.length}. Search or pick a category to narrow the list.</p>`);
@@ -1109,7 +1158,9 @@
     if (missing) rows.push(sub('<b class="kt-bad">Handles: not selected yet</b>', '<button type="button" class="kt-link" data-goto-handles="1">Choose a handle</button>'));
     if (T.euro.wallDeduct) rows.push(sub('Wall units without groove', `−${money(u(T.euro.wallDeduct), sym)}`));
     if (T.sides.length) { const nf = T.sides.filter(x => x.filler).length, nw = T.sides.filter(x => x.atWall && !x.filler).length, ne = T.sides.length - nw - nf;
-      rows.push(sub(`Side panels (${[ne ? `${ne} exposed` : '', nw ? `${nw} against a wall` : '', nf ? `${nf} filler${nf > 1 ? 's' : ''} at a wall` : ''].filter(Boolean).join(', ')})`, money(u(T.euro.sidePanels), sym))); }
+      rows.push(sub(`Side panels (${[ne ? `${ne} exposed` : '', nw ? `${nw} against a wall` : '', nf ? `${nf} filler${nf > 1 ? 's' : ''} at a wall` : ''].filter(Boolean).join(', ')})`, money(u(T.euro.sidePanels - T.nicheEur), sym))); }
+    if (T.niche.length) { const ns = T.niche.filter(x => x.kind === 'side').length, nt = T.niche.length - ns;
+      rows.push(sub(`Washer/dryer niche: Smart panels (${[ns ? `${ns} full-height side${ns > 1 ? 's' : ''}` : '', nt ? `${nt} top` : ''].filter(Boolean).join(', ')}, ${catalog.specialWorks.nicheDepthCm} cm deep)`, money(u(T.nicheEur), sym))); }
     if (T.led.n) {
       rows.push(sub(`LED lighting (${T.led.n} SKY_B strip${T.led.n > 1 ? 's' : ''}, ${(T.led.mm / 1000).toFixed(2)} m)`, money(u(T.euro.ledEur), sym)));
       rows.push(sub(`LED power: ${T.led.power.list.map(x => `${x.n} × ${x.code}`).join(', ')}`, money(u(T.euro.power), sym)));
@@ -1143,7 +1194,7 @@
         const cc = colorOfItem(l.it, l.d);
         const lv = cc ? ` · ${esc(colorName(cc))}` : l.d.matLabels ? ` · ${esc(famLabel(famOf(l.it, l.d)) || l.d.matLabels[priceIndex(l.it, l.d)])}` : hasOwn(l.it) ? ` · Price List ${l.it.level}` : '';
         const hd = ownHandle(l.it) && state.style === 'handles' ? ` · ${l.it.handle === '-' ? 'no handle' : 'handle ' + esc(l.it.handle)}` : '';
-        out.push(`<div class="kt-line${state.selected === l.it.uid ? ' on' : ''}" data-uid="${l.it.uid}"><span>${esc(l.d.code)} <em>${esc(l.d.name)}${lv}${hd}</em></span><span>${!l.d.prices ? '—' : money(u(l.eur + (l.hEur || 0) + (l.led ? l.led.eur : 0)), sym)}${l.hN ? `<small class="kt-muted kt-line-h">incl. ${l.hN} × ${esc(l.hId)} ${money(u(l.hEur), sym)}</small>` : ''}${l.led ? `<small class="kt-muted kt-line-h">incl. LED ${r1(l.led.mm / 10)} cm ${money(u(l.led.eur), sym)}</small>` : ''}${l.sw && l.sw.eur ? `<small class="kt-muted kt-line-h">incl. ${esc(l.sw.parts.map(p => p.label).join(', '))} ${money(u(l.sw.eur), sym)}</small>` : ''}${l.tr ? `<small class="kt-muted kt-line-h">incl. ${l.tr} × Triade ${money(u(l.tr * catalog.thickShelves.triade), sym)}</small>` : ''}</span></div>`);
+        out.push(`<div class="kt-line${state.selected === l.it.uid ? ' on' : ''}" data-uid="${l.it.uid}"><span>${esc(codeOf(l.d))} <em>${esc(l.d.name)}${lv}${hd}</em></span><span>${!l.d.prices ? '—' : money(u(l.eur + (l.hEur || 0) + (l.led ? l.led.eur : 0)), sym)}${l.hN ? `<small class="kt-muted kt-line-h">incl. ${l.hN} × ${esc(l.hId)} ${money(u(l.hEur), sym)}</small>` : ''}${l.led ? `<small class="kt-muted kt-line-h">incl. LED ${r1(l.led.mm / 10)} cm ${money(u(l.led.eur), sym)}</small>` : ''}${l.sw && l.sw.eur ? `<small class="kt-muted kt-line-h">incl. ${esc(l.sw.parts.map(p => p.label).join(', '))} ${money(u(l.sw.eur), sym)}</small>` : ''}${l.tr ? `<small class="kt-muted kt-line-h">incl. ${l.tr} × Triade ${money(u(l.tr * catalog.thickShelves.triade), sym)}</small>` : ''}</span></div>`);
       });
     });
     if (out.length === 1) out.push('<p class="kt-hint">No cabinets yet. Drag one from the list onto a wall.</p>');
@@ -1162,7 +1213,7 @@
     host.style.display = 'flex';
 
     host.innerHTML = `
-      <div class="kt-sel-name"><b>${esc(d.code)}</b> ${esc(d.name)}<br><span class="kt-muted">${d.widthCm} × ${d.heightCm} cm${d.prices ? `, depth ${esc(d.depth)}` : ''} (${r1(d.widthIn)}" W × ${r1(d.heightIn)}" H incl. plinth) · ${esc(WALLS[it.wall].name)}${d.page ? ` · list p. ${d.page}` : ''}${d.note ? ` · ${esc(d.note)}` : ''}</span></div>
+      <div class="kt-sel-name"><b>${esc(codeOf(d))}</b> ${esc(d.name)}<br><span class="kt-muted">${d.widthCm} × ${hCmOf(d)} cm${d.prices ? `, depth ${esc(d.depth)}` : ''} (${r1(d.widthIn)}" W × ${r1(d.heightIn)}" H incl. plinth) · ${esc(WALLS[it.wall].name)}${d.page ? ` · list p. ${d.page}` : ''}${d.note ? ` · ${esc(d.note)}` : ''}</span></div>
       <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em></span></label>
       <label>Gap to right <span class="kt-muted">${inch(Math.max(0, L - it.x - d.widthIn))}</span></label>
       ${isResizable(d) ? `<label>${d.category === 'shelf' ? 'Length' : 'Width'} <span class="kt-ftin"><input type="number" id="kt-sel-w" step="0.5" min="6" value="${r1(d.widthIn)}"><em>in</em></span></label>
@@ -1254,6 +1305,7 @@
   }
 
   function renderAll() {
+    syncBaseHeights();
     if (catalog && catalog.handles && state.style === 'handles') fillHandleUI();
     renderCatalog();
     renderFloorPlan();
@@ -1390,7 +1442,7 @@
       if (drag.kind === 'new') {
         const g = document.createElement('div');
         g.className = 'kt-ghost';
-        g.innerHTML = `${thumbSVG(drag.d)}<span>${esc(drag.d.code)}</span>`;
+        g.innerHTML = `${thumbSVG(drag.d)}<span>${esc(codeOf(drag.d))}</span>`;
         document.body.appendChild(g); drag.ghost = g;
       }
     }
@@ -1810,7 +1862,7 @@
       // Wall units, windows and panels hang at the drawn height.
       if (p.bottom != null && p.bottom > 0 && isLiftable(d) && Math.abs(p.bottom / 2.54 - d.bottomIn) > 0.5) it.y = r1(p.bottom / 2.54);
       d = itemDef(it);
-      if (!allowedOn(d, p.wall)) { notes.push(`${p.wallName}: ${d.code} can't go on the island, left out.`); return; }
+      if (!allowedOn(d, p.wall)) { notes.push(`${p.wallName}: ${codeOf(d)} can't go on the island, left out.`); return; }
       // Keep the drawn order: a unit starts no earlier than the end of the one before it in its row.
       const rows = isPanel(d) || d.category === 'room' ? [] : p.row === 'tall' ? ['floor', 'up'] : p.row === 'base' ? ['floor'] : p.row ? ['up'] : d.bottomIn > 0 ? ['up'] : top(d) > 60 ? ['floor', 'up'] : ['floor'];
       const prev = rows.flatMap(r => rowEnd[p.wall + r] || []);
@@ -1824,13 +1876,13 @@
         if (room < d.widthIn - 0.05 && room >= byId[d.id].widthIn * 0.5) {
           it.rw = room; d = itemDef(it);
           const p2 = placeOnWall(p.wall, d, after, null, false);
-          if (p2 && Math.abs(p2.x - after) < 0.1) { pos = p2; notes.push(`${p.wallName}: ${d.code} reduced to ${d.widthCm} cm to fit the drawn space (special work).`); }
+          if (p2 && Math.abs(p2.x - after) < 0.1) { pos = p2; notes.push(`${p.wallName}: ${codeOf(d)} reduced to ${d.widthCm} cm to fit the drawn space (special work).`); }
           else { delete it.rw; d = itemDef(it); }
         }
       }
-      if (!pos) { notes.push(`${p.wallName}: no room left for ${d.code}, left out.`); return; }
-      if (!pos.fits) notes.push(`${p.wallName}: ${d.code} does not fit and runs past the end of the wall. Move or remove it.`);
-      else if (!touching.length && Math.abs(pos.x - p.xIn) > 2) notes.push(`${p.wallName}: ${d.code} moved ${inch(Math.abs(pos.x - p.xIn))} to fit next to its neighbours.`);
+      if (!pos) { notes.push(`${p.wallName}: no room left for ${codeOf(d)}, left out.`); return; }
+      if (!pos.fits) notes.push(`${p.wallName}: ${codeOf(d)} does not fit and runs past the end of the wall. Move or remove it.`);
+      else if (!touching.length && Math.abs(pos.x - p.xIn) > 2) notes.push(`${p.wallName}: ${codeOf(d)} moved ${inch(Math.abs(pos.x - p.xIn))} to fit next to its neighbours.`);
       it.x = pos.x; state.items.push(it);
       rows.forEach(r => { (rowEnd[p.wall + r] = rowEnd[p.wall + r] || []).push({ a: p.xIn, b: pos.x + d.widthIn, de: p.xIn + (p.drawnW || d.widthCm) / 2.54 }); });
       placed++;
@@ -1921,6 +1973,7 @@
       d.countertop = !!d.prices && d.mount === 'floor' && d.heightCm < 100;
       byId[d.id] = d;
     });
+    baseStyle = null;
     state.items = state.items.filter(it => byId[it.id]);
     fillColorSelect();
     fillHandleUI();

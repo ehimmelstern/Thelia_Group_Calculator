@@ -185,7 +185,7 @@
       // The dishwasher front is the panel that covers an integrated dishwasher; prefer the plain door (SX) over door + filler (SY).
       case 'dishwasher': return { cat: ['appliance', 'usa'], kinds: ['dishwasher', 'dishwasher2'], depth: '57/61', avoid: /^SY/ };
       case 'fridge': return { cat: 'tallapp', kinds: ['fridgepanel'], depth: '57/61' };
-      case 'tall_pantry': return { cat: 'tall', kinds: wCm <= 60 ? ['tall1', 'tall2', 'pantry'] : ['tall2w', 'tall1'], depth: '57/61' };
+      case 'tall_pantry': return { cat: 'tall', kinds: wCm <= 60 ? ['tall1', 'tall2', 'pantry'] : ['tall2w', 'tall1'], depth: '57/61', avoid: /^SBM/ }; // SBM = broom unit, chosen by hand
       case 'tall_oven': return { cat: 'tallapp', kinds: ['ovencol', 'ovencol1'], depth: '57/61' };
       case 'tall_oven_micro': return { cat: 'tallapp', kinds: ['ovenmicro1', 'ovencol'], depth: '57/61' };
       case 'wall': return { cat: 'wall', kinds: narrow ? ['wdoor1', 'wdoor2'] : ['wdoor2', 'wdoor1'], depth: deep ? '67' : '34' };
