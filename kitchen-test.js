@@ -124,11 +124,13 @@
     if (w != null) { o.widthIn = +w; o.widthCm = r1(w * 2.54); }
     if (h != null) { o.heightIn = +h; o.heightCm = r1(h * 2.54); }
     if (y != null && isLiftable(d)) o.bottomIn = +y;
+    if (d.panelPriced && (w != null || h != null)) o.prices = [...Array(11).keys()].map(l => panelPrice(o.heightCm, o.widthCm, l));
     return o;
   }
   // Items that do not stand on the floor can be moved up and down; spaces, windows and doors can be resized.
   const isLiftable = d => ['wall', 'window', 'stack', 'hung'].includes(d.mount);
-  const isResizable = d => d.category === 'space' || d.category === 'room';
+  const isResizable = d => d.category === 'space' || d.category === 'room' || d.category === 'panel';
+  const isPanel = d => d && d.category === 'panel'; // free panels may overlap cabinets
   function activeWalls() {
     const lay = LAYOUTS.find(l => l.id === state.layout) || LAYOUTS[0];
     const ws = lay.walls.slice();
@@ -202,7 +204,7 @@
     state.items.forEach(it => {
       if (it.wall === w || it.wall === 'island' || !walls.includes(it.wall)) return;
       const d = itemDef(it);
-      if (!d || !isCabinet(d)) return;
+      if (!d || !isCabinet(d) || isPanel(d)) return;
       const hit = intersect(footprint(it), strip);
       if (!hit) return;
       const [a, b] = projectToWall(w, hit);
@@ -214,10 +216,11 @@
   // Everything on wall `w` that a cabinet shaped like `d` may not overlap.
   function blockers(w, d, excludeUid) {
     const list = [];
+    if (isPanel(d)) return list;
     state.items.forEach(it => {
       if (it.wall !== w || it.uid === excludeUid) return;
       const o = itemDef(it);
-      if (o && vOverlap(o, d)) list.push({ a: it.x, b: it.x + o.widthIn });
+      if (o && !isPanel(o) && vOverlap(o, d)) list.push({ a: it.x, b: it.x + o.widthIn });
     });
     cornerZones(w).forEach(z => { if (z.uid !== excludeUid && vOverlap(z, d)) list.push({ a: z.x, b: z.x + z.w }); });
     return list;
@@ -343,15 +346,21 @@
     const r = b.w.find(x => wCm <= x[0][1] + 0.05) || b.w[b.w.length - 1];
     return r[1][Math.min(10, Math.max(0, lvl))] || 0;
   }
+  function panelTooWide(d) {
+    const P = catalog && catalog.panels; if (!P) return 0;
+    const b = P.bands.find(x => d.heightCm <= x.h[1] + 0.05) || P.bands[P.bands.length - 1];
+    const max = b.w[b.w.length - 1][0][1];
+    return d.widthCm > max + 0.05 ? max : 0;
+  }
   // Exposed cabinet sides: the end of a run, or a side that a neighbour only partly covers (a tall unit next to a base
   // or wall unit). A side against the room wall or fully covered by a neighbour is not exposed.
-  const NO_SIDE_PANEL = ['room', 'filler', 'endpanel', 'sideboard', 'living', 'space'];
+  const NO_SIDE_PANEL = ['room', 'filler', 'endpanel', 'sideboard', 'living', 'space', 'panel'];
   function exposedSides(walls) {
     const out = [];
     walls.forEach(w => {
       const items = state.items.filter(it => it.wall === w && itemDef(it));
       const L = wallLength(w);
-      const others = items.filter(it => itemDef(it).category !== 'room').map(it => { const o = itemDef(it); return { a: it.x, b: it.x + o.widthIn, lo: o.bottomIn, hi: top(o), uid: it.uid }; })
+      const others = items.filter(it => itemDef(it).category !== 'room' && !isPanel(itemDef(it))).map(it => { const o = itemDef(it); return { a: it.x, b: it.x + o.widthIn, lo: o.bottomIn, hi: top(o), uid: it.uid }; })
         .concat(cornerZones(w).map(z => ({ a: z.x, b: z.x + z.w, lo: z.bottomIn, hi: z.bottomIn + z.heightIn, uid: z.uid })));
       items.forEach(it => {
         const d = itemDef(it);
@@ -852,7 +861,7 @@
     if (state.widthFilter !== 'all' && String(d.widthCm) !== state.widthFilter) return false;
     if (state.heightFilter !== 'all' && String(d.heightCm) !== state.heightFilter) return false;
     const df = state.depthFilter;
-    if (d.prices && df !== 'all') {
+    if (d.prices && df !== 'all' && !isPanel(d)) {
       if (df === 'std' && d.depth !== (d.category === 'sideboard' ? '49' : (d.mount === 'wall' || d.category === 'living') ? '34' : '57/61')) return false;
       if (df !== 'std' && d.depth !== df) return false;
     }
@@ -987,6 +996,7 @@
       <label>Gap to right <span class="kt-muted">${inch(Math.max(0, L - it.x - d.widthIn))}</span></label>
       ${isResizable(d) ? `<label>Width <span class="kt-ftin"><input type="number" id="kt-sel-w" step="0.5" min="6" value="${r1(d.widthIn)}"><em>in</em></span></label>
       <label>Height <span class="kt-ftin"><input type="number" id="kt-sel-h" step="0.5" min="6" value="${r1(d.heightIn)}"><em>in</em></span></label>` : ''}
+      ${isPanel(d) && panelTooWide(d) ? `<p class="kt-hint kt-bad">Wider than the list's widest panel at this height (${panelTooWide(d)} cm): priced at the widest band. Split it into two panels for an exact price.</p>` : ''}
       ${isLiftable(d) ? `<label>Bottom above floor <span class="kt-ftin"><input type="number" id="kt-sel-y" step="0.5" min="0" value="${r1(d.bottomIn)}"><em>in</em></span></label>
       <p class="kt-hint">Drag it up or down on the wall drawing too (Alt = no snapping).</p>` : ''}
       ${d.prices ? `<label>Finish <select id="${d.matLabels ? 'kt-sel-finish' : 'kt-sel-level'}">${levels}</select></label>` : ''}
