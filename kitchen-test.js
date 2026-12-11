@@ -393,6 +393,13 @@
     if (!P || !S || d.category !== 'panel') return false;
     return !!panelTooWide(d) || d.heightCm > P.bands[P.bands.length - 1].h[1] + 0.05;
   }
+  // A panel takes the dearer of the two tables when both apply; only the Smart panel when the table can't cover it.
+  function usesSmart(d, it) {
+    if (needsSmart(d)) return true;
+    if (d.category !== 'panel' || !(catalog && catalog.smartPanels)) return false;
+    const sm = smartInfo(d, it);
+    return !!sm && sm.eur > itemEuro(d, it.wall, priceIndex(it, d));
+  }
   function smartInfo(d, it) {
     const S = catalog.smartPanels;
     const c = hasOwn(it) ? colorBy(it.color) : colorBy(state.color);
@@ -443,7 +450,7 @@
     const lines = [];
     placed.forEach(it => {
       const d = itemDef(it);
-      const sm = needsSmart(d) ? smartInfo(d, it) : null;
+      const sm = usesSmart(d, it) ? smartInfo(d, it) : null;
       const eur = sm ? sm.eur : itemEuro(d, it.wall, priceIndex(it, d));
       cabinets += eur;
       if (isFloorCabinet(d)) floorInches += d.widthIn;
@@ -1071,17 +1078,17 @@
       ${handlePicker(it, d)}
       <div class="kt-sel-actions"><button type="button" id="kt-sel-dup">Duplicate</button>
       <button type="button" id="kt-sel-del" class="kt-danger">Remove</button></div>
-      ${d.prices && !needsSmart(d) ? (d.matLabels ? famTable(it, d) : priceTable(d, priceIndex(it, d))) : ''}`;
+      ${d.prices && !usesSmart(d, it) ? (d.matLabels ? famTable(it, d) : priceTable(d, priceIndex(it, d))) : ''}`;
   }
 
   // Which panel table prices this panel, and why.
   function panelNote(it, d) {
     if (d.category !== 'panel') return isPanel(d) && panelTooWide(d) ? `<p class="kt-hint kt-bad">Wider than the list's widest piece at this height (${panelTooWide(d)} cm): priced at the widest band.</p>` : '';
-    if (!needsSmart(d)) return '<p class="kt-hint">Priced as a 22 mm front/side panel (list pp. 408–409) by height and width.</p>';
-    const S = catalog.smartPanels, sm = smartInfo(d, it);
+    const S = catalog.smartPanels, sm = S ? smartInfo(d, it) : null, m = multipliers(), f = discountFactor();
+    const tab = needsSmart(d) ? null : itemEuro(d, it.wall, priceIndex(it, d));
+    if (!usesSmart(d, it)) return `<p class="kt-hint">Priced as a 22 mm front/side panel (list pp. 408–409) by height and width${sm ? `, the dearer option here (Smart panel would be ${money(sm.eur * m.cab * f, m.sym)})` : ''}.</p>`;
     if (!sm) return '<p class="kt-hint kt-bad">Pick a colour: this finish has no Smart panel price.</p>';
-    const m = multipliers(), f = discountFactor();
-    return `<p class="kt-hint">Larger than the front/side panel table, so priced as a Smart panel (ZPL, ${S.thickMm} mm, list p. ${S.page}): ${esc(sm.fam.name)} ${money(sm.rate * m.cab * f, m.sym)}/m² × ${sm.m2.toFixed(2)} m²${sm.m2 <= S.minM2 + 1e-9 ? ' (list minimum)' : ''} = <b>${money(sm.eur * m.cab * f, m.sym)}</b>.</p>`
+    return `<p class="kt-hint">${tab === null ? 'Larger than the front/side panel table' : `Dearer than the front/side panel table (${money(tab * m.cab * f, m.sym)})`}, so priced as a Smart panel (ZPL, ${S.thickMm} mm, list p. ${S.page}): ${esc(sm.fam.name)} ${money(sm.rate * m.cab * f, m.sym)}/m² × ${sm.m2.toFixed(2)} m²${sm.m2 <= S.minM2 + 1e-9 ? ' (list minimum)' : ''} = <b>${money(sm.eur * m.cab * f, m.sym)}</b>.</p>`
       + (sm.tooBig ? `<p class="kt-hint kt-bad">Over this finish's largest panel (${sm.maxLong} × ${sm.maxShort} mm): split it into two panels.</p>` : '');
   }
   // Per-cabinet handle: same as the whole kitchen, its own model (and finish), or none.
