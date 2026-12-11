@@ -331,3 +331,5 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt .kt-selection .kt-cpick-opt:hover { background: #fff8e6; }
 .kt .kt-selection .kt-cpick-opt.on { background: #fdf0c8; font-weight: 600; }
 .kt .kt-selection .kt-cpick-btn { background: #fff; font-weight: 400; }
+.kt-import-context { display: block; margin-top: 8px; }
+.kt-import-context textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.85rem; padding: 6px 8px; border: 1px solid #d7d2ca; border-radius: 6px; resize: vertical; }
