@@ -294,6 +294,59 @@
     });
   }
 
+  // Keep the drawing's symmetry (Elia): cabinets drawn the same width stay the same width, wall-unit edges that line up
+  // with the floor units below stay lined up, and tops that line up (wall units with each other or with tall units)
+  // stay lined up. Works in drawing units; tolerances are wider for sketches measured by eye.
+  const CABS = ['base', 'drawers', 'sink', 'cooktop', 'oven_under', 'range', 'dishwasher', 'fridge', 'tall_pantry', 'tall_broom', 'tall_oven',
+    'tall_oven_micro', 'wall', 'wall_lift', 'corner_base', 'tall_corner', 'appliance_space'];
+  const isUpper = el => ['wall', 'wall_lift'].includes(el.type) || el.row === 'wall';
+  function clusters(list, val, tol) {
+    const out = []; let cur = [];
+    list.slice().sort((a, b) => val(a) - val(b)).forEach(el => {
+      if (cur.length && val(el) - val(cur[0]) > tol(el)) { out.push(cur); cur = []; }
+      cur.push(el);
+    });
+    if (cur.length) out.push(cur);
+    return out.filter(c => c.length > 1);
+  }
+  function symmetryRule(walls, toCm) {
+    const perCm = 1 / toCm(1);
+    let gid = 0;
+    walls.forEach(w => {
+      const its = (w.items || []).filter(el => CABS.includes(el.type) && el.width > 0);
+      if (!its.length) return;
+      const est = its.some(el => el.sized === 'estimated');
+      const tolW = el => (est ? Math.max(2.5, toCm(el.width) * 0.05) : 1) * perCm;
+      // 1. Equal widths: one width per set (base/tall row and wall row separately).
+      [its.filter(el => !isUpper(el)), its.filter(isUpper)].forEach(row => clusters(row, el => +el.width, tolW).forEach(c => {
+        const m = c.reduce((t, el) => t + +el.width, 0) / c.length, g = ++gid;
+        c.forEach(el => { el.width = m; el.group = g; });
+      }));
+      // 2. Wall units line up with the edges of the floor units below.
+      const floor = its.filter(el => !isUpper(el));
+      const edges = floor.flatMap(el => [+el.x, +el.x + +el.width]);
+      its.filter(isUpper).forEach(el => {
+        const tol = (est ? Math.max(4, toCm(el.width) * 0.08) : 0.3) * perCm;
+        const near = v => edges.reduce((b, e) => (Math.abs(e - v) <= tol && (b == null || Math.abs(e - v) < Math.abs(b - v)) ? e : b), null);
+        const L = near(+el.x), R = near(+el.x + +el.width);
+        if (L != null && R != null && R > L) { el.x = L; el.width = R - L; el.aligned = true; }
+        else if (L != null) { el.width = +el.width + (+el.x - L); el.x = L; el.aligned = true; }
+        else if (R != null) { el.width = R - +el.x; el.aligned = true; }
+      });
+      // 3. Tops: wall units level with a tall unit's top, or with each other, share one top.
+      const topOf = el => (el.bottom != null && el.height != null) ? +el.bottom + +el.height : null;
+      const tolT = (est ? 5 : 2) * perCm;
+      const tallTop = Math.max(-1, ...floor.filter(el => el.row === 'tall' || /^tall|fridge/.test(el.type)).map(topOf).filter(v => v != null));
+      const ups = its.filter(el => isUpper(el) && topOf(el) != null);
+      // All wall and tall units share one top unless a dimensioned drawing clearly gives a different one (Elia).
+      ups.forEach(el => { if (est || (tallTop > 0 && Math.abs(topOf(el) - tallTop) <= tolT)) { if (tallTop > 0) el.bottom = tallTop - el.height; el.topTall = true; } });
+      clusters(ups.filter(el => !el.topTall), topOf, () => tolT).forEach(c => {
+        const t = Math.max(...c.map(topOf));
+        c.forEach(el => { el.bottom = t - el.height; });
+      });
+    });
+  }
+
   // layout: the JSON from callClaude (or pasted). items: catalog items from data/kitchen-test.json.
   // Returns { layout, room: {w, d, h} (inches, h may be null), island: {on, len}, walls: {w1: [...]},
   //           place: [{ id, wall, xIn, label, drawnW, usedW }], notes: [] }
@@ -318,6 +371,7 @@
     if (runs.length > need && runs.length > 3) notes.push(`Only the first walls were used: the planner has room for ${LAYOUT_WALLS[lay].length}.`);
     const map = assignWalls(lay, layout.walls);
     hoodRule(layout.walls, notes, fmt, toCm);
+    symmetryRule(layout.walls, toCm);
     const lenOf = id => { for (const [w, v] of map) if (v === id) return toIn(w.length); return 0; };
 
     const room = { w: Math.max(lenOf('w1'), lenOf('w4'), 24), d: 0, h: null };
@@ -342,13 +396,14 @@
         const d = pickItem(items, el, wCm, hCm, bCm);
         if (!d) { notes.push(`${name}: no catalog match for the ${el.type.replace(/_/g, ' ')} at ${fmt(toCm(el.x))}, left out.`); return; }
         const reducible = isReducible(el, spec(el.type, wCm, el.doors, el.deep));
-        if (reducible && d.widthCm > wCm + 0.5) notes.push(`${name}: ${d.code} (${fmt(d.widthCm)}) reduced to the drawn ${fmt(wCm)} (special work).`);
+        if (el.group || el.aligned) { /* sized in the planner to keep the drawing's symmetry */ }
+        else if (reducible && d.widthCm > wCm + 0.5) notes.push(`${name}: ${d.code} (${fmt(d.widthCm)}) reduced to the drawn ${fmt(wCm)} (special work).`);
         else if (Math.abs(d.widthCm - wCm) > 1.5 && !['shelf', 'room', 'space', 'panel'].includes(d.category))
           notes.push(`${name}: ${fmt(wCm)} ${el.type.replace(/_/g, ' ')} drawn, closest list size is ${fmt(d.widthCm)} (${d.code}).`);
         if (wallId === 'island' && (d.mount !== 'floor' || drawnH(d) > 102 || d.category === 'corner' || d.category === 'space')) {
           notes.push(`${name}: ${d.code} can't go on the island in the planner, left out.`); return;
         }
-        place.push({ id: d.id, wall: wallId, xIn: toIn(el.x), label: el.label || null, drawnW: wCm, drawnH: hCm, bottom: bCm, usedW: d.widthCm, wallName: name, row: el.row || null, reduce: reducible, hoodPrep: !!el.hoodPrep });
+        place.push({ id: d.id, wall: wallId, xIn: toIn(el.x), label: el.label || null, drawnW: wCm, drawnH: hCm, bottom: bCm, usedW: d.widthCm, wallName: name, row: el.row || null, reduce: reducible, hoodPrep: !!el.hoodPrep, group: el.group || null, aligned: !!el.aligned, topTall: !!el.topTall, est: el.sized === 'estimated' });
       });
     }
     if (skipped.top) notes.push(`${skipped.top} top panel${skipped.top === 1 ? '' : 's'} above the wall units placed as custom panels at the drawn size.`);

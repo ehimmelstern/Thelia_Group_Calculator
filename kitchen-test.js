@@ -1989,49 +1989,132 @@
     state.items = []; state.selected = null;
     const notes = plan.notes.slice();
     let placed = 0;
-    const rowEnd = {};
-    // Tall and base units first, then wall units, so the floor row keeps the drawn positions.
+    const rowEnd = {}, groups = new Map(), topUids = new Set();
+    // Tall and base units first (then the run is filled), then wall units lined up with what is below them.
     const order = p => { const d = byId[p.id]; return d.bottomIn > 0 ? 1 : 0; };
-    plan.place.filter(p => byId[p.id]).sort((a, b) => order(a) - order(b) || a.xIn - b.xIn).forEach(p => {
+    const list = plan.place.filter(p => byId[p.id]).sort((a, b) => order(a) - order(b) || a.xIn - b.xIn);
+    // Drawn position -> placed position on a wall, from the floor units' drawn and placed edges.
+    const mapX = (w, v) => {
+      const pts = (rowEnd[w + 'floor'] || []).flatMap(q => [[q.a, q.pa], [q.de, q.b]]).sort((m, n) => m[0] - n[0]);
+      if (!pts.length) return v;
+      const hit = pts.find(([dx]) => Math.abs(dx - v) < 0.3); if (hit) return hit[1];
+      if (v <= pts[0][0]) return v + pts[0][1] - pts[0][0];
+      const lastP = pts[pts.length - 1]; if (v >= lastP[0]) return v + lastP[1] - lastP[0];
+      const i = pts.findIndex(([dx]) => dx > v), [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      return x1 - x0 < 0.05 ? y0 : y0 + (v - x0) * (y1 - y0) / (x1 - x0);
+    };
+    const tallTop = w => Math.max(0, ...state.items.filter(o => o.wall === w && itemDef(o).bottomIn === 0 && top(itemDef(o)) > 60).map(o => top(itemDef(o))));
+    // Cabinets drawn as a matching set get one width: a list width all of them come in, close to the drawn one,
+    // or else the drawn width with each one reduced to it (special work). A fixed-size appliance in the set sets it.
+    const family = d => catalog.items.filter(x => x.category === d.category && x.kind === d.kind && x.depth === d.depth && x.mount === d.mount && Math.abs(x.heightCm - d.heightCm) < 0.6 && x.prices);
+    const groupW = new Map();
+    [...new Set(list.map(p => p.group).filter(Boolean))].forEach(g => {
+      const ms = list.filter(p => p.group === g), ds = ms.map(p => byId[p.id]);
+      const mean = ms.reduce((t, p) => t + p.drawnW, 0) / ms.length / 2.54;
+      const fixed = ds.find(d => !canReduce(d) && !isResizable(d));
+      if (fixed) { groupW.set(g, fixed.widthIn); notes.push(`${ms[0].wallName}: ${ms.length} units drawn the same width kept at the ${cmIn(fixed.widthCm)} of ${codeOf(fixed)}.`); return; }
+      const sets = ds.filter(canReduce).map(d => family(d).map(x => Math.round(x.widthIn * 10) / 10));
+      if (!sets.length) return;
+      const common = sets[0].filter(v => sets.every(st => st.includes(v)));
+      const tol = (ms.some(p => p.est) ? 4 : 0.5) / 2.54;
+      const near = common.filter(v => Math.abs(v - mean) <= tol).sort((a, b) => Math.abs(a - mean) - Math.abs(b - mean))[0];
+      groupW.set(g, near != null ? near : r1(mean));
+      notes.push(`${ms[0].wallName}: ${ms.length} units drawn the same width kept equal at ${cmIn(groupW.get(g) * 2.54)}${near != null ? '' : ' (reduced to size, special work)'}.`);
+    });
+    const placeOne = p => {
       let d = byId[p.id];
       const it = { uid: uidCounter++, id: d.id, wall: p.wall, x: 0 };
+      const gw = p.group && groupW.get(p.group);
+      if (gw && canReduce(d)) {
+        const exact = family(d).find(x => Math.abs(x.widthIn - gw) < 0.06);
+        const c = exact || widerItem(d, gw);
+        if (c) { it.id = c.id; if (!exact) it.rw = r1(gw); d = c; }
+      }
       // Windows, doors, open spaces and shelves take the drawn size.
       if (isResizable(d)) {
         if (p.drawnW) it.w = r1(p.drawnW / 2.54);
         if (p.drawnH && (!isPanel(d) || d.category === 'panel')) it.h = r1(p.drawnH / 2.54);
       }
       // A cabinet wider than drawn is reduced to the drawn width (special work), as Novacucina does.
-      if (p.reduce && canReduce(d) && p.drawnW / 2.54 < d.widthIn - 0.05) it.rw = r1(p.drawnW / 2.54);
+      if (!gw && p.reduce && canReduce(d) && p.drawnW / 2.54 < d.widthIn - 0.05) it.rw = r1(p.drawnW / 2.54);
       if (p.hoodPrep && canHood(d)) it.hoodPrep = true;
-      // Wall units, windows and panels hang at the drawn height.
-      if (p.bottom != null && p.bottom > 0 && isLiftable(d) && Math.abs(p.bottom / 2.54 - d.bottomIn) > 0.5) it.y = r1(p.bottom / 2.54);
+      const rows = isPanel(d) || d.category === 'room' ? [] : p.row === 'tall' ? ['floor', 'up'] : p.row === 'base' ? ['floor'] : p.row ? ['up'] : d.bottomIn > 0 ? ['up'] : top(d) > 60 ? ['floor', 'up'] : ['floor'];
+      // Wall units: line them up with the floor units below (same edges as drawn), widening or reducing them to match.
+      let mapped = null;
+      if (p.aligned && rows.length === 1 && rows[0] === 'up' && d.mount === 'wall' && (rowEnd[p.wall + 'floor'] || []).length && p.drawnW) {
+        const L = r1(mapX(p.wall, p.xIn)), R = r1(mapX(p.wall, p.xIn + p.drawnW / 2.54)), target = r1(R - L);
+        if (target > 4) {
+          mapped = L;
+          if (Math.abs(target - itemDef(it).widthIn) > 0.2 && canReduce(byId[it.id])) {
+            const c = widerItem(byId[it.id], target);
+            if (c) { it.id = c.id; if (c.widthIn > target + 0.05) it.rw = target; else delete it.rw; }
+          }
+          d = byId[it.id];
+        }
+      }
+      // Wall units, windows and panels hang at the drawn height. Wall units keep the drawn top (so tops stay level),
+      // and those drawn level with a tall unit take its top.
+      if (p.bottom != null && p.bottom > 0 && isLiftable(d)) {
+        const dd = itemDef(it);
+        let y = d.category !== 'panel' && d.mount === 'wall' && p.drawnH ? (p.bottom + p.drawnH) / 2.54 - dd.heightIn : p.bottom / 2.54;
+        const tt = p.topTall && tallTop(p.wall); if (tt) y = tt - dd.heightIn;
+        // never down onto what stands below it (a washer/dryer space, a base unit)
+        if (d.mount === 'wall') {
+          const xa = mapped != null ? mapped : p.xIn, xb = xa + dd.widthIn;
+          const below = state.items.filter(o => o.wall === p.wall && itemDef(o).bottomIn === 0 && top(itemDef(o)) < 72 && o.x < xb - 0.05 && o.x + itemDef(o).widthIn > xa + 0.05);
+          const floorTop = Math.max(0, ...below.map(o => top(itemDef(o))));
+          if (y < floorTop) y = floorTop;
+        }
+        if (Math.abs(y - d.bottomIn) > 0.5) it.y = r1(y);
+      }
       d = itemDef(it);
       if (!allowedOn(d, p.wall)) { notes.push(`${p.wallName}: ${codeOf(d)} can't go on the island, left out.`); return; }
       // Keep the drawn order: a unit starts no earlier than the end of the one before it in its row.
-      const rows = isPanel(d) || d.category === 'room' ? [] : p.row === 'tall' ? ['floor', 'up'] : p.row === 'base' ? ['floor'] : p.row ? ['up'] : d.bottomIn > 0 ? ['up'] : top(d) > 60 ? ['floor', 'up'] : ['floor'];
       const prev = rows.flatMap(r => rowEnd[p.wall + r] || []);
-      const touching = prev.filter(q => Math.abs(q.de - p.xIn) < 1); // drawn right against the unit before it: keep it that way
-      const after = touching.length ? Math.max(...touching.map(q => q.b)) : Math.max(0, p.xIn, ...prev.filter(q => q.a < p.xIn - 0.05).map(q => q.b));
+      const touching = mapped != null ? [] : prev.filter(q => Math.abs(q.de - p.xIn) < 1); // drawn right against the unit before it: keep it that way
+      let after = mapped != null ? Math.max(mapped, ...prev.filter(q => q.a < p.xIn - 0.05).map(q => q.b)) : touching.length ? Math.max(...touching.map(q => q.b)) : Math.max(0, p.xIn, ...prev.filter(q => q.a < p.xIn - 0.05).map(q => q.b));
       let pos = placeOnWall(p.wall, d, after, null, false);
+      // A unit of a matching set that runs out of room: take the space from a unit before it that is not in a set.
+      if (pos && (Math.abs(pos.x - after) > 2 || !pos.fits) && p.group && rows.length) {
+        const next = Math.min(wallLength(p.wall), ...blockers(p.wall, d, null).filter(k => k.a >= after - 0.05).map(k => k.a));
+        const over = r1(after + d.widthIn - next);
+        const rowIts = (rowEnd[p.wall + rows[0]] || []).map(q => state.items.find(x => x.uid === q.uid)).filter(Boolean).sort((m, n) => n.x - m.x);
+        const u = over > 0 && rowIts.find(o => !groups.get(o.uid) && canReduce(byId[o.id]) && itemDef(o).widthIn - over >= byId[o.id].widthIn * 0.5);
+        if (u) {
+          const du = itemDef(u), oldEnd = u.x + du.widthIn;
+          u.rw = r1(du.widthIn - over);
+          state.items.forEach(o => { if (o.wall === p.wall && o.uid !== u.uid && o.x >= oldEnd - 0.05) o.x = r1(o.x - over); });
+          Object.keys(rowEnd).filter(k => k.startsWith(p.wall)).forEach(k => rowEnd[k].forEach(q => { const o = state.items.find(x => x.uid === q.uid); if (o) { q.pa = o.x; q.b = o.x + itemDef(o).widthIn; } }));
+          notes.push(`${p.wallName}: ${codeOf(du)} reduced to ${cmIn(itemDef(u).widthCm)} so the matching units after it stay equal (special work).`);
+          after = r1(after - over);
+          pos = placeOnWall(p.wall, d, after, null, false);
+        }
+      }
       // No room at the drawn spot: make it narrower to fit (width reduction), as Thelia does, if it keeps at least half its width.
       if (pos && (Math.abs(pos.x - after) > 2 || !pos.fits) && canReduce(byId[d.id] || d)) {
         const next = Math.min(wallLength(p.wall), ...blockers(p.wall, d, null).filter(k => k.a >= after - 0.05).map(k => k.a));
         const room = r1(next - after);
         if (room < d.widthIn - 0.05 && room >= byId[d.id].widthIn * 0.5) {
-          it.rw = room; d = itemDef(it);
+          const keep = it.rw; it.rw = room; d = itemDef(it);
           const p2 = placeOnWall(p.wall, d, after, null, false);
           if (p2 && Math.abs(p2.x - after) < 0.1) { pos = p2; notes.push(`${p.wallName}: ${codeOf(d)} reduced to ${cmIn(d.widthCm)} to fit the drawn space (special work).`); }
-          else { delete it.rw; d = itemDef(it); }
+          else { if (keep != null) it.rw = keep; else delete it.rw; d = itemDef(it); }
         }
       }
       if (!pos) { notes.push(`${p.wallName}: no room left for ${codeOf(d)}, left out.`); return; }
       if (!pos.fits) notes.push(`${p.wallName}: ${codeOf(d)} does not fit and runs past the end of the wall. Move or remove it.`);
-      else if (!touching.length && Math.abs(pos.x - p.xIn) > 2) notes.push(`${p.wallName}: ${codeOf(d)} moved ${inch(Math.abs(pos.x - p.xIn))} to fit next to its neighbours.`);
+      else if (mapped == null && !touching.length && Math.abs(pos.x - p.xIn) > 2) notes.push(`${p.wallName}: ${codeOf(d)} moved ${inch(Math.abs(pos.x - p.xIn))} to fit next to its neighbours.`);
       it.x = pos.x; state.items.push(it);
-      rows.forEach(r => { (rowEnd[p.wall + r] = rowEnd[p.wall + r] || []).push({ a: p.xIn, b: pos.x + d.widthIn, de: p.xIn + (p.drawnW || d.widthCm) / 2.54, wall: p.wall, uid: it.uid, wn: p.wallName }); });
+      if (p.group) groups.set(it.uid, p.group);
+      if (p.topTall && d.mount === 'wall') topUids.add(it.uid);
+      rows.forEach(r => { (rowEnd[p.wall + r] = rowEnd[p.wall + r] || []).push({ a: p.xIn, pa: pos.x, b: pos.x + d.widthIn, de: p.xIn + (p.drawnW || d.widthCm) / 2.54, wall: p.wall, uid: it.uid, wn: p.wallName }); });
       placed++;
-    });
-    fillDrawnRuns(rowEnd, notes);
+    };
+    list.filter(p => order(p) === 0).forEach(placeOne);
+    fillDrawnRuns(rowEnd, notes, 'floor', groups);
+    list.filter(p => order(p) === 1).forEach(placeOne);
+    fillDrawnRuns(rowEnd, notes, 'up', groups);
+    alignTops(topUids, notes);
     state.activeWall = activeWalls()[0] === 'w2' && activeWalls().includes('w1') ? 'w1' : activeWalls()[0];
     refreshRoomInputs();
     renderAll();
@@ -2040,20 +2123,55 @@
     $('kt-import-notes').innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join('');
     $('kt-import-result').style.display = '';
   }
+  // Wall and tall units share one top height (Elia): the tall units' top, raised to the next list height if a wall unit
+  // can't come down that far (it would sit on a washer/dryer space or a base unit), else the top they need.
+  function alignTops(uids, notes) {
+    const floorTopUnder = o => {
+      const d = itemDef(o), a = o.x, b = o.x + d.widthIn;
+      return Math.max(0, ...state.items.filter(f => f.wall === o.wall && itemDef(f).bottomIn === 0 && top(itemDef(f)) < 72 && f.x < b - 0.05 && f.x + itemDef(f).widthIn > a + 0.05).map(f => top(itemDef(f))));
+    };
+    [...new Set(state.items.filter(o => uids.has(o.uid)).map(o => o.wall))].forEach(w => {
+      const ups = state.items.filter(o => o.wall === w && uids.has(o.uid));
+      const talls = state.items.filter(o => o.wall === w && itemDef(o).bottomIn === 0 && top(itemDef(o)) > 60 && itemDef(o).prices);
+      const need = Math.max(...ups.map(o => floorTopUnder(o) + itemDef(o).heightIn));
+      let T = talls.length ? Math.max(...talls.map(o => top(itemDef(o)))) : Math.max(...ups.map(o => top(itemDef(o))));
+      if (talls.length && need > T + 0.3) {
+        const swaps = talls.map(o => {
+          const d = byId[o.id];
+          const c = catalog.items.filter(x => x.category === d.category && x.kind === d.kind && x.depth === d.depth && Math.abs(x.widthCm - d.widthCm) < 0.1 && x.prices && x.heightIn > d.heightIn + 0.3 && /^SBM/.test(x.id) === /^SBM/.test(d.id)).sort((m, n) => m.heightIn - n.heightIn);
+          return [o, c.find(x => x.heightIn >= need - 0.3) || c[c.length - 1]];
+        });
+        if (swaps.every(([, c]) => c)) {
+          swaps.forEach(([o, c]) => { o.id = c.id; delete o.h; });
+          T = Math.max(...talls.map(o => top(itemDef(o))));
+          notes.push(`${WALLS[w].name}: tall units raised to ${cmIn(itemDef(talls[0]).heightCm)} so the wall units can line up with them.`);
+        }
+      }
+      T = Math.max(T, need);
+      ups.forEach(o => { const d = byId[o.id]; if (isLiftable(d)) o.y = r1(T - itemDef(o).heightIn); });
+      if (state.room.h < T) state.room.h = Math.min(168, Math.ceil(T * 2) / 2);
+      notes.push(`${WALLS[w].name}: wall and tall units aligned at one top height, ${cmIn(T * 2.54)} from the floor.`);
+    });
+  }
+  // Smallest list unit like `base` (same type, depth and height) at least `target` inches wide.
+  function widerItem(base, target) {
+    if (!canReduce(base)) return null;
+    return catalog.items.filter(x => x.category === base.category && x.kind === base.kind && x.depth === base.depth && x.mount === base.mount && Math.abs(x.heightCm - base.heightCm) < 0.6 && canReduce(x) && x.widthIn >= target - 0.05)
+      .sort((p, q) => p.widthIn - q.widthIn)[0] || null;
+  }
   // The cabinets must fill the whole run the drawing gives. A shortfall of up to 15 cm gets a filler after the end unit;
-  // a bigger one widens the end unit to the next list width up, reduced to size (special work).
-  function fillDrawnRuns(rowEnd, notes) {
-    const done = new Set();
-    Object.values(rowEnd).forEach(list => {
-      if (!list.length) return;
+  // a bigger one widens a unit to the next list width up, reduced to size (special work), and moves the ones after it.
+  // Cabinets drawn as a matching set stay matching: a unit outside a set is widened, else the whole set, equally.
+  function fillDrawnRuns(rowEnd, notes, which, groups) {
+    Object.keys(rowEnd).filter(k => k.endsWith(which)).forEach(k => {
+      const list = rowEnd[k]; if (!list.length) return;
       const w = list[0].wall, wn = list[0].wn;
       const end = Math.min(wallLength(w), Math.max(...list.map(q => q.de)));
       const last = list.reduce((m, q) => (q.b > m.b ? q : m));
       const gap = r1(end - last.b);
-      const it = state.items.find(x => x.uid === last.uid);
-      if (gap < 0.4 || !it || done.has(it.uid)) return;
-      done.add(it.uid);
-      const d = itemDef(it), base = byId[it.id];
+      const lastIt = state.items.find(x => x.uid === last.uid);
+      if (gap < 0.4 || !lastIt) return;
+      const d = itemDef(lastIt);
       const fits = (dd, x, uid) => { const pos = placeOnWall(w, dd, x, uid, false); return !!pos && pos.fits && Math.abs(pos.x - x) < 0.1; };
       if (gap <= 15 / 2.54 + 0.05) {
         const f = wallFiller(d);
@@ -2063,19 +2181,37 @@
           if (fits(itemDef(fi), fi.x, null)) { state.items.push(fi); notes.push(`${wn}: ${cmIn(Math.round(gap * 2.54))} filler ${codeOf(f)} added after ${codeOf(d)} so the cabinets fill the drawn run.`); return; }
         }
       }
-      if (canReduce(base)) {
-        const target = r1(d.widthIn + gap);
-        const c = catalog.items.filter(x => x.category === base.category && x.kind === base.kind && x.depth === base.depth && x.mount === base.mount && Math.abs(x.heightCm - base.heightCm) < 0.6 && canReduce(x) && x.widthIn >= target - 0.05)
-          .sort((p, q) => p.widthIn - q.widthIn)[0];
-        if (c) {
-          const old = { id: it.id, rw: it.rw };
-          it.id = c.id; if (c.widthIn > target + 0.05) it.rw = target; else delete it.rw;
-          if (fits(itemDef(it), it.x, it.uid)) { notes.push(`${wn}: ${codeOf(d)} widened to ${cmIn(itemDef(it).widthCm)} (${codeOf(c)}${it.rw != null ? ', reduced' : ''}) so the cabinets fill the drawn run.`); return; }
-          it.id = old.id; if (old.rw != null) it.rw = old.rw; else delete it.rw;
-        }
+      const inRow = list.map(q => state.items.find(x => x.uid === q.uid)).filter(Boolean).sort((a, b) => b.x - a.x);
+      const single = inRow.find(it => !groups.get(it.uid) && widerItem(byId[it.id], itemDef(it).widthIn + gap));
+      const g = groups.get(lastIt.uid);
+      const set = single ? [single] : g ? inRow.filter(it => groups.get(it.uid) === g) : [];
+      const before = set.map(it => codeOf(itemDef(it)));
+      if (set.length && widenAll(w, set, gap / set.length, which)) {
+        list.forEach(q => { const it = state.items.find(x => x.uid === q.uid); if (it) { q.pa = it.x; q.b = it.x + itemDef(it).widthIn; } });
+        notes.push(set.length === 1
+          ? `${wn}: ${before[0]} widened to ${cmIn(itemDef(set[0]).widthCm)} (${codeOf(itemDef(set[0]))}, reduced) so the cabinets fill the drawn run.`
+          : `${wn}: the ${set.length} matching ${before[0]} units each widened to ${cmIn(itemDef(set[0]).widthCm)} so the cabinets fill the drawn run and stay equal.`);
+        return;
       }
       notes.push(`${wn}: the cabinets end ${inch(gap)} short of the drawn run. Widen a unit or add a filler.`);
     });
+  }
+  function widenAll(w, set, each, which) {
+    const snap = state.items.map(o => ({ ...o }));
+    const inRow = o => (which === 'floor' ? itemDef(o).bottomIn === 0 : itemDef(o).bottomIn > 0) && itemDef(o).category !== 'room';
+    let ok = true;
+    set.slice().sort((a, b) => a.x - b.x).forEach(it => {
+      if (!ok) return;
+      const d0 = itemDef(it), target = r1(d0.widthIn + each), c = widerItem(byId[it.id], target);
+      if (!c) { ok = false; return; }
+      const oldEnd = it.x + d0.widthIn;
+      it.id = c.id; if (c.widthIn > target + 0.05) it.rw = target; else delete it.rw;
+      const delta = itemDef(it).widthIn - d0.widthIn;
+      state.items.forEach(o => { if (o.wall === w && o.uid !== it.uid && o.x >= oldEnd - 0.05 && inRow(o)) o.x = r1(o.x + delta); });
+    });
+    if (ok) ok = state.items.filter(o => o.wall === w && inRow(o)).every(o => o.x + itemDef(o).widthIn <= wallLength(w) + 0.05);
+    if (!ok) { state.items.forEach((o, i) => { Object.keys(o).forEach(k => delete o[k]); Object.assign(o, snap[i]); }); }
+    return ok;
   }
   function runImport(layoutJson) {
     if (!catalog) throw new Error('The cabinet list is still loading. Try again in a moment.');
