@@ -170,6 +170,9 @@
   }
   // LED strip (SKY_B) recessed in a shelf, panel or wall-unit bottom: length = item width less a small trim, within the list's limits.
   const ledAllowed = d => !!(catalog && catalog.lighting) && (['shelf', 'panel'].includes(d.category) || ['wall', 'hung'].includes(d.mount));
+  // Thelia rule: wall units (uppers) are always planned with integrated lighting, unless it is removed on that unit (it.led === false).
+  const isUpper = d => d.mount === 'wall' && !!d.prices && !['filler', 'endpanel', 'room'].includes(d.category);
+  const ledOn = (it, d) => !!it && ledAllowed(d) && (it.led === true || (it.led !== false && isUpper(d)));
   function ledInfo(d) {
     const Lg = catalog.lighting;
     const mm = Math.max(Lg.minMm, Math.min(Lg.maxMm, d.widthCm * 10 - Lg.trimMm));
@@ -571,7 +574,7 @@
       const eur = (sm ? sm.eur : itemEuro(d, it.wall, priceIndex(it, d))) + tr * (tr ? catalog.thickShelves.triade : 0) + sw.eur;
       cabinets += eur;
       let led = null;
-      if (it.led && ledAllowed(d)) { led = ledInfo(d); ledEur += led.eur; ledN++; ledW += led.w; ledMm += led.mm; }
+      if (ledOn(it, d)) { led = ledInfo(d); ledEur += led.eur; ledN++; ledW += led.w; ledMm += led.mm; }
       if (isFloorCabinet(d)) floorInches += d.widthIn;
       if (d.countertop) { counterRun += d.widthIn; if (it.wall !== 'island') splashRun += d.widthIn; }
       if (it.wall === 'island' && isCabinet(d)) islandRun += d.widthIn;
@@ -914,7 +917,7 @@
       });
       // LED lighting: strip on the unit's underside and a soft glow below it
       if (catalog && catalog.lighting) items.forEach(it => {
-        const d = itemDef(it); if (!it.led || !ledAllowed(d)) return;
+        const d = itemDef(it); if (!ledOn(it, d)) return;
         const len = ledInfo(d).mm / 25.4, x0 = it.x + (d.widthIn - len) / 2, yb = Y(d.bottomIn), drop = Math.min(14, Math.max(4, d.bottomIn * 0.35));
         s.push(`<g class="kt-led" pointer-events="none"><polygon points="${x0},${yb} ${x0 + len},${yb} ${x0 + len + 2},${yb + drop} ${x0 - 2},${yb + drop}" fill="url(#kt-led-glow)"/>`
           + `<rect x="${x0}" y="${yb - 0.35}" width="${len}" height="0.7" fill="#ffd34d" stroke="#e0a800" stroke-width="0.15"><title>SKY_B LED ${r1(len)}" (${r1(len * 2.54)} cm)</title></rect></g>`);
@@ -1232,7 +1235,7 @@
       ${canReduce(byId[it.id]) && catalog.specialWorks ? `<label>Width <span class="kt-ftin"><input type="number" id="kt-sel-rw" step="0.1" min="${r1(byId[it.id].widthIn / 2)}" max="${r1(byId[it.id].widthIn)}" value="${r1(d.widthIn)}"><em>in</em></span></label>
       <p class="kt-hint">${d.reducedFromCm ? `Reduced from the ${d.reducedFromCm} cm list width (${d.widthCm} cm), special work +€${specialWorks(it, d).parts[0].eur}.` : `List width ${d.widthCm} cm. A narrower width is made to order: +€${catalog.specialWorks.widthReduction}${/^drawers/.test(d.kind) ? ` + €${catalog.specialWorks.drawerReduction} per drawer` : ''}.`}</p>` : ''}
       ${canHood(d) && catalog.specialWorks ? `<label class="kt-check"><input type="checkbox" id="kt-sel-hood" ${it.hoodPrep ? 'checked' : ''}> Prepared for the client's own hood <span class="kt-muted">+€${catalog.specialWorks.clientHood}</span></label>` : ''}
-      ${ledAllowed(d) ? `<div class="kt-led-row"><button type="button" id="kt-sel-led" class="${it.led ? 'kt-led-on' : ''}">${it.led ? '✕ Remove lighting' : '💡 Add lighting'}</button>${it.led ? `<span class="kt-muted">SKY_B LED ${r1(ledInfo(d).mm / 10)} cm: ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)}, power supply added in the summary</span>` : '<span class="kt-muted">SKY_B LED strip under this unit, €179/m</span>'}</div>` : ''}
+      ${ledAllowed(d) ? `<div class="kt-led-row"><button type="button" id="kt-sel-led" class="${ledOn(it, d) ? 'kt-led-on' : ''}">${ledOn(it, d) ? '✕ Remove lighting' : '💡 Add lighting'}</button>${ledOn(it, d) ? `<span class="kt-muted">SKY_B LED ${r1(ledInfo(d).mm / 10)} cm: ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)}, power supply added in the summary${isUpper(d) && it.led !== true ? ' (standard on wall units)' : ''}</span>` : '<span class="kt-muted">SKY_B LED strip under this unit, €179/m</span>'}</div>` : ''}
       ${panelNote(it, d)}
       ${isLiftable(d) ? `<label>Bottom above floor <span class="kt-ftin"><input type="number" id="kt-sel-y" step="0.5" min="0" value="${r1(d.bottomIn)}"><em>in</em></span></label>
       <p class="kt-hint">Drag it up or down on the wall drawing too (Alt = no snapping).</p>` : ''}
@@ -1691,7 +1694,7 @@
     const selHost = $('kt-selection');
     selHost.addEventListener('click', e => {
       if (e.target.closest('#kt-sel-close')) { state.selected = null; renderAll(); return; }
-      if (e.target.closest('#kt-sel-led')) { const it = state.items.find(i => i.uid === state.selected); if (!it) return; pushHistory(); it.led = it.led ? undefined : true; renderAll(); return; }
+      if (e.target.closest('#kt-sel-led')) { const it = state.items.find(i => i.uid === state.selected); if (!it) return; const d = itemDef(it); pushHistory(); it.led = ledOn(it, d) ? (isUpper(d) ? false : undefined) : (isUpper(d) ? undefined : true); renderAll(); return; }
       if (e.target.id === 'kt-sel-del') removeSelected();
       if (e.target.id === 'kt-sel-dup') {
         const it = state.items.find(i => i.uid === state.selected); if (!it) return;
