@@ -124,13 +124,19 @@
     if (w != null) { o.widthIn = +w; o.widthCm = r1(w * 2.54); }
     if (h != null) { o.heightIn = +h; o.heightCm = r1(h * 2.54); }
     if (y != null && isLiftable(d)) o.bottomIn = +y;
+    if (d.materials === 'shelf' && w != null) o.prices = shelfPrices(o.widthCm, d.shelfDeep);
     if (d.panelPriced && (w != null || h != null)) o.prices = [...Array(11).keys()].map(l => panelPrice(o.heightCm, o.widthCm, l));
     return o;
   }
+  // Shelf price for a length (cm): per-metre rate of each finish for the depth band, minimum charge 0.5 m.
+  function shelfPrices(lenCm, deep) {
+    const S = catalog && catalog.shelves; if (!S) return [];
+    return S.rates.map(r => Math.round(Math.max(S.minM, lenCm / 100) * r[deep ? 1 : 0] * 100) / 100);
+  }
   // Items that do not stand on the floor can be moved up and down; spaces, windows and doors can be resized.
   const isLiftable = d => ['wall', 'window', 'stack', 'hung'].includes(d.mount);
-  const isResizable = d => d.category === 'space' || d.category === 'room' || d.category === 'panel';
-  const isPanel = d => d && d.category === 'panel'; // free panels may overlap cabinets
+  const isResizable = d => ['space', 'room', 'panel', 'shelf'].includes(d.category);
+  const isPanel = d => d && (d.category === 'panel' || d.category === 'shelf'); // free panels may overlap cabinets
   function activeWalls() {
     const lay = LAYOUTS.find(l => l.id === state.layout) || LAYOUTS[0];
     const ws = lay.walls.slice();
@@ -330,6 +336,7 @@
   // Price of one handle for a front. Tall-only handles are priced by door height and only on tall units (null = not priced).
   function handlePrice(frontCm, d) {
     const H = handleModel();
+    if (H.pushPull) return /^drawers/.test(d.kind) ? H.pushPull.drawer : /lift/.test(d.kind) ? H.pushPull.lift : H.pushPull.door;
     if (H.tallOnly && !(d && isTallUnit(d))) return null;
     if (H.tallTable && d && isTallUnit(d) && d.heightCm >= (H.tallMinCm || 199)) {
       const r = H.tallTable.find(x => x[0] >= d.heightCm * 10 - 1) || H.tallTable[H.tallTable.length - 1];
@@ -354,7 +361,7 @@
   }
   // Exposed cabinet sides: the end of a run, or a side that a neighbour only partly covers (a tall unit next to a base
   // or wall unit). A side against the room wall or fully covered by a neighbour is not exposed.
-  const NO_SIDE_PANEL = ['room', 'filler', 'endpanel', 'sideboard', 'living', 'space', 'panel'];
+  const NO_SIDE_PANEL = ['room', 'filler', 'endpanel', 'sideboard', 'living', 'space', 'panel', 'shelf'];
   function exposedSides(walls) {
     const out = [];
     walls.forEach(w => {
@@ -994,8 +1001,8 @@
       <div class="kt-sel-name"><b>${esc(d.code)}</b> ${esc(d.name)}<br><span class="kt-muted">${d.widthCm} × ${d.heightCm} cm${d.prices ? `, depth ${esc(d.depth)}` : ''} (${r1(d.widthIn)}" W × ${r1(d.heightIn)}" H incl. plinth) · ${esc(WALLS[it.wall].name)}${d.page ? ` · list p. ${d.page}` : ''}${d.note ? ` · ${esc(d.note)}` : ''}</span></div>
       <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em></span></label>
       <label>Gap to right <span class="kt-muted">${inch(Math.max(0, L - it.x - d.widthIn))}</span></label>
-      ${isResizable(d) ? `<label>Width <span class="kt-ftin"><input type="number" id="kt-sel-w" step="0.5" min="6" value="${r1(d.widthIn)}"><em>in</em></span></label>
-      <label>Height <span class="kt-ftin"><input type="number" id="kt-sel-h" step="0.5" min="6" value="${r1(d.heightIn)}"><em>in</em></span></label>` : ''}
+      ${isResizable(d) ? `<label>${d.category === 'shelf' ? 'Length' : 'Width'} <span class="kt-ftin"><input type="number" id="kt-sel-w" step="0.5" min="6" value="${r1(d.widthIn)}"><em>in</em></span></label>
+      ${d.category === 'shelf' ? '' : `<label>Height <span class="kt-ftin"><input type="number" id="kt-sel-h" step="0.5" min="6" value="${r1(d.heightIn)}"><em>in</em></span></label>`}` : ''}
       ${isPanel(d) && panelTooWide(d) ? `<p class="kt-hint kt-bad">Wider than the list's widest panel at this height (${panelTooWide(d)} cm): priced at the widest band. Split it into two panels for an exact price.</p>` : ''}
       ${isLiftable(d) ? `<label>Bottom above floor <span class="kt-ftin"><input type="number" id="kt-sel-y" step="0.5" min="0" value="${r1(d.bottomIn)}"><em>in</em></span></label>
       <p class="kt-hint">Drag it up or down on the wall drawing too (Alt = no snapping).</p>` : ''}
@@ -1386,7 +1393,7 @@
       const row = m.tallOnly ? m.table[0] : (m.table.find(r => r[0] >= 599) || m.table[m.table.length - 1]);
       const p = row[1][Math.min(fi, row[1].length - 1)];
       return `<button type="button" class="kt-hcard${m.id === state.handle ? ' on' : ''}" data-handle="${esc(m.id)}" title="${esc(m.name)}${m.note ? ' · ' + esc(m.note) : ''}">
-        <span class="kt-himg"><img src="${esc(m.img)}" alt="${esc(m.name)}" loading="lazy"></span><b>${esc(m.id)}</b><em>${esc(m.tallOnly ? 'Tall doors only' : m.shape === 'edge' || m.shape === 'edge30' ? 'Edge profile' : m.shape === 'inset' ? 'Inset' : m.shape === 'recess' ? 'Milled into door' : 'Bar handle')}</em><span>${money(p * mul.cab * fac, mul.sym)}${m.tallOnly ? ' / tall door' : ''}</span></button>`;
+        <span class="kt-himg"><img src="${esc(m.img)}" alt="${esc(m.name)}" loading="lazy"></span><b>${esc(m.id)}</b><em>${esc(m.tallOnly ? 'Tall doors only' : m.shape === 'edge' || m.shape === 'edge30' ? 'Edge profile' : m.shape === 'inset' ? 'Inset' : m.shape === 'recess' ? 'Milled into door' : m.shape === 'push' ? 'No handle' : 'Bar handle')}</em><span>${money(p * mul.cab * fac, mul.sym)}${m.tallOnly ? ' / tall door' : m.pushPull ? ' / door' : ''}</span></button>`;
     }).join('');
     $('kt-handle-info').innerHTML = M ? `<b>${esc(M.name)}</b>${M.note ? ` · ${esc(M.note)}` : ''} · list p. ${M.page}`
       : '<b class="kt-bad">Select a handle below.</b> The price is not complete until a handle is chosen.';
