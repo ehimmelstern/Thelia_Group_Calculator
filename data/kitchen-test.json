@@ -183,7 +183,12 @@
     ],
     "lenMm": 150,
     "page": 72,
-    "note": "Always 150 mm wide, centred on the top edge"
+    "note": "Always 150 mm wide, centred on the top edge",
+    "side": {
+     "t": "edge",
+     "h": 22,
+     "d": 19
+    }
    },
    {
     "id": "M992",
@@ -294,7 +299,12 @@
     ],
     "lenMm": 597,
     "page": 76,
-    "note": "Runs the full width of the front"
+    "note": "Runs the full width of the front",
+    "side": {
+     "t": "edge",
+     "h": 30,
+     "d": 22
+    }
    },
    {
     "id": "M30",
@@ -405,7 +415,12 @@
     ],
     "lenMm": 596.5,
     "page": 77,
-    "note": "Runs the full width of the front"
+    "note": "Runs the full width of the front",
+    "side": {
+     "t": "edge30",
+     "h": 30,
+     "d": 22
+    }
    },
    {
     "id": "M101",
@@ -496,7 +511,12 @@
     ],
     "lenMm": 597,
     "page": 78,
-    "note": "Base units only, always horizontal, with K01 bases. 45° end surcharge €30 not included"
+    "note": "Base units only, always horizontal, with K01 bases. 45° end surcharge €30 not included",
+    "side": {
+     "t": "edge",
+     "h": 30,
+     "d": 22
+    }
    },
    {
     "id": "M1136",
@@ -515,7 +535,12 @@
     ],
     "lenMm": 202,
     "page": 81,
-    "note": "One size for every front"
+    "note": "One size for every front",
+    "side": {
+     "t": "bar",
+     "P": 35,
+     "T": 9.5
+    }
    },
    {
     "id": "M1138",
@@ -598,7 +623,12 @@
      ]
     ],
     "lenMm": 201,
-    "page": 82
+    "page": 82,
+    "side": {
+     "t": "bar",
+     "P": 28,
+     "T": 9
+    }
    },
    {
     "id": "M1135",
@@ -670,7 +700,12 @@
      ]
     ],
     "lenMm": 266,
-    "page": 83
+    "page": 83,
+    "side": {
+     "t": "bar",
+     "P": 32,
+     "T": 10
+    }
    },
    {
     "id": "M140",
@@ -742,7 +777,12 @@
      ]
     ],
     "lenMm": 494,
-    "page": 84
+    "page": 84,
+    "side": {
+     "t": "bar",
+     "P": 30,
+     "T": 10.5
+    }
    },
    {
     "id": "M875",
@@ -809,7 +849,12 @@
     ],
     "lenMm": 384,
     "page": 85,
-    "note": "No 15 cm size; the 30 cm size is used"
+    "note": "No 15 cm size; the 30 cm size is used",
+    "side": {
+     "t": "bar",
+     "P": 22,
+     "T": 10.5
+    }
    },
    {
     "id": "M1151",
@@ -888,7 +933,12 @@
     ],
     "lenMm": 300,
     "page": 87,
-    "note": "Listed up to 90 cm fronts; wider fronts use the 90 cm size"
+    "note": "Listed up to 90 cm fronts; wider fronts use the 90 cm size",
+    "side": {
+     "t": "bar",
+     "P": 30,
+     "T": 10
+    }
    },
    {
     "id": "M1139",
@@ -971,7 +1021,12 @@
      ]
     ],
     "lenMm": 482,
-    "page": 89
+    "page": 89,
+    "side": {
+     "t": "bar",
+     "P": 25,
+     "T": 12
+    }
    },
    {
     "id": "M1142",
@@ -1043,7 +1098,12 @@
      ]
     ],
     "lenMm": 482,
-    "page": 90
+    "page": 90,
+    "side": {
+     "t": "bar",
+     "P": 20,
+     "T": 12
+    }
    },
    {
     "id": "M1143",
@@ -1064,7 +1124,12 @@
     ],
     "lenMm": 224,
     "page": 91,
-    "note": "One size. The list also offers lacquer in door colour, but its price is not readable in the text copy"
+    "note": "One size. The list also offers lacquer in door colour, but its price is not readable in the text copy",
+    "side": {
+     "t": "bar",
+     "P": 30,
+     "T": 12
+    }
    },
    {
     "id": "M1152",
@@ -1085,7 +1150,12 @@
     ],
     "lenMm": 128,
     "page": 95,
-    "note": "One size for every front"
+    "note": "One size for every front",
+    "side": {
+     "t": "knob",
+     "P": 27,
+     "T": 9
+    }
    },
    {
     "id": "M1153",
@@ -1114,7 +1184,12 @@
     ],
     "lenMm": 120,
     "page": 95,
-    "note": "One size for every front"
+    "note": "One size for every front",
+    "side": {
+     "t": "bar",
+     "P": 35,
+     "T": 10
+    }
    },
    {
     "id": "M113",
@@ -1251,7 +1326,12 @@
     ],
     "lenMm": 597,
     "page": 96,
-    "note": "Runs the full width of the front"
+    "note": "Runs the full width of the front",
+    "side": {
+     "t": "edge",
+     "h": 27,
+     "d": 24
+    }
    },
    {
     "id": "M450",
@@ -1282,7 +1362,12 @@
     ],
     "lenMm": 182,
     "page": 98,
-    "note": "Set into the door (MK1 Doga)"
+    "note": "Set into the door (MK1 Doga)",
+    "side": {
+     "t": "inset",
+     "w": 11,
+     "dd": 9
+    }
    },
    {
     "id": "M550",
@@ -1325,7 +1410,12 @@
     ],
     "lenMm": 182,
     "page": 99,
-    "note": "54 mm on fronts up to 30 cm, 182 mm on wider fronts"
+    "note": "54 mm on fronts up to 30 cm, 182 mm on wider fronts",
+    "side": {
+     "t": "inset",
+     "w": 16,
+     "dd": 14
+    }
    },
    {
     "id": "M953",
@@ -1344,7 +1434,12 @@
     ],
     "lenMm": 85,
     "page": 101,
-    "note": "One size for every front"
+    "note": "One size for every front",
+    "side": {
+     "t": "bar",
+     "P": 23,
+     "T": 10
+    }
    },
    {
     "id": "M389",
@@ -1364,7 +1459,12 @@
     "lenMm": 1180,
     "page": 93,
     "note": "Tall units only (vertical). Other fronts are not priced with this handle",
-    "tallOnly": true
+    "tallOnly": true,
+    "side": {
+     "t": "bar",
+     "P": 25,
+     "T": 8
+    }
    },
    {
     "id": "M1149",
@@ -1405,7 +1505,48 @@
     "lenMm": 1980,
     "page": 94,
     "note": "Tall units only (vertical), priced by door height. Other fronts are not priced with this handle",
-    "tallOnly": true
+    "tallOnly": true,
+    "side": {
+     "t": "bar",
+     "P": 30,
+     "T": 12
+    }
+   },
+   {
+    "id": "M804",
+    "name": "M804 recessed handle (milled into the door)",
+    "shape": "recess",
+    "finishes": [
+     "Lacquered door",
+     "Veneered door"
+    ],
+    "table": [
+     [
+      1200,
+      [
+       62,
+       250
+      ]
+     ]
+    ],
+    "lenMm": 600,
+    "page": 74,
+    "note": "Surcharge per door, milled into Sistema 2.2 lacquered or veneered doors (not Rovere eccimeri, Cannetè, Barrique). Doors at least 30 cm wide; vertical version on tall doors from 199 cm",
+    "tallTable": [
+     [
+      2710,
+      [
+       75,
+       330
+      ]
+     ]
+    ],
+    "side": {
+     "t": "recess",
+     "h": 40,
+     "w": 28,
+     "lip": 12
+    }
    }
   ],
   "grooveFinishes": [

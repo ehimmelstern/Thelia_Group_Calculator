@@ -295,6 +295,10 @@
   function handlePrice(frontCm, d) {
     const H = handleModel();
     if (H.tallOnly && !(d && isTallUnit(d))) return null;
+    if (H.tallTable && d && isTallUnit(d) && d.heightCm >= 199) {
+      const r = H.tallTable.find(x => x[0] >= d.heightCm * 10 - 1) || H.tallTable[H.tallTable.length - 1];
+      return r[1][Math.min(+state.handleFin, r[1].length - 1)] || 0;
+    }
     const mm = H.tallOnly ? d.heightCm * 10 : frontCm * 10;
     const row = H.table.find(r => r[0] >= mm - 1) || H.table[H.table.length - 1];
     return row[1][Math.min(+state.handleFin, row[1].length - 1)] || 0;
@@ -1141,33 +1145,39 @@
     }
   }
 
-  // Line drawing of a handle on a 60 cm x 30 cm drawer front, to scale from the list's handle length.
+  // Side view (cross-section) of a handle on the top of a 22 mm door, in mm, from the list's dimensions where given.
   function handleSVG(m, finish) {
     const f = (finish || '').toLowerCase();
-    const col = /black|anodi|nero/.test(f) ? '#2b2b2b' : /gold|brass|bronze/.test(f) ? '#b58b3c' : /white/.test(f) ? '#f7f7f5' : /champagne/.test(f) ? '#d9c49a' : /microtec|lacquer/.test(f) ? '#8c7f73' : '#a3a8ad';
-    const out = [];
-    if (m.tallOnly) {
-      // tall door shown lying on its side: 218 cm x 60 cm
-      const sc = 112 / 2180, x0 = 4, h = 600 * sc;
-      out.push(`<rect x="${x0}" y="${22 - h / 2}" width="112" height="${h}" fill="#f3eee6" stroke="#5b4d43" stroke-width="0.7"/>`);
-      const len = Math.min(m.lenMm, 2080) * sc;
-      out.push(`<rect x="${60 - len / 2}" y="${22 - h / 2 + 3}" width="${len}" height="3.2" rx="1.6" fill="${col}" stroke="#222" stroke-width="0.4"/>`);
-    } else {
-      const sc = 112 / 600, x0 = 4;
-      out.push(`<rect x="${x0}" y="5" width="112" height="36" fill="#f3eee6" stroke="#5b4d43" stroke-width="0.7"/>`);
-      const len = Math.min(m.lenMm, 600) * sc, x = 60 - len / 2;
-      if (m.shape === 'edge' || m.shape === 'edge30') {
-        out.push(`<rect x="${x}" y="2" width="${len}" height="6" fill="${col}" stroke="#222" stroke-width="0.4"/>`);
-        if (m.shape === 'edge30') out.push(`<path d="M ${x} 8 L ${x + len} 8 L ${x + len - 2} 11 L ${x + 2} 11 Z" fill="#cfc7bd" stroke="#555" stroke-width="0.4"/>`);
-      } else if (m.shape === 'inset') {
-        out.push(`<rect x="${x}" y="9" width="${len}" height="5.5" rx="2.7" fill="${col}" stroke="#111" stroke-width="0.6"/>`);
-        out.push(`<rect x="${x + 1}" y="10" width="${len - 2}" height="1.6" rx="0.8" fill="#000" opacity="0.25"/>`);
-      } else {
-        const t = len < 25 ? 4.5 : 3.4;
-        out.push(`<rect x="${x}" y="11" width="${len}" height="${t}" rx="${t / 2}" fill="${col}" stroke="#222" stroke-width="0.4"/>`);
-      }
+    const col = /black|anodi|nero/.test(f) ? '#2b2b2b' : /gold|brass|bronze/.test(f) ? '#b58b3c' : /white/.test(f) ? '#f7f7f5' : /champagne/.test(f) ? '#d9c49a' : /veneer/.test(f) ? '#8a5a35' : /microtec|lacquer/.test(f) ? '#8c7f73' : '#a3a8ad';
+    const S = m.side || { t: 'bar', P: 30, T: 10 };
+    const door = '#efe8dd', edge = '#5b4d43', X0 = 10, X1 = 32, TOP = 10, BOT = 54; // door slab: 22 mm thick
+    const o = [];
+    const slab = (y0) => o.push(`<rect x="${X0}" y="${y0}" width="${X1 - X0}" height="${BOT - y0}" fill="${door}" stroke="${edge}" stroke-width="0.6"/>`);
+    const cut = `<path d="M ${X0 - 2} ${BOT} L ${X1 + 2} ${BOT}" stroke="#fff" stroke-width="3"/><path d="M ${X0 - 2} ${BOT - 1.5} q 6 -2 12 0 t 14 0" fill="none" stroke="${edge}" stroke-width="0.4" stroke-dasharray="1 1"/>`;
+    if (S.t === 'bar' || S.t === 'knob') {
+      slab(TOP);
+      const y = TOP + 8, P = S.P, T = S.T, post = Math.max(3, T * 0.45);
+      o.push(`<rect x="${X1}" y="${y + T / 2 - post / 2}" width="${P - T / 2}" height="${post}" fill="${col}" stroke="#222" stroke-width="0.4"/>`);
+      o.push(S.t === 'knob'
+        ? `<rect x="${X1 + P - T}" y="${y - T * 0.3}" width="${T}" height="${T * 1.6}" rx="${T / 2}" fill="${col}" stroke="#222" stroke-width="0.5"/>`
+        : `<rect x="${X1 + P - T}" y="${y}" width="${T}" height="${T}" rx="${T * 0.3}" fill="${col}" stroke="#222" stroke-width="0.5"/>`);
+    } else if (S.t === 'edge' || S.t === 'edge30') {
+      const h = Math.min(S.h, 30), yb = TOP + h;
+      slab(yb);
+      const pts = S.t === 'edge30'
+        ? `${X0},${TOP} ${X1},${TOP} ${X1},${TOP + h * 0.3} ${X1 - 7},${yb} ${X0},${yb}`
+        : `${X0},${TOP} ${X1 + 1},${TOP} ${X1 + 1},${TOP + 4} ${X1 - 7},${TOP + h * 0.55} ${X1},${yb} ${X0},${yb}`;
+      o.push(`<polygon points="${pts}" fill="${col}" stroke="#222" stroke-width="0.5"/>`);
+    } else if (S.t === 'inset') {
+      slab(TOP);
+      o.push(`<rect x="${X1 - S.dd}" y="${TOP + 6}" width="${S.dd}" height="${S.w}" fill="${col}" stroke="#222" stroke-width="0.5"/>`);
+      o.push(`<rect x="${X1 - S.dd + 1.5}" y="${TOP + 8}" width="${S.dd - 1.5}" height="${S.w - 5}" fill="#1a1a1a" opacity="0.35"/>`);
+    } else if (S.t === 'recess') {
+      // M804: groove milled into the top of the door (traced from the list drawing: 40 / 28 / 12 / 22 mm)
+      o.push(`<path d="M ${X0} ${BOT} L ${X0} ${TOP} L ${X0 + 6} ${TOP} L ${X0 + 6} ${TOP + 24} Q ${X0 + 8} ${TOP + 30} ${X0 + 14} ${TOP + 30} L ${X1 - 3} ${TOP + 30} Q ${X1} ${TOP + 30} ${X1} ${TOP + 27} L ${X1} ${TOP + 22} L ${X1 - 2} ${TOP + 22} L ${X1 - 2} ${TOP + 26} L ${X0 + 15} ${TOP + 26} L ${X0 + 15} ${TOP + 26} L ${X1} ${TOP + 26} L ${X1} ${BOT} Z" fill="${col === '#a3a8ad' ? door : col}" stroke="${edge}" stroke-width="0.6"/>`);
     }
-    return `<svg viewBox="0 0 120 44" class="kt-hsvg" aria-hidden="true">${out.join('')}</svg>`;
+    o.push(cut);
+    return `<svg viewBox="0 0 80 56" class="kt-hsvg" aria-hidden="true"><text x="2" y="${BOT}" font-size="4" fill="#9b8f84" transform="rotate(-90 2 ${BOT})">door</text>${o.join('')}</svg>`;
   }
   function fillHandleUI() {
     const HG = catalog && catalog.handles;
@@ -1182,7 +1192,7 @@
       const row = m.tallOnly ? m.table[0] : (m.table.find(r => r[0] >= 599) || m.table[m.table.length - 1]);
       const p = row[1][Math.min(fi, row[1].length - 1)];
       return `<button type="button" class="kt-hcard${m.id === state.handle ? ' on' : ''}" data-handle="${esc(m.id)}" title="${esc(m.name)}${m.note ? ' · ' + esc(m.note) : ''}">
-        ${handleSVG(m, m.finishes[fi])}<b>${esc(m.id)}</b><em>${esc(m.shape === 'edge' || m.shape === 'edge30' ? 'Edge profile' : m.shape === 'inset' ? 'Inset' : m.tallOnly ? 'Tall door bar' : `Bar, ${m.lenMm} mm`)}</em><span>${money(p * mul.cab * fac, mul.sym)}${m.tallOnly ? ' / tall door' : ''}</span></button>`;
+        ${handleSVG(m, m.finishes[fi])}<b>${esc(m.id)}</b><em>${esc(m.shape === 'edge' || m.shape === 'edge30' ? 'Edge profile' : m.shape === 'inset' ? 'Inset' : m.shape === 'recess' ? 'Milled groove' : m.tallOnly ? `Tall door bar, ${m.lenMm} mm` : `Bar, ${m.lenMm} mm`)}</em><span>${money(p * mul.cab * fac, mul.sym)}${m.tallOnly ? ' / tall door' : ''}</span></button>`;
     }).join('');
     $('kt-handle-info').innerHTML = `<b>${esc(M.name)}</b>${M.note ? ` · ${esc(M.note)}` : ''} · list p. ${M.page}`;
     hf.innerHTML = M.finishes.map((f, i) => `<option value="${i}">${esc(f)}</option>`).join('');
