@@ -912,6 +912,13 @@
         if (sel || bad) s.push(`<rect x="${it.x - 0.4}" y="${Y(top(d)) - 0.4}" width="${d.widthIn + 0.8}" height="${d.heightIn + 0.8}" fill="none" stroke="${bad ? COLORS.bad : COLORS.select}" stroke-width="${sel ? 1.1 : 0.8}" ${bad && !sel ? 'stroke-dasharray="2 1"' : ''}/>`);
         s.push('</g>');
       });
+      // LED lighting: strip on the unit's underside and a soft glow below it
+      if (catalog && catalog.lighting) items.forEach(it => {
+        const d = itemDef(it); if (!it.led || !ledAllowed(d)) return;
+        const len = ledInfo(d).mm / 25.4, x0 = it.x + (d.widthIn - len) / 2, yb = Y(d.bottomIn), drop = Math.min(14, Math.max(4, d.bottomIn * 0.35));
+        s.push(`<g class="kt-led" pointer-events="none"><polygon points="${x0},${yb} ${x0 + len},${yb} ${x0 + len + 2},${yb + drop} ${x0 - 2},${yb + drop}" fill="url(#kt-led-glow)"/>`
+          + `<rect x="${x0}" y="${yb - 0.35}" width="${len}" height="0.7" fill="#ffd34d" stroke="#e0a800" stroke-width="0.15"><title>SKY_B LED ${r1(len)}" (${r1(len * 2.54)} cm)</title></rect></g>`);
+      });
       // exposed sides that get a side panel
       if (catalog && catalog.panels) exposedSides([w]).forEach(x => {
         const fw = x.filler && x.gapIn > 0.9 ? x.gapIn : 0.9; // a filler fills the gap to the wall
@@ -956,7 +963,7 @@
           ${state.activeWall === w ? '<span class="kt-badge">Adding here</span>' : `<button type="button" class="kt-link" data-activate="${w}">Add cabinets here</button>`}
         </div>
         <svg class="kt-elev" data-wall="${w}" viewBox="${-padL} 0 ${vbW} ${vbH}" width="${vbW * scale}" height="${vbH * scale}" xmlns="http://www.w3.org/2000/svg">
-          <defs><pattern id="kt-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#ece6de"/><line x1="0" y1="0" x2="0" y2="3" stroke="#b7aa9c" stroke-width="0.8"/></pattern></defs>
+          <defs><linearGradient id="kt-led-glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd34d" stop-opacity="0.55"/><stop offset="1" stop-color="#ffd34d" stop-opacity="0"/></linearGradient><pattern id="kt-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#ece6de"/><line x1="0" y1="0" x2="0" y2="3" stroke="#b7aa9c" stroke-width="0.8"/></pattern></defs>
           ${s.join('')}
         </svg></div>`);
     });
@@ -1205,7 +1212,7 @@
     const host = $('kt-selection');
     const it = state.items.find(i => i.uid === state.selected);
     if (!it || !itemDef(it)) { host.className = 'kt-selection kt-sel-empty'; host.innerHTML = 'Click a cabinet on the floor plan or a wall drawing to see its details, finish and price here.'; return; }
-    host.className = 'kt-selection';
+    host.className = 'kt-selection'; floatSync();
     const d = itemDef(it);
     const L = wallLength(it.wall);
     const cur = d.matLabels ? famOf(it, d) : null;
@@ -1213,6 +1220,7 @@
     host.style.display = 'flex';
 
     host.innerHTML = `
+      <button type="button" class="kt-sel-close" id="kt-sel-close" title="Close (Esc)" aria-label="Close">×</button>
       <div class="kt-sel-name"><b>${esc(codeOf(d))}</b> ${esc(d.name)}<br><span class="kt-muted">${d.widthCm} × ${hCmOf(d)} cm${d.prices ? `, depth ${esc(d.depth)}` : ''} (${r1(d.widthIn)}" W × ${r1(d.heightIn)}" H incl. plinth) · ${esc(WALLS[it.wall].name)}${d.page ? ` · list p. ${d.page}` : ''}${d.note ? ` · ${esc(d.note)}` : ''}</span></div>
       <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em></span></label>
       <label>Gap to right <span class="kt-muted">${inch(Math.max(0, L - it.x - d.widthIn))}</span></label>
@@ -1224,7 +1232,7 @@
       ${canReduce(byId[it.id]) && catalog.specialWorks ? `<label>Width <span class="kt-ftin"><input type="number" id="kt-sel-rw" step="0.1" min="${r1(byId[it.id].widthIn / 2)}" max="${r1(byId[it.id].widthIn)}" value="${r1(d.widthIn)}"><em>in</em></span></label>
       <p class="kt-hint">${d.reducedFromCm ? `Reduced from the ${d.reducedFromCm} cm list width (${d.widthCm} cm), special work +€${specialWorks(it, d).parts[0].eur}.` : `List width ${d.widthCm} cm. A narrower width is made to order: +€${catalog.specialWorks.widthReduction}${/^drawers/.test(d.kind) ? ` + €${catalog.specialWorks.drawerReduction} per drawer` : ''}.`}</p>` : ''}
       ${canHood(d) && catalog.specialWorks ? `<label class="kt-check"><input type="checkbox" id="kt-sel-hood" ${it.hoodPrep ? 'checked' : ''}> Prepared for the client's own hood <span class="kt-muted">+€${catalog.specialWorks.clientHood}</span></label>` : ''}
-      ${ledAllowed(d) ? `<label class="kt-check"><input type="checkbox" id="kt-sel-led" ${it.led ? 'checked' : ''}> LED strip (SKY_B)${it.led ? ` <span class="kt-muted">${r1(ledInfo(d).mm / 10)} cm, ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)} + power supply</span>` : ''}</label>` : ''}
+      ${ledAllowed(d) ? `<div class="kt-led-row"><button type="button" id="kt-sel-led" class="${it.led ? 'kt-led-on' : ''}">${it.led ? '✕ Remove lighting' : '💡 Add lighting'}</button>${it.led ? `<span class="kt-muted">SKY_B LED ${r1(ledInfo(d).mm / 10)} cm: ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)}, power supply added in the summary</span>` : '<span class="kt-muted">SKY_B LED strip under this unit, €179/m</span>'}</div>` : ''}
       ${panelNote(it, d)}
       ${isLiftable(d) ? `<label>Bottom above floor <span class="kt-ftin"><input type="number" id="kt-sel-y" step="0.5" min="0" value="${r1(d.bottomIn)}"><em>in</em></span></label>
       <p class="kt-hint">Drag it up or down on the wall drawing too (Alt = no snapping).</p>` : ''}
@@ -1357,6 +1365,15 @@
       <section class="ktp-walls"><h2>Wall elevations</h2>${walls}</section>
       <section class="ktp-items">${clone('kt-items')}</section>
       <p class="ktp-disc">This is a high-level estimate based on the Novacucina 2026 list. For a precise quote, contact Thelia Group with your project details.</p>`;
+  }
+  // The selected-item box floats in the top-right corner whenever its own place in the right column is scrolled out of view.
+  let floatSync = () => {};
+  function initFloatingSelection() {
+    const anchor = $('kt-sel-anchor'), box = $('kt-selection');
+    if (!anchor || !box || !('IntersectionObserver' in window)) return;
+    let out = false;
+    floatSync = () => box.classList.toggle('kt-sel-float', out && state.selected != null);
+    new IntersectionObserver(es => { out = !es[0].isIntersecting; floatSync(); }, { threshold: 0 }).observe(anchor);
   }
   function printQuote() {
     if (!catalog) return;
@@ -1673,6 +1690,8 @@
     // selection panel
     const selHost = $('kt-selection');
     selHost.addEventListener('click', e => {
+      if (e.target.closest('#kt-sel-close')) { state.selected = null; renderAll(); return; }
+      if (e.target.closest('#kt-sel-led')) { const it = state.items.find(i => i.uid === state.selected); if (!it) return; pushHistory(); it.led = it.led ? undefined : true; renderAll(); return; }
       if (e.target.id === 'kt-sel-del') removeSelected();
       if (e.target.id === 'kt-sel-dup') {
         const it = state.items.find(i => i.uid === state.selected); if (!it) return;
@@ -1744,7 +1763,6 @@
         if (it.x + d.widthIn > wallLength(it.wall) + 0.05 || collides(it.x, d.widthIn, blockers(it.wall, d, it.uid))) { it.rw = old; toast('That width overlaps another item or the end of the wall.'); renderSelection(); return; }
         it.rw = old; pushHistory(); it.rw = rw; renderAll(); return;
       }
-      if (e.target.id === 'kt-sel-led') { pushHistory(); it.led = e.target.checked || undefined; renderAll(); return; }
       if (e.target.id === 'kt-sel-tr') { const v = parseInt(e.target.value, 10); pushHistory(); it.tr = v >= 0 ? Math.min(12, v) : undefined; renderAll(); return; }
       if (e.target.id === 'kt-sel-dp') { const v = parseFloat(e.target.value); if (!(v > 0)) { renderSelection(); return; } pushHistory(); it.dp = r1(Math.max(10, Math.min(120, v * 2.54))); renderAll(); return; }
       if (e.target.id === 'kt-sel-handle') { pushHistory(); it.handle = e.target.value || undefined; it.handleFin = 0; renderAll(); return; }
@@ -1993,6 +2011,7 @@
   }
 
   initControls();
+  initFloatingSelection();
   initImport();
   if (typeof PriceData !== 'undefined') {
     // Opening the tab calls PriceData.load('kitchen-test'); this applier receives the catalog.
