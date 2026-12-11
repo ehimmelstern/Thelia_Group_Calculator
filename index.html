@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>Calculator</title>
   <link rel="stylesheet" href="styles.css" >
-  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-20n" >
+  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-21b" >
 </head>
 
 <body>
@@ -1389,14 +1389,14 @@
             <label><span class="kt-dim-label">Height</span><select id="kt-height"><option value="all">Any</option></select></label>
             <label><span class="kt-dim-label">Depth</span><select id="kt-depth">
               <option value="std">Standard</option>
-              <option value="34">34 cm</option>
-              <option value="49">49 cm (living)</option>
-              <option value="57/61">57/61 cm</option>
-              <option value="67">67 cm</option>
+              <option value="34">34 cm (13.4")</option>
+              <option value="49">49 cm (19.3", living)</option>
+              <option value="57/61">57/61 cm (22.4/24")</option>
+              <option value="67">67 cm (26.4")</option>
               <option value="all">Any</option>
             </select></label>
           </div>
-          <p class="kt-hint kt-std-hint">Standard depth: base &amp; tall 57/61 cm, wall and living 34 cm, sideboards 49 cm.</p>
+          <p class="kt-hint kt-std-hint">Standard depth: base &amp; tall 57/61 cm (22.4/24"), wall and living 34 cm (13.4"), sideboards 49 cm (19.3").</p>
           <div class="kt-catalog" id="kt-catalog"><p class="kt-hint">Loading cabinets…</p></div>
         </div>
       </aside>
@@ -1408,17 +1408,17 @@
             <h3>Room</h3>
             <div class="kt-dims">
               <div class="kt-dim"><span class="kt-dim-label">Width (back wall)</span>
-                <span class="kt-ftin"><input type="number" id="kt-room-w-ft" min="4" max="60" step="1"><em>ft</em><input type="number" id="kt-room-w-in" min="0" max="11.9" step="0.5"><em>in</em></span></div>
+                <span class="kt-ftin"><input type="number" id="kt-room-w-ft" min="4" max="60" step="1"><em>ft</em><input type="number" id="kt-room-w-in" min="0" max="11.9" step="0.5"><em>in</em></span><small class="kt-cm" data-cm-of="room-w"></small></div>
               <div class="kt-dim"><span class="kt-dim-label">Depth (side walls)</span>
-                <span class="kt-ftin"><input type="number" id="kt-room-d-ft" min="4" max="60" step="1"><em>ft</em><input type="number" id="kt-room-d-in" min="0" max="11.9" step="0.5"><em>in</em></span></div>
+                <span class="kt-ftin"><input type="number" id="kt-room-d-ft" min="4" max="60" step="1"><em>ft</em><input type="number" id="kt-room-d-in" min="0" max="11.9" step="0.5"><em>in</em></span><small class="kt-cm" data-cm-of="room-d"></small></div>
               <div class="kt-dim"><span class="kt-dim-label">Ceiling height</span>
-                <span class="kt-ftin"><input type="number" id="kt-room-h-ft" min="7" max="14" step="1"><em>ft</em><input type="number" id="kt-room-h-in" min="0" max="11.9" step="0.5"><em>in</em></span></div>
+                <span class="kt-ftin"><input type="number" id="kt-room-h-ft" min="7" max="14" step="1"><em>ft</em><input type="number" id="kt-room-h-in" min="0" max="11.9" step="0.5"><em>in</em></span><small class="kt-cm" data-cm-of="room-h"></small></div>
             </div>
             <span class="kt-dim-label">Wall layout</span>
             <div class="kt-layouts" id="kt-layouts"></div>
             <label class="kt-check"><input type="checkbox" id="kt-island-on"> Add an island</label>
             <div class="kt-dim" id="kt-island-len-row"><span class="kt-dim-label">Island length</span>
-              <span class="kt-ftin"><input type="number" id="kt-island-ft" min="2" max="30" step="1"><em>ft</em><input type="number" id="kt-island-in" min="0" max="11.9" step="0.5"><em>in</em></span></div>
+              <span class="kt-ftin"><input type="number" id="kt-island-ft" min="2" max="30" step="1"><em>ft</em><input type="number" id="kt-island-in" min="0" max="11.9" step="0.5"><em>in</em></span><small class="kt-cm" data-cm-of="island"></small></div>
           </div>
           <div class="kt-panel kt-finish-panel">
             <h3>Finish</h3>
@@ -1445,7 +1445,7 @@
             <div id="kt-plinth-row" style="display:none">
               <label for="kt-plinth-fin" class="kt-dim-label">Plinth finish</label>
               <span class="kt-plinth"><select id="kt-plinth-fin"></select></span>
-              <span class="kt-hint">Plinth height: 10 cm. Length is worked out from every base, tall and on-feet unit on the plan.</span>
+              <span class="kt-hint">Plinth height: 10 cm (3.9"). Length is worked out from every base, tall and on-feet unit on the plan.</span>
             </div>
             <h4 class="kt-sub">Countertop &amp; backsplash</h4>
             <label for="kt-counter" class="kt-dim-label">Countertop</label>
@@ -1471,7 +1471,7 @@
                 <option value="porcelain">Porcelain</option>
                 <option value="stainless">Stainless Steel</option>
               </select>
-              <span class="kt-ftin"><input type="number" id="kt-splash-h" min="0" max="60" step="1"><em>in high</em></span>
+              <span class="kt-ftin"><input type="number" id="kt-splash-h" min="0" max="60" step="1"><em>in high</em><small class="kt-cm" data-cm-of="splash"></small></span>
             </div>
           </div>
           <div class="kt-panel kt-import" id="kt-import">
@@ -1585,7 +1585,7 @@
  
 <script src="script.js?v=2026-12-10b"></script> <!-- ✅ Place this last -->
 <script src="kitchen-elevation.js?v=2026-12-20n"></script> <!-- Kitchen (test): read an elevation drawing -->
-<script src="kitchen-test.js?v=2026-12-20n"></script> <!-- Kitchen (test) planner; loads after script.js -->    
+<script src="kitchen-test.js?v=2026-12-21b"></script> <!-- Kitchen (test) planner; loads after script.js -->    
 </body>
 </html>
     
