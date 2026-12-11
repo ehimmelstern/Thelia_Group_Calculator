@@ -909,6 +909,7 @@
       <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em></span></label>
       <label>Gap to right <span class="kt-muted">${inch(Math.max(0, L - it.x - d.widthIn))}</span></label>
       ${d.prices ? `<label>${d.matLabels ? 'Material' : 'Finish'} <select id="kt-sel-level">${levels}</select></label>` : ''}
+      ${d.prices ? '<a class="kt-ref-a" href="assets/reference/novacucina-2026-finishes-pp8-49.pdf" target="_blank" rel="noopener">Which price list is my finish?</a>' : ''}
       <div class="kt-sel-actions"><button type="button" id="kt-sel-dup">Duplicate</button>
       <button type="button" id="kt-sel-del" class="kt-danger">Remove</button></div>
       ${d.prices ? priceTable(d, priceIndex(it, d)) : ''}`;

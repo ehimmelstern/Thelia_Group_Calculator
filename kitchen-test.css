@@ -195,3 +195,5 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt .kt-hgrid.kt-need, .kt-hgrid.kt-need { outline: 2px solid #c0392b; outline-offset: 2px; border-radius: 8px; }
 .kt-total-missing { color: #c0392b !important; font-size: 1rem !important; }
 .kt-bad { color: #c0392b; }
+.kt-ref-link { margin: 4px 0 8px; }
+.kt-ref-link a, .kt-ref-a { color: #9a7413; font-weight: 600; font-size: 0.82rem; }
