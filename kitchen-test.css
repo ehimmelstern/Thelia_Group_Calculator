@@ -197,3 +197,8 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt-bad { color: #c0392b; }
 .kt-ref-link { margin: 4px 0 8px; }
 .kt-ref-link a, .kt-ref-a { color: #9a7413; font-weight: 600; font-size: 0.82rem; }
+.kt-ptable td[data-set-finish] { cursor: pointer; text-align: left; }
+.kt-ptable td[data-set-finish]:hover { background: #fff1c9; }
+.kt-ptable td[data-set-finish] b { color: #9a7413; white-space: nowrap; }
+.kt-right .kt-ptable-mat tr { grid-template-columns: 1fr; }
+.kt-ptable td[data-set-finish] { display: flex; justify-content: space-between; gap: 8px; }

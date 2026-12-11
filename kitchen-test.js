@@ -257,8 +257,22 @@
   function levelOf(it) { return (it && it.level !== undefined && it.level !== null && it.level !== '') ? +it.level : +state.level; }
   // Items priced by material (sideboards) pick a material instead of a finish level; it.level holds the material index.
   const hasOwn = it => it && it.level !== undefined && it.level !== null && it.level !== '';
+  // Material-priced items (end panels, sideboards): the user picks a finish family (with its price list level),
+  // which points at one of the item's material columns.
+  function famsFor(d) {
+    const F = (catalog && catalog.finishFamilies) || [];
+    return F.filter(f => f.cols[d.materials] !== undefined && f.cols[d.materials] < d.prices.length);
+  }
+  function famOf(it, d) {
+    const fams = famsFor(d); if (!fams.length) return null;
+    const own = it && it.finish && fams.find(f => f.id === it.finish);
+    if (own) return own;
+    const lv = +state.level;
+    return fams.find(f => f.pl === lv) || fams.filter(f => f.pl !== null && f.pl <= lv).pop() || fams[0];
+  }
+  const famLabel = f => f ? `${f.name}${f.pl !== null ? ` · Price List ${f.pl}` : ''}` : '';
   function priceIndex(it, d) {
-    if (d && d.matLabels) return hasOwn(it) ? Math.min(+it.level, d.prices.length - 1) : 0;
+    if (d && d.matLabels) { const f = famOf(it, d); return f ? f.cols[d.materials] : (hasOwn(it) ? Math.min(+it.level, d.prices.length - 1) : 0); }
     return levelOf(it);
   }
   // Catalog (EUR) price of one cabinet.
@@ -885,7 +899,7 @@
       if (!its.length) return;
       out.push(`<div class="kt-items-wall">${esc(WALLS[w].name)}</div>`);
       its.forEach(l => {
-        const lv = l.d.matLabels ? ` · ${l.d.matLabels[priceIndex(l.it, l.d)]}` : hasOwn(l.it) ? ` · PL ${l.it.level}` : '';
+        const lv = l.d.matLabels ? ` · ${esc(famLabel(famOf(l.it, l.d)) || l.d.matLabels[priceIndex(l.it, l.d)])}` : hasOwn(l.it) ? ` · PL ${l.it.level}` : '';
         out.push(`<div class="kt-line${state.selected === l.it.uid ? ' on' : ''}" data-uid="${l.it.uid}"><span>${esc(l.d.code)} <em>${esc(l.d.name)}${lv}</em></span><span>${!l.d.prices ? '—' : money(u(l.eur), sym)}</span></div>`);
       });
     });
@@ -900,21 +914,28 @@
     host.className = 'kt-selection';
     const d = itemDef(it);
     const L = wallLength(it.wall);
+    const cur = d.matLabels ? famOf(it, d) : null;
     const levels = d.matLabels
-      ? d.matLabels.map((lab, i) => `<option value="${i}" ${priceIndex(it, d) === i ? 'selected' : ''}>${esc(lab)}</option>`).join('')
+      ? famsFor(d).map(f => `<option value="${esc(f.id)}" ${cur && cur.id === f.id ? 'selected' : ''}>${esc(famLabel(f))}</option>`).join('')
       : ['<option value="">Same as overall</option>'].concat([...Array(11).keys()].map(i => `<option value="${i}" ${String(it.level) === String(i) ? 'selected' : ''}>Price List ${i}</option>`)).join('');
     host.style.display = 'flex';
     host.innerHTML = `
       <div class="kt-sel-name"><b>${esc(d.code)}</b> ${esc(d.name)}<br><span class="kt-muted">${d.widthCm} × ${d.heightCm} cm${d.prices ? `, depth ${esc(d.depth)}` : ''} (${r1(d.widthIn)}" W × ${r1(d.heightIn)}" H incl. plinth) · ${esc(WALLS[it.wall].name)}${d.page ? ` · list p. ${d.page}` : ''}${d.note ? ` · ${esc(d.note)}` : ''}</span></div>
       <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em></span></label>
       <label>Gap to right <span class="kt-muted">${inch(Math.max(0, L - it.x - d.widthIn))}</span></label>
-      ${d.prices ? `<label>${d.matLabels ? 'Material' : 'Finish'} <select id="kt-sel-level">${levels}</select></label>` : ''}
+      ${d.prices ? `<label>Finish <select id="${d.matLabels ? 'kt-sel-finish' : 'kt-sel-level'}">${levels}</select></label>` : ''}
       ${d.prices ? '<a class="kt-ref-a" href="assets/reference/novacucina-2026-finishes-pp8-49.pdf" target="_blank" rel="noopener">Which price list is my finish?</a>' : ''}
       <div class="kt-sel-actions"><button type="button" id="kt-sel-dup">Duplicate</button>
       <button type="button" id="kt-sel-del" class="kt-danger">Remove</button></div>
-      ${d.prices ? priceTable(d, priceIndex(it, d)) : ''}`;
+      ${d.prices ? (d.matLabels ? famTable(it, d) : priceTable(d, priceIndex(it, d))) : ''}`;
   }
 
+  // Material-priced item: price for every finish family it comes in (click one to choose it).
+  function famTable(it, d) {
+    const m = multipliers(), f = discountFactor(), cur = famOf(it, d);
+    const cells = famsFor(d).map(F => `<td class="${cur && cur.id === F.id ? 'on' : ''}" data-set-finish="${esc(F.id)}" title="Use this finish for this item"><span>${esc(F.name)}${F.pl !== null ? ` <b>PL ${F.pl}</b>` : ''}</span>${money(d.prices[F.cols[d.materials]] * m.cab * f, m.sym)}</td>`).join('');
+    return `<div class="kt-ptable kt-ptable-mat"><div class="kt-muted">Price by finish (${m.sym === '€' ? 'catalog' : esc($('kt-dealer-type').selectedOptions[0].textContent)}${f < 1 ? ', after discount' : ''}). Not listed = not available for this item:</div><table><tr>${cells}</tr></table></div>`;
+  }
   // Price of one cabinet at every finish level, in the selected sale group.
   function priceTable(d, cur) {
     const m = multipliers(), f = discountFactor();
@@ -1201,14 +1222,16 @@
         const pos = placeOnWall(it.wall, d, it.x + d.widthIn, null, false);
         if (!pos) { toast('No room for a copy on this wall.'); return; }
         pushHistory();
-        const n = { uid: uidCounter++, id: it.id, wall: it.wall, x: pos.x, level: it.level };
+        const n = { uid: uidCounter++, id: it.id, wall: it.wall, x: pos.x, level: it.level, finish: it.finish };
         state.items.push(n); state.selected = n.uid; renderAll();
       }
     });
     selHost.addEventListener('click', e => {
-      const td = e.target.closest('[data-set-level]'); if (!td) return;
+      const td = e.target.closest('[data-set-level],[data-set-finish]'); if (!td) return;
       const it = state.items.find(i => i.uid === state.selected); if (!it) return;
-      pushHistory(); it.level = +td.dataset.setLevel; renderAll();
+      pushHistory();
+      if (td.dataset.setFinish) it.finish = td.dataset.setFinish; else it.level = +td.dataset.setLevel;
+      renderAll();
     });
     $('kt-breakdown').addEventListener('click', e => {
       if (!e.target.closest('[data-goto-handles]')) return;
@@ -1216,6 +1239,7 @@
     });
     selHost.addEventListener('change', e => {
       const it = state.items.find(i => i.uid === state.selected); if (!it) return;
+      if (e.target.id === 'kt-sel-finish') { pushHistory(); it.finish = e.target.value; renderAll(); }
       if (e.target.id === 'kt-sel-level') { pushHistory(); it.level = e.target.value === '' ? undefined : +e.target.value; renderAll(); }
       if (e.target.id === 'kt-sel-x') {
         const d = itemDef(it);

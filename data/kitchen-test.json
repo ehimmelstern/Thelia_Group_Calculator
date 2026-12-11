@@ -1757,6 +1757,236 @@
    "120": 33
   }
  },
+ "finishFamilies": [
+  {
+   "id": "lam0",
+   "name": "Laminate: Opaco Soft, Materia, Beton, Intreccio",
+   "pl": 0,
+   "cols": {
+    "endpanel": 0
+   }
+  },
+  {
+   "id": "lam1",
+   "name": "Laminate: Alutec, Metal, Cemento, Calce, Larch, Noce Moderno, Eucalyptus, Oak, Knotty oak",
+   "pl": 1,
+   "cols": {
+    "endpanel": 0
+   }
+  },
+  {
+   "id": "lamtec",
+   "name": "Lamtec soft-touch laminate",
+   "pl": 2,
+   "cols": {
+    "endpanel": 1
+   }
+  },
+  {
+   "id": "glosslam",
+   "name": "Gloss lacquered laminate (772 / 773)",
+   "pl": 2,
+   "cols": {
+    "endpanel": 1
+   }
+  },
+  {
+   "id": "cannlam",
+   "name": "Cannetè laminate",
+   "pl": 2,
+   "cols": {}
+  },
+  {
+   "id": "hpl",
+   "name": "HPL laminate",
+   "pl": 3,
+   "cols": {}
+  },
+  {
+   "id": "lamcolor",
+   "name": "Lam-Color laminate",
+   "pl": 3,
+   "cols": {}
+  },
+  {
+   "id": "ntm1",
+   "name": "Fenix NTM, 1 side",
+   "pl": 3,
+   "cols": {
+    "endpanel": 2
+   }
+  },
+  {
+   "id": "excimer",
+   "name": "Excimer oak veneer",
+   "pl": 3,
+   "cols": {
+    "endpanel": 2
+   }
+  },
+  {
+   "id": "microtec",
+   "name": "Microtec matt lacquer",
+   "pl": 3,
+   "cols": {
+    "endpanel": 6,
+    "endpanelR": 0,
+    "sideboard": 0
+   }
+  },
+  {
+   "id": "gloss",
+   "name": "Brushed gloss lacquer",
+   "pl": 4,
+   "cols": {
+    "endpanel": 7,
+    "endpanelR": 1,
+    "sideboard": 1
+   }
+  },
+  {
+   "id": "ntm2",
+   "name": "Fenix NTM, 2 sides",
+   "pl": 4,
+   "cols": {
+    "endpanel": 3
+   }
+  },
+  {
+   "id": "cannmicro",
+   "name": "Cannetè Microtec matt lacquer",
+   "pl": 5,
+   "cols": {
+    "sideboard": 6
+   }
+  },
+  {
+   "id": "nta1",
+   "name": "Fenix NTA, 1 side",
+   "pl": 5,
+   "cols": {
+    "endpanel": 4
+   }
+  },
+  {
+   "id": "flamed",
+   "name": "Flamed oak veneer",
+   "pl": 5,
+   "cols": {
+    "endpanel": 9
+   }
+  },
+  {
+   "id": "metal",
+   "name": "Metal lacquer",
+   "pl": 6,
+   "cols": {
+    "endpanel": 8,
+    "endpanelR": 2,
+    "sideboard": 2
+   }
+  },
+  {
+   "id": "satin",
+   "name": "Satin lacquer",
+   "pl": 6,
+   "cols": {
+    "endpanel": 8,
+    "endpanelR": 2,
+    "sideboard": 3
+   }
+  },
+  {
+   "id": "metallic",
+   "name": "Matt metallic lacquer",
+   "pl": 6,
+   "cols": {
+    "endpanel": 8,
+    "endpanelR": 2,
+    "sideboard": 5
+   }
+  },
+  {
+   "id": "vintage",
+   "name": "Vintage lacquer",
+   "pl": 6,
+   "cols": {
+    "endpanel": 8,
+    "endpanelR": 2,
+    "sideboard": 4
+   }
+  },
+  {
+   "id": "walnut",
+   "name": "Canaletto walnut veneer",
+   "pl": 6,
+   "cols": {
+    "endpanel": 10
+   }
+  },
+  {
+   "id": "elm",
+   "name": "Elm veneer",
+   "pl": 6,
+   "cols": {
+    "endpanel": 10
+   }
+  },
+  {
+   "id": "nta2",
+   "name": "Fenix NTA, 2 sides",
+   "pl": 7,
+   "cols": {
+    "endpanel": 5
+   }
+  },
+  {
+   "id": "thermo",
+   "name": "Thermo-treated oak / eucalyptus veneer",
+   "pl": 7,
+   "cols": {
+    "endpanel": 11
+   }
+  },
+  {
+   "id": "barrique",
+   "name": "Barrique oak veneer",
+   "pl": 7,
+   "cols": {}
+  },
+  {
+   "id": "cannwood",
+   "name": "Cannetè oak / walnut veneer",
+   "pl": 7,
+   "cols": {
+    "sideboard": 8
+   }
+  },
+  {
+   "id": "cannmetal",
+   "name": "Cannetè matt metallic lacquer",
+   "pl": 8,
+   "cols": {
+    "sideboard": 7
+   }
+  },
+  {
+   "id": "inoxsat",
+   "name": "Satin stainless steel (rounded end panels only)",
+   "pl": null,
+   "cols": {
+    "endpanelR": 3
+   }
+  },
+  {
+   "id": "inoxbr",
+   "name": "Burnished stainless steel (rounded end panels only)",
+   "pl": null,
+   "cols": {
+    "endpanelR": 4
+   }
+  }
+ ],
  "items":[
   {"id":"RB82-5","code":"RB82","category":"filler","name":"Base filler (2–15 cm)","kind":"filler","widthCm":5,"heightCm":79,"depth":"57/61","mount":"floor","page":124,"prices":[72.0,86.0,97.0,110.0,131.0,152.0,183.0,198.0,232.0,269.0,336.0],"note":"Same price for any filler width 2–15 cm"},
   {"id":"RB82-10","code":"RB82","category":"filler","name":"Base filler (2–15 cm)","kind":"filler","widthCm":10,"heightCm":79,"depth":"57/61","mount":"floor","page":124,"prices":[72.0,86.0,97.0,110.0,131.0,152.0,183.0,198.0,232.0,269.0,336.0],"note":"Same price for any filler width 2–15 cm"},
