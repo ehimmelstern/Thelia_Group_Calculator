@@ -1096,13 +1096,23 @@
   }
   // Which panel table prices this panel, and why.
   function panelNote(it, d) {
-    if (d.category !== 'panel') return isPanel(d) && panelTooWide(d) ? `<p class="kt-hint kt-bad">Wider than the list's widest piece at this height (${panelTooWide(d)} cm): priced at the widest band.</p>` : '';
+    if (d.category !== 'panel') return '';
     const S = catalog.smartPanels, sm = S ? smartInfo(d, it) : null, m = multipliers(), f = discountFactor();
     const tab = needsSmart(d) ? null : itemEuro(d, it.wall, priceIndex(it, d));
     if (!usesSmart(d, it)) return `<p class="kt-hint">Priced as a 22 mm front/side panel (list pp. 408–409) by height and width${sm ? `, the dearer option here (Smart panel would be ${money(sm.eur * m.cab * f, m.sym)})` : ''}.</p>`;
     if (!sm) return '<p class="kt-hint kt-bad">Pick a colour: this finish has no Smart panel price.</p>';
     return `<p class="kt-hint">${tab === null ? 'Larger than the front/side panel table' : `Dearer than the front/side panel table (${money(tab * m.cab * f, m.sym)})`}, so priced as a Smart panel (ZPL, ${S.thickMm} mm, list p. ${S.page}): ${esc(sm.fam.name)} ${money(sm.rate * m.cab * f, m.sym)}/m² × ${sm.m2.toFixed(2)} m²${sm.m2 <= S.minM2 + 1e-9 ? ' (list minimum)' : ''} = <b>${money(sm.eur * m.cab * f, m.sym)}</b>.</p>`
-      + (sm.tooBig ? `<p class="kt-hint kt-bad">Over this finish's largest panel (${sm.maxLong} × ${sm.maxShort} mm): split it into two panels.</p>` : '');
+      + (sm.tooBig ? smartLimitNote(d, sm) : '');
+  }
+  // Size limit of one Smart panel in this finish, said as the width (and height) the panel can have.
+  function smartLimitNote(d, sm) {
+    const cm = mm => r1(mm / 10), inc = mm => r1(mm / 25.4);
+    const lim = mm => `${inc(mm)}" (${cm(mm)} cm)`;
+    // The panel can be turned: the longer side may be up to maxLong, the shorter up to maxShort.
+    const wide = d.widthCm >= d.heightCm;
+    const maxW = wide ? sm.maxLong : sm.maxShort, maxH = wide ? sm.maxShort : sm.maxLong;
+    const over = [d.widthCm * 10 > maxW + 0.5 ? `width ${r1(d.widthIn)}" is over the ${lim(maxW)} limit` : '', d.heightCm * 10 > maxH + 0.5 ? `height ${r1(d.heightIn)}" is over the ${lim(maxH)} limit` : ''].filter(Boolean);
+    return `<p class="kt-hint kt-bad">Too big for one panel in this finish (${esc(sm.fam.name)}): the largest is ${lim(sm.maxLong)} × ${lim(sm.maxShort)}. ${over.length ? over.join(' and ').replace(/^./, c => c.toUpperCase()) + '.' : ''} Split it into two panels.</p>`;
   }
   // Per-cabinet handle: same as the whole kitchen, its own model (and finish), or none.
   function handlePicker(it, d) {
@@ -1547,8 +1557,18 @@
         const old = it[key];
         it[key] = key === 'y' ? v : Math.max(6, v);
         const d = itemDef(it);
-        if (collides(it.x, d.widthIn, blockers(it.wall, d, it.uid)) || top(d) > state.room.h + 0.05) {
-          it[key] = old; toast('That size or height overlaps another item or the ceiling.'); renderSelection(); return;
+        const bl = blockers(it.wall, d, it.uid), L = wallLength(it.wall);
+        const tooWideForWall = key === 'w' && it.x + d.widthIn > L + 0.05;
+        if (tooWideForWall || collides(it.x, d.widthIn, bl) || top(d) > state.room.h + 0.05) {
+          let msg = 'That size or height overlaps another item or the ceiling.';
+          if (key === 'w') {
+            const maxW = Math.max(0, Math.min(L, ...bl.filter(b => b.a >= it.x - 0.05).map(b => b.a)) - it.x);
+            msg = `Too wide: the maximum width here is ${inch(maxW)} (${r1(maxW * 2.54)} cm), up to ${bl.some(b => b.a >= it.x - 0.05 && b.a < L) && Math.min(...bl.filter(b => b.a >= it.x - 0.05).map(b => b.a)) < L ? 'the next item' : 'the end of the wall'}.`;
+          } else if (top(d) > state.room.h + 0.05) {
+            const maxH = state.room.h - (key === 'y' ? d.heightIn : d.bottomIn) ;
+            msg = key === 'y' ? `Too high: the bottom can be at most ${inch(Math.max(0, state.room.h - d.heightIn))} above the floor.` : `Too tall: the most that fits under the ceiling is ${inch(Math.max(0, maxH))}.`;
+          }
+          it[key] = old; toast(msg); renderSelection(); return;
         }
         it[key] = old; pushHistory(); it[key] = key === 'y' ? v : Math.max(6, v); renderAll(); return;
       }
