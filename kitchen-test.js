@@ -1697,6 +1697,117 @@
     hr.style.display = isH ? '' : 'none'; gr.style.display = isH ? 'none' : '';
   }
 
+  // ---------------------------------------------------------------- start from a drawing
+  // Reads an elevation with Claude (kitchen-elevation.js) and replaces the plan with a matching one.
+  const READER_URL = '';        // the Thelia drawing reader, once it is set up (see worker/README.md)
+  const IMPORT_KEY = 'thelia-kitchen-import';
+  let importUndo = null;
+
+  function importCfg() {
+    let c = {};
+    try { c = JSON.parse(localStorage.getItem(IMPORT_KEY) || '{}') || {}; } catch (e) { /* ignore */ }
+    return { mode: c.mode || 'proxy', url: c.url || READER_URL, passcode: c.passcode || '', key: c.key || '' };
+  }
+  function refreshRoomInputs() {
+    ['kt-room-w', 'kt-room-d', 'kt-room-h', 'kt-island'].forEach(p => $(`${p}-ft`).dispatchEvent(new Event('change')));
+    $('kt-layouts').querySelectorAll('.kt-layout-btn').forEach(b => b.classList.toggle('on', b.dataset.layout === state.layout));
+    $('kt-island-on').checked = !!state.island.on;
+    $('kt-island-len-row').style.display = state.island.on ? '' : 'none';
+  }
+  function applyImport(plan) {
+    importUndo = JSON.stringify(state);
+    pushHistory();
+    state.layout = plan.layout;
+    state.room.w = Math.min(720, Math.round(plan.room.w * 2) / 2);
+    state.room.d = Math.min(720, Math.round(plan.room.d * 2) / 2);
+    if (plan.room.h) state.room.h = Math.max(84, Math.min(168, Math.round(plan.room.h * 2) / 2));
+    state.island = plan.island.on ? { on: true, len: Math.min(480, Math.round(plan.island.len * 2) / 2) } : { on: false, len: state.island.len };
+    state.items = []; state.selected = null;
+    const notes = plan.notes.slice();
+    let placed = 0;
+    // Tall and base units first, then wall units, so the floor row keeps the drawn positions.
+    const order = p => { const d = byId[p.id]; return d.bottomIn > 0 ? 1 : 0; };
+    plan.place.filter(p => byId[p.id]).sort((a, b) => order(a) - order(b) || a.xIn - b.xIn).forEach(p => {
+      let d = byId[p.id];
+      const it = { uid: uidCounter++, id: d.id, wall: p.wall, x: 0 };
+      // Windows, doors, open spaces and shelves take the drawn size.
+      if (isResizable(d)) {
+        if (p.drawnW) it.w = r1(p.drawnW / 2.54);
+        if (p.drawnH && !isPanel(d)) it.h = r1(p.drawnH / 2.54);
+        if (p.bottom != null && isLiftable(d)) it.y = r1(p.bottom / 2.54);
+        d = itemDef(it);
+      }
+      if (!allowedOn(d, p.wall)) { notes.push(`${p.wallName}: ${d.code} can't go on the island, left out.`); return; }
+      const pos = placeOnWall(p.wall, d, Math.max(0, p.xIn), null, false);
+      if (!pos) { notes.push(`${p.wallName}: no room left for ${d.code}, left out.`); return; }
+      if (!pos.fits) notes.push(`${p.wallName}: ${d.code} does not fit and runs past the end of the wall. Move or remove it.`);
+      else if (Math.abs(pos.x - p.xIn) > 2) notes.push(`${p.wallName}: ${d.code} moved ${inch(Math.abs(pos.x - p.xIn))} to fit next to its neighbours.`);
+      it.x = pos.x; state.items.push(it);
+      placed++;
+    });
+    state.activeWall = activeWalls()[0] === 'w2' && activeWalls().includes('w1') ? 'w1' : activeWalls()[0];
+    refreshRoomInputs();
+    renderAll();
+    const wallsUsed = activeWalls().map(w => `${WALLS[w].name}${plan.names[w] ? ' = ' + plan.names[w] : ''}`).join(', ');
+    notes.unshift(`${placed} item${placed === 1 ? '' : 's'} placed. Walls: ${wallsUsed}.`);
+    $('kt-import-notes').innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join('');
+    $('kt-import-result').style.display = '';
+  }
+  function runImport(layoutJson) {
+    if (!catalog) throw new Error('The cabinet list is still loading. Try again in a moment.');
+    const plan = KTElevation.buildPlan(layoutJson, catalog.items);
+    if (!plan.place.length && !layoutJson.walls.length) throw new Error(layoutJson.notes || 'No kitchen walls were found in the drawing.');
+    applyImport(plan);
+  }
+  function initImport() {
+    if (typeof KTElevation === 'undefined' || !$('kt-import')) return;
+    const file = $('kt-import-file'), go = $('kt-import-go'), status = $('kt-import-status'), prev = $('kt-import-preview');
+    const setStatus = (msg, busy, bad) => { status.textContent = msg; status.classList.toggle('busy', !!busy); status.classList.toggle('kt-bad', !!bad); };
+    const cfg = importCfg();
+    $('kt-import-url').value = cfg.url; $('kt-import-pass').value = cfg.passcode; $('kt-import-key').value = cfg.key;
+    root.querySelectorAll('input[name="kt-import-mode"]').forEach(r => { r.checked = r.value === cfg.mode; });
+    const saveCfg = () => {
+      const mode = (root.querySelector('input[name="kt-import-mode"]:checked') || {}).value || 'proxy';
+      const c = { mode, url: $('kt-import-url').value.trim(), passcode: $('kt-import-pass').value, key: $('kt-import-key').value.trim() };
+      if (c.url === READER_URL) c.url = '';
+      try { localStorage.setItem(IMPORT_KEY, JSON.stringify(c)); } catch (e) { /* ignore */ }
+    };
+    ['kt-import-url', 'kt-import-pass', 'kt-import-key'].forEach(id => $(id).addEventListener('change', saveCfg));
+    root.querySelectorAll('input[name="kt-import-mode"]').forEach(r => r.addEventListener('change', saveCfg));
+
+    file.addEventListener('change', () => {
+      const f = file.files[0];
+      go.disabled = !f;
+      if (prev.src) URL.revokeObjectURL(prev.src);
+      if (f && /^image\//.test(f.type)) { prev.src = URL.createObjectURL(f); prev.style.display = ''; }
+      else { prev.removeAttribute('src'); prev.style.display = 'none'; }
+      setStatus(f ? `${f.name} ready.` : '');
+    });
+    go.addEventListener('click', async () => {
+      const f = file.files[0]; if (!f) return;
+      go.disabled = true;
+      setStatus('Reading the drawing. This usually takes 30 to 90 seconds…', true);
+      try {
+        const layout = await KTElevation.callClaude(f, importCfg());
+        runImport(layout);
+        setStatus('Done. Check the plan below and adjust anything that is off.');
+      } catch (e) { setStatus(e.message || String(e), false, true); }
+      go.disabled = false;
+    });
+    $('kt-import-json-go').addEventListener('click', () => {
+      try { runImport(JSON.parse($('kt-import-json').value)); setStatus('Built from the pasted layout.'); }
+      catch (e) { setStatus(e instanceof SyntaxError ? 'That text is not valid JSON.' : (e.message || String(e)), false, true); }
+    });
+    $('kt-import-undo').addEventListener('click', () => {
+      if (!importUndo) return;
+      state = Object.assign(defaults(), JSON.parse(importUndo), { selected: null });
+      importUndo = null;
+      refreshRoomInputs(); renderAll();
+      $('kt-import-result').style.display = 'none';
+      setStatus('Import undone.');
+    });
+  }
+
   // ---------------------------------------------------------------- data loading
   function onData() {
     if (!catalog) return;
@@ -1739,6 +1850,7 @@
   }
 
   initControls();
+  initImport();
   if (typeof PriceData !== 'undefined') {
     // Opening the tab calls PriceData.load('kitchen-test'); this applier receives the catalog.
     PriceData.register('kitchen-test', d => { catalog = d; onData(); });
