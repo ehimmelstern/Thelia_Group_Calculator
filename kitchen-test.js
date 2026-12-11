@@ -134,6 +134,8 @@
       parts.push({ label: `width reduced from ${d.reducedFromCm} cm`, eur: SW.widthReduction + nDr * SW.drawerReduction });
     }
     if (d.hoodPrep) parts.push({ label: "prepared for the client's hood", eur: SW.clientHood });
+    // Every built-in dishwasher gets the height compensator and fixing bracket kit (as on Thelia's orders).
+    if (SW.dishwasherKit && /^dishwasher/.test(d.kind)) parts.push({ label: SW.dishwasherKit.map(k => k.name).join(' + '), eur: SW.dishwasherKit.reduce((t, k) => t + k.eur, 0) });
     return { eur: parts.reduce((t, x) => t + x.eur, 0), parts };
   }
   function withOverrides(d, w, h, y, dp) {
@@ -472,6 +474,14 @@
   // Exposed cabinet sides: the end of a run, or a side that a neighbour only partly covers (a tall unit next to a base
   // or wall unit). A side against the room wall or fully covered by a neighbour is not exposed.
   const NO_SIDE_PANEL = ['room', 'filler', 'endpanel', 'sideboard', 'living', 'space', 'panel', 'shelf'];
+  // Catalog filler (2-15 cm, priced as one) that matches a cabinet's height, mount and depth.
+  function wallFiller(d) {
+    if (!catalog) return null;
+    const mount = d.mount === 'wall' ? 'wall' : 'floor';
+    if (!['floor', 'wall'].includes(d.mount) || d.mount === 'floor' && !d.toeIn) return null;
+    const c = catalog.items.filter(f => f.category === 'filler' && f.widthCm === 5 && f.mount === mount && Math.abs(f.heightCm - d.heightCm) < 0.6 && f.prices);
+    return c.find(f => f.depth === d.depth && !/^RW/.test(f.id)) || c.find(f => !/^RW/.test(f.id)) || null;
+  }
   function exposedSides(walls) {
     const out = [];
     walls.forEach(w => {
@@ -488,7 +498,13 @@
           if (covered(side)) return;
           // Against a side wall: a side panel there too, so doors and drawers clear the wall.
           const atWall = w !== 'island' && (side === 'L' ? a < 0.6 : b > L - 0.6);
-          out.push({ it, d, side, atWall, hCm: d.heightCm, dCm: Math.round(d.depthIn * 2.54) });
+          // Against a wall: a 2 cm filler (with its side panel), as on Thelia's orders (LRB82 / MRBM2).
+          const fl = atWall ? wallFiller(d) : null;
+          if (fl) { out.push({ it, d, side, atWall, filler: fl, hCm: d.heightCm, dCm: Math.round(d.depthIn * 2.54) }); return; }
+          // Floor units: a 22 mm Smart panel down to the floor (over the plinth), a little deeper than the cabinet.
+          const SW = catalog.specialWorks, floor = d.bottomIn === 0 && d.toeIn != null && !!catalog.smartPanels && !!SW;
+          if (floor) out.push({ it, d, side, atWall, smart: true, hCm: Math.round(d.heightIn * 2.54), dCm: Math.round(d.depthIn * 2.54) + (SW.endPanelExtraDepthCm || 0) });
+          else out.push({ it, d, side, atWall, hCm: d.heightCm, dCm: Math.round(d.depthIn * 2.54) });
         });
       });
     });
@@ -529,6 +545,11 @@
     const toeKick = P
       ? (floorInches > 0 ? plinthM * ((P.perMetre[String(state.plinthH)] || [])[+state.plinthFin] || 0) + Math.ceil(plinthM) * P.hook : 0)
       : (kitchenReady ? Math.ceil(floorInches * 1.2) * toekickPrice : 0);
+    // Plinth corner connection pieces where floor runs on two walls meet.
+    const PC = catalog && catalog.specialWorks && catalog.specialWorks.plinthCorner;
+    const hasFloor = w => placed.some(it => it.wall === w && isFloorCabinet(itemDef(it)));
+    const plinthCorners = PC && floorInches > 0 ? [['w1', 'w2'], ['w1', 'w3'], ['w4', 'w2'], ['w4', 'w3']].filter(([a, b]) => walls.includes(a) && walls.includes(b) && hasFloor(a) && hasFloor(b)).length : 0;
+    const plinthCornerEur = plinthCorners * (PC ? PC.eur : 0);
     const HG = catalog && catalog.handles;
     let profiles = 0, handles = 0, wallDeduct = 0, fronts = 0, unpricedFronts = 0, grooveM = { top: 0, mid: 0 };
     const handleIds = new Set();
@@ -561,11 +582,15 @@
     const splash = kitchenReady && state.splash !== 'none' ? splashSq * (backsplashPrices[state.splash] || 0) : 0;
 
     const sides = catalog && catalog.panels ? exposedSides(walls) : [];
-    sides.forEach(x => { x.eur = panelPrice(x.hCm, x.dCm, levelOf(x.it)); });
+    sides.forEach(x => {
+      if (x.filler) { x.eur = x.filler.prices[Math.min(priceIndex(x.it, x.d), x.filler.prices.length - 1)] || 0; return; }
+      if (x.smart) { const sm = smartInfo({ widthCm: x.dCm, heightCm: x.hCm }, x.it); if (sm) { x.eur = sm.eur; return; } x.smart = false; }
+      x.eur = panelPrice(x.hCm, x.dCm, levelOf(x.it));
+    });
     const sidePanels = sides.reduce((t, x) => t + x.eur, 0);
     const power = catalog && catalog.lighting ? ledPower(ledN, ledW) : { list: [], eur: 0 };
     const lighting = ledEur + power.eur;
-    const cabinetEUR = cabinets + toeKick + profiles + handles - wallDeduct + islandPanel + sidePanels + lighting;
+    const cabinetEUR = cabinets + toeKick + plinthCornerEur + profiles + handles - wallDeduct + islandPanel + sidePanels + lighting;
     const surfaceEUR = counter + splash;
     const m = multipliers(), f = discountFactor();
     // Exact list pricing: no customization range (unlike the Kitchen tab's per-inch estimate).
@@ -577,7 +602,7 @@
     const inEuro = state.dealer === 'none';
     return {
       ready: !!t, lines, lin, floorInches, plinthM, counterSq, splashSq, islandRun,
-      euro: { cabinets, toeKick, profiles, handles, wallDeduct, islandPanel, sidePanels, counter, splash, ledEur, power: power.eur }, led: { n: ledN, mm: ledMm, w: ledW, power }, sides, fronts, unpricedFronts, grooveM, handleIds: [...handleIds],
+      plinthCorners, euro: { cabinets, toeKick, plinthCornerEur, profiles, handles, wallDeduct, islandPanel, sidePanels, counter, splash, ledEur, power: power.eur }, led: { n: ledN, mm: ledMm, w: ledW, power }, sides, fronts, unpricedFronts, grooveM, handleIds: [...handleIds],
       m, f, cabLow, cabHigh, surface, dutyLow, dutyHigh, inEuro,
       totalLow: cabLow + surface + (inEuro ? 0 : dutyLow),
       totalHigh: cabHigh + surface + (inEuro ? 0 : dutyHigh),
@@ -839,7 +864,9 @@
       // exposed sides that get a side panel
       if (catalog && catalog.panels) exposedSides([w]).forEach(x => {
         const sx = x.atWall ? (x.side === 'L' ? x.it.x : x.it.x + x.d.widthIn - 0.9) : x.side === 'L' ? x.it.x - 0.9 : x.it.x + x.d.widthIn;
-        s.push(`<rect x="${sx}" y="${Y(top(x.d))}" width="0.9" height="${x.d.heightIn - (x.d.toeIn || 0)}" fill="#c8a24a" opacity="0.85"><title>${x.atWall ? 'Against the wall: side panel so doors and drawers clear the wall' : 'Exposed side: side panel'}, ${x.hCm} × ${x.dCm} cm added</title></rect>`);
+        const ph = x.smart ? x.d.heightIn : x.d.heightIn - (x.d.toeIn || 0);
+        const tip = x.filler ? `Against the wall: 2 cm filler ${x.filler.code} with side panel` : x.smart ? `Exposed side: 22 mm Smart panel to the floor, ${x.dCm} × ${x.hCm} cm` : `${x.atWall ? 'Against the wall: side panel so doors and drawers clear the wall' : 'Exposed side: side panel'}, ${x.hCm} × ${x.dCm} cm`;
+        s.push(`<rect x="${sx}" y="${Y(top(x.d))}" width="0.9" height="${ph}" fill="${x.filler ? '#9b8b7e' : '#c8a24a'}" opacity="0.85"><title>${esc(tip)} added</title></rect>`);
       });
       // dimensions: each cabinet (base/tall row, then wall-unit row), the full run, then the wall
       const floorItems = items.filter(it => itemDef(it).category !== 'room');
@@ -1068,13 +1095,14 @@
     rows.push(row('Cabinets', range(T.cabLow, T.cabHigh)));
     rows.push(sub('Cabinet units', money(u(T.euro.cabinets), sym)));
     if (T.euro.toeKick) rows.push(sub(catalog && catalog.plinth ? `Plinth (${T.plinthM.toFixed(1)} m, H${state.plinthH} cm)` : `Toe kick (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.toeKick), sym)));
+    if (T.euro.plinthCornerEur) rows.push(sub(`Plinth corner connection${T.plinthCorners > 1 ? 's' : ''} (${T.plinthCorners})`, money(u(T.euro.plinthCornerEur), sym)));
     if (T.euro.profiles) rows.push(sub(catalog && catalog.handles ? `Groove (${[T.grooveM.top ? `${T.grooveM.top.toFixed(1)} m under top` : '', T.grooveM.mid ? `${T.grooveM.mid.toFixed(1)} m between drawers` : ''].filter(Boolean).join(', ')})` : `Profiles (${Math.ceil(T.floorInches * 1.2)}")`, money(u(T.euro.profiles), sym)));
     if (T.euro.handles) rows.push(sub(`Handles (${T.fronts} front${T.fronts === 1 ? "" : "s"}: ${esc(T.handleIds.join(', '))})`, money(u(T.euro.handles), sym)));
     if (state.style === 'handles' && T.unpricedFronts) rows.push(sub(`${T.unpricedFronts} non-tall fronts`, 'no handle priced (tall-only handle)'));
     if (missing) rows.push(sub('<b class="kt-bad">Handles: not selected yet</b>', '<button type="button" class="kt-link" data-goto-handles="1">Choose a handle</button>'));
     if (T.euro.wallDeduct) rows.push(sub('Wall units without groove', `−${money(u(T.euro.wallDeduct), sym)}`));
-    if (T.sides.length) { const nw = T.sides.filter(x => x.atWall).length, ne = T.sides.length - nw;
-      rows.push(sub(`Side panels (${[ne ? `${ne} exposed` : '', nw ? `${nw} against a wall` : ''].filter(Boolean).join(', ')})`, money(u(T.euro.sidePanels), sym))); }
+    if (T.sides.length) { const nf = T.sides.filter(x => x.filler).length, nw = T.sides.filter(x => x.atWall && !x.filler).length, ne = T.sides.length - nw - nf;
+      rows.push(sub(`Side panels (${[ne ? `${ne} exposed` : '', nw ? `${nw} against a wall` : '', nf ? `${nf} × 2 cm filler at a wall` : ''].filter(Boolean).join(', ')})`, money(u(T.euro.sidePanels), sym))); }
     if (T.led.n) {
       rows.push(sub(`LED lighting (${T.led.n} SKY_B strip${T.led.n > 1 ? 's' : ''}, ${(T.led.mm / 1000).toFixed(2)} m)`, money(u(T.euro.ledEur), sym)));
       rows.push(sub(`LED power: ${T.led.power.list.map(x => `${x.n} × ${x.code}`).join(', ')}`, money(u(T.euro.power), sym)));
