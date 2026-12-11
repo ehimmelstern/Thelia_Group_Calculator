@@ -1718,9 +1718,9 @@
     importUndo = JSON.stringify(state);
     pushHistory();
     state.layout = plan.layout;
-    state.room.w = Math.min(720, Math.round(plan.room.w * 2) / 2);
-    state.room.d = Math.min(720, Math.round(plan.room.d * 2) / 2);
-    if (plan.room.h) state.room.h = Math.max(84, Math.min(168, Math.round(plan.room.h * 2) / 2));
+    state.room.w = Math.min(720, Math.ceil(plan.room.w * 2 - 0.01) / 2);
+    state.room.d = Math.min(720, Math.ceil(plan.room.d * 2 - 0.01) / 2);
+    if (plan.room.h) state.room.h = Math.max(84, Math.min(168, Math.ceil(plan.room.h * 2 - 0.01) / 2));
     state.island = plan.island.on ? { on: true, len: Math.min(480, Math.round(plan.island.len * 2) / 2) } : { on: false, len: state.island.len };
     state.items = []; state.selected = null;
     const notes = plan.notes.slice();
@@ -1733,10 +1733,11 @@
       // Windows, doors, open spaces and shelves take the drawn size.
       if (isResizable(d)) {
         if (p.drawnW) it.w = r1(p.drawnW / 2.54);
-        if (p.drawnH && !isPanel(d)) it.h = r1(p.drawnH / 2.54);
-        if (p.bottom != null && isLiftable(d)) it.y = r1(p.bottom / 2.54);
-        d = itemDef(it);
+        if (p.drawnH && (!isPanel(d) || d.category === 'panel')) it.h = r1(p.drawnH / 2.54);
       }
+      // Wall units, windows and panels hang at the drawn height.
+      if (p.bottom != null && p.bottom > 0 && isLiftable(d) && Math.abs(p.bottom / 2.54 - d.bottomIn) > 0.5) it.y = r1(p.bottom / 2.54);
+      d = itemDef(it);
       if (!allowedOn(d, p.wall)) { notes.push(`${p.wallName}: ${d.code} can't go on the island, left out.`); return; }
       const pos = placeOnWall(p.wall, d, Math.max(0, p.xIn), null, false);
       if (!pos) { notes.push(`${p.wallName}: no room left for ${d.code}, left out.`); return; }

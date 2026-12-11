@@ -15,16 +15,18 @@
 
   const TYPES = ['base', 'drawers', 'sink', 'cooktop', 'oven_under', 'range', 'dishwasher', 'fridge',
     'tall_pantry', 'tall_oven', 'tall_oven_micro', 'wall', 'wall_lift', 'hood', 'corner_base', 'tall_corner',
-    'filler', 'end_panel', 'open_shelf', 'window', 'door', 'gap'];
+    'filler', 'end_panel', 'top_panel', 'open_shelf', 'window', 'door', 'gap'];
+  const ROWS = ['base', 'wall', 'tall', 'top'];
 
   const num = { type: 'number' };
   const numOrNull = { anyOf: [{ type: 'number' }, { type: 'null' }] };
   const strOrNull = { anyOf: [{ type: 'string' }, { type: 'null' }] };
+  const intOrNull = { anyOf: [{ type: 'integer' }, { type: 'null' }] };
   const obj = (props) => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
 
   // What Claude must return (structured output).
   const SCHEMA = obj({
-    units: { type: 'string', enum: ['cm', 'in'] },
+    units: { type: 'string', enum: ['mm', 'cm', 'in'] },
     layout: { type: 'string', enum: ['single', 'galley', 'L', 'U'] },
     ceilingHeight: numOrNull,
     roomDepth: numOrNull,
@@ -39,7 +41,10 @@
         items: {
           type: 'array',
           items: obj({
+            callout: strOrNull,
+            row: { type: 'string', enum: ROWS },
             type: { type: 'string', enum: TYPES },
+            doors: intOrNull,
             x: num,
             width: num,
             height: numOrNull,
@@ -54,30 +59,43 @@
 
   const SYSTEM = [
     'You read kitchen elevation drawings for a kitchen planner and report the layout as JSON.',
+    'Accuracy matters more than completeness: a unit you report that is not in the drawing is worse than a unit you miss.',
     '',
-    'For each wall elevation in the drawing (and the island, if one is drawn), report:',
+    'HOW TO READ THE DRAWING',
+    '1. Units: most drawings are in mm (e.g. 450, 389, 762, 2450). Report units "mm", "cm" or "in" as the drawing uses, and every number in those units. Convert feet-and-inches to inches.',
+    '2. Dimension chains: the chain along the top usually gives the widths of the upper row (wall units / top panels); the chain along the bottom gives the base row. Each segment is one unit or one gap. Widths and x positions come from adding up the chain segments from the left end. Use these numbers, not your own estimate. Small segments (2-25 mm) are panels or fillers, not cabinets.',
+    '3. Height marks on the side (e.g. 100, 890, 1520, 2450, 2797) give where each row starts and ends: plinth top, counter, underside of the wall units, top of the wall units, ceiling. Use them for height and bottom.',
+    '4. Numbered callouts (circled numbers): when the drawing has them, every unit and panel has exactly one. Report exactly one item per callout, put the number in callout, and do not report any unit that has no callout of its own. Two callouts never describe the same unit.',
+    '5. Count doors from the vertical split lines inside the unit outline: one leaf = 1 door, a centre split = 2 doors. Put the count in doors (null for drawers, appliances, panels).',
+    '6. Empty wall areas, splashbacks and countertops produce no item.',
+    '',
+    'FOR EACH WALL ELEVATION (and the island, if one is drawn), report:',
     '- label: the wall name used in the drawing, or "Elevation 1", "Elevation 2"...',
     '- isIsland: true only for an island or peninsula elevation.',
-    '- length: the overall wall length. Use the written overall dimension when there is one; otherwise the sum of the cabinet widths and gaps.',
+    '- length: the overall wall length = the sum of a full dimension chain.',
     '- cornerLeft / cornerRight: true when that end of the wall meets another wall that also has cabinets in this drawing (an inside corner).',
-    '- items: every cabinet, appliance, window and door on that wall, as seen standing in the room facing the wall.',
+    '- items: every unit, appliance, panel, window and door on that wall, as seen standing in the room facing the wall.',
     '',
-    'For each item:',
-    '- x: distance from the LEFT end of the wall to the item\'s left edge.',
-    '- width: the written width when there is one. Otherwise measure it against the written dimensions.',
-    '- height: overall height of the unit (for floor units include the toe kick, not the countertop). null if you cannot tell.',
-    '- bottom: height of the unit\'s underside above the floor (0 for floor units; for wall cabinets, the gap below them). null if you cannot tell.',
-    '- type: base (door base), drawers (drawer base), sink, cooktop (hob base), oven_under (oven under a hob), range (freestanding range or cooker), dishwasher, fridge, tall_pantry, tall_oven, tall_oven_micro, wall (wall cabinet with doors), wall_lift (flap or lift-up wall cabinet), hood (wall cabinet with a hood, or a hood space), corner_base (blind or L corner base), tall_corner, filler, end_panel, open_shelf, window, door (room door opening), gap (empty space you can see is meant to stay open).',
+    'FOR EACH ITEM:',
+    '- row: base (stands on the floor, up to the counter), tall (floor to the top of the wall units), wall (hangs above the counter), top (panels, fillers or boxes above the wall units or tall units, up to the ceiling).',
+    '- x: distance from the LEFT end of the wall to the item\'s left edge. width: its width.',
+    '- height: overall height (floor units include the plinth / toe kick, not the countertop). bottom: height of its underside above the floor (0 for floor units). null only if truly unknown.',
+    '- type, one of:',
+    '  base (door base), drawers (drawer base), sink (base under the sink: taps or a sink drawn above it), cooktop (base under a hob), oven_under (built-in oven in a base, hob above),',
+    '  range (freestanding range or cooker), dishwasher (integrated dishwasher: a base-row front that is one plain panel with no drawer or door split, usually next to the sink, often 450 or 600/610 mm wide, often with a dishwasher symbol or the letters DW),',
+    '  fridge, tall_pantry, tall_oven, tall_oven_micro, corner_base, tall_corner,',
+    '  wall (wall cabinet with doors), wall_lift (flap / lift-up wall cabinet), hood (a wall cabinet above the cooktop, oven or range: it has the hood built in),',
+    '  top_panel (any panel, filler or bulkhead in the top row above the wall units or tall units; report each one with its own width, height and bottom),',
+    '  filler (narrow filler strip in the base or wall row), end_panel (side panel at the end of a run or beside a tall unit),',
+    '  open_shelf, window, door (room door opening), gap.',
     '- label: any code or note written on the item, else null.',
     '',
-    'Rules:',
-    '- units: "cm" or "in", whichever the drawing uses. Report every number in those units. Convert feet-and-inches to inches.',
-    '- Read written dimensions first. Only estimate from the drawing scale when a size is not written, and say which sizes you estimated in notes.',
+    'OTHER RULES:',
     '- layout: single (one wall), galley (two facing walls), L (two walls meeting at a corner), U (three walls). An island does not change the layout.',
-    '- roomDepth: the length of the side walls for single or galley kitchens, if shown; else null. ceilingHeight if shown; else null.',
+    '- ceilingHeight: the highest height mark if it is the ceiling or the top of the kitchen; else null. roomDepth: the length of the side walls for single or galley kitchens, if shown; else null.',
     '- In a corner, list the corner cabinet only on the wall where its door faces; on the other wall leave that part out.',
-    '- Do not invent cabinets that are not drawn. If the drawing is not a kitchen elevation, return no walls and say why in notes.',
-    '- notes: one or two short sentences on anything unclear.',
+    '- If the drawing is not a kitchen elevation, return no walls and say why in notes.',
+    '- notes: one or two short sentences on anything unclear or estimated.',
   ].join('\n');
 
   // ---------------------------------------------------------------- reading the file
@@ -152,8 +170,8 @@
 
   // ---------------------------------------------------------------- layout -> catalog cabinets
   // For each drawn type: catalog category, preferred kinds (best first), standard depth.
-  function spec(type, wCm) {
-    const narrow = wCm <= 50;
+  function spec(type, wCm, doors) {
+    const narrow = doors ? doors === 1 : wCm <= 50;
     switch (type) {
       case 'base': return { cat: 'base', kinds: narrow ? ['door1', 'door2'] : ['door2', 'door1'], depth: '57/61' };
       case 'drawers': return { cat: 'drawers', kinds: ['drawers3', 'drawers2', 'drawers2b', 'drawers4'], depth: '57/61' };
@@ -161,20 +179,22 @@
       case 'cooktop': return { cat: 'hob', kinds: ['drawers2', 'drawers3', 'door2', 'door1'], depth: '57/61' };
       case 'oven_under': return { cat: 'hob', kinds: ['ovenbase'], depth: '57/61' };
       case 'range': return { cat: 'space', kinds: ['range'], depth: '57/61' };
-      case 'dishwasher': return { cat: 'appliance', kinds: ['dishwasher', 'dishwasher2'], depth: '57/61' };
+      // The dishwasher front is the panel that covers an integrated dishwasher; prefer the plain door (SX) over door + filler (SY).
+      case 'dishwasher': return { cat: ['appliance', 'usa'], kinds: ['dishwasher', 'dishwasher2'], depth: '57/61', avoid: /^SY/ };
       case 'fridge': return { cat: 'tallapp', kinds: ['fridgepanel'], depth: '57/61' };
       case 'tall_pantry': return { cat: 'tall', kinds: wCm <= 60 ? ['tall1', 'tall2', 'pantry'] : ['tall2w', 'tall1'], depth: '57/61' };
       case 'tall_oven': return { cat: 'tallapp', kinds: ['ovencol', 'ovencol1'], depth: '57/61' };
       case 'tall_oven_micro': return { cat: 'tallapp', kinds: ['ovenmicro1', 'ovencol'], depth: '57/61' };
       case 'wall': return { cat: 'wall', kinds: narrow ? ['wdoor1', 'wdoor2'] : ['wdoor2', 'wdoor1'], depth: '34' };
       case 'wall_lift': return { cat: 'wall', kinds: ['wlift', 'wlift2', 'wdoor2'], depth: '34' };
-      case 'hood': return { cat: 'wallhood', kinds: ['hood', 'hood2', 'hoodlift'], depth: '34' };
+      case 'hood': return { cat: 'wallhood', kinds: doors === 1 ? ['hood', 'hood2', 'hoodlift'] : doors === 2 ? ['hood2', 'hood', 'hoodlift'] : ['hood', 'hood2', 'hoodlift'], depth: '34' };
+      case 'top_panel': return { cat: 'panel', kinds: ['panel'], depth: null, only: 'PANEL', free: true };
       case 'corner_base': return { cat: 'corner', kinds: ['corner', 'lcorner'], depth: '57/61' };
       case 'tall_corner': return { cat: 'tallcorner', kinds: ['corner', 'lcorner'], depth: '57/61' };
       case 'filler': return { cat: 'filler', kinds: ['filler'], depth: null };
-      case 'open_shelf': return { cat: 'shelf', kinds: ['shelf'], depth: null, only: 'SHELF-S' };
-      case 'window': return { cat: 'room', kinds: ['window'], depth: null };
-      case 'door': return { cat: 'room', kinds: ['door'], depth: null };
+      case 'open_shelf': return { cat: 'shelf', kinds: ['shelf'], depth: null, only: 'SHELF-S', free: true };
+      case 'window': return { cat: 'room', kinds: ['window'], depth: null, free: true };
+      case 'door': return { cat: 'room', kinds: ['door'], depth: null, free: true };
       default: return null;
     }
   }
@@ -184,21 +204,23 @@
   const DEFAULT_H = { base: 89, drawers: 89, sink: 89, cooktop: 89, oven_under: 89, dishwasher: 89, corner_base: 89, tall_pantry: 228, tall_oven: 228, tall_oven_micro: 228, fridge: 228, tall_corner: 228, wall: 79, wall_lift: 60, hood: 60 };
 
   function pickItem(items, el, wCm, hCm, bottomCm) {
-    const s = spec(el.type, wCm);
+    const s = spec(el.type, wCm, el.doors);
     if (!s) return null;
-    let pool = items.filter(d => d.category === s.cat && s.kinds.includes(d.kind) && (!s.only || d.id === s.only));
+    const cats = [].concat(s.cat);
+    let pool = items.filter(d => cats.includes(d.category) && s.kinds.includes(d.kind) && (!s.only || d.id === s.only));
     if (el.type === 'filler') {
-      const mount = bottomCm != null && bottomCm > 100 ? 'wall' : 'floor';
+      const mount = el.row === 'wall' || el.row === 'top' || (bottomCm != null && bottomCm > 100) ? 'wall' : 'floor';
       const m = pool.filter(d => d.mount === mount); if (m.length) pool = m;
     }
     if (!pool.length) return null;
     const hWant = hCm != null ? hCm : DEFAULT_H[el.type];
     let best = null;
     pool.forEach(d => {
-      let score = Math.abs(d.widthCm - wCm) * 2;
-      score += s.kinds.indexOf(d.kind) * 6;
+      let score = Math.abs(d.widthCm - wCm) * (d.widthCm > wCm + 0.5 ? 3 : 2); // a wider unit pushes its neighbours along
+      score += s.kinds.indexOf(d.kind) * (el.doors ? 15 : 6);
+      if (s.avoid && s.avoid.test(d.id)) score += 3;
       if (s.depth && d.depth !== s.depth) score += 20;
-      if (hWant != null && d.category !== 'room' && d.category !== 'shelf') score += Math.abs(drawnH(d) - hWant) * 0.6;
+      if (hWant != null && !s.free) score += Math.abs(drawnH(d) - hWant) * 0.6;
       if (!d.prices && !['room', 'space', 'shelf'].includes(d.category)) score += 40;
       if (!best || score < best.score) best = { d, score };
     });
@@ -231,14 +253,35 @@
 
   const LAYOUT_WALLS = { single: ['w1'], galley: ['w1', 'w4'], L: ['w1', 'w2'], U: ['w1', 'w2', 'w3'] };
 
+  // A wall cabinet over a cooktop, oven or range is the hood unit.
+  function hoodRule(walls, notes, fmt, toCm) {
+    walls.forEach(w => {
+      const its = w.items || [];
+      const cook = its.filter(el => ['cooktop', 'range', 'oven_under'].includes(el.type));
+      its.forEach(el => {
+        if (!['wall', 'wall_lift'].includes(el.type)) return;
+        const over = cook.some(c => Math.min(el.x + el.width, c.x + c.width) - Math.max(el.x, c.x) >= 0.5 * Math.min(el.width, c.width));
+        if (over && !cook.some(c => c === el)) {
+          el.type = 'hood';
+          notes.push(`${w.label || 'Wall'}: the wall unit over the cooktop at ${fmt(toCm(el.x))} is a hood unit.`);
+        }
+      });
+    });
+  }
+
   // layout: the JSON from callClaude (or pasted). items: catalog items from data/kitchen-test.json.
   // Returns { layout, room: {w, d, h} (inches, h may be null), island: {on, len}, walls: {w1: [...]},
   //           place: [{ id, wall, xIn, label, drawnW, usedW }], notes: [] }
   function buildPlan(layout, items) {
     if (!layout || !Array.isArray(layout.walls)) throw new Error('The layout has no walls.');
-    const toCm = layout.units === 'in' ? v => v * 2.54 : v => v;
+    const toCm = layout.units === 'in' ? v => v * 2.54 : layout.units === 'mm' ? v => v / 10 : v => v;
     const toIn = v => toCm(v) / 2.54;
-    const fmt = cm => layout.units === 'in' ? `${Math.round(cm / 2.54 * 10) / 10}"` : `${Math.round(cm * 10) / 10} cm`;
+    const fmt = cm => layout.units === 'in' ? `${Math.round(cm / 2.54 * 10) / 10}"` : layout.units === 'mm' ? `${Math.round(cm * 10)} mm` : `${Math.round(cm * 10) / 10} cm`;
+    // Wall length is at least as long as what is drawn on it.
+    layout.walls.forEach(w => {
+      const ext = (w.items || []).reduce((m, el) => Math.max(m, (+el.x || 0) + (+el.width || 0)), 0);
+      w.length = Math.max(+w.length || 0, ext);
+    });
     const notes = [];
     const runs = layout.walls.filter(w => !w.isIsland);
     let lay = LAYOUT_WALLS[layout.layout] ? layout.layout : 'single';
@@ -249,6 +292,7 @@
     }
     if (runs.length > need && runs.length > 3) notes.push(`Only the first walls were used: the planner has room for ${LAYOUT_WALLS[lay].length}.`);
     const map = assignWalls(lay, layout.walls);
+    hoodRule(layout.walls, notes, fmt, toCm);
     const lenOf = id => { for (const [w, v] of map) if (v === id) return toIn(w.length); return 0; };
 
     const room = { w: Math.max(lenOf('w1'), lenOf('w4'), 24), d: 0, h: null };
@@ -256,6 +300,9 @@
     if (!room.d) room.d = layout.roomDepth ? toIn(layout.roomDepth) : (lay === 'galley' ? 120 : Math.max(120, room.w * 0.8));
     room.d = Math.max(room.d, 24);
     if (layout.ceilingHeight) room.h = toIn(layout.ceilingHeight);
+    const topOf = el => (el.bottom != null && el.height != null) ? toIn(el.bottom + el.height) : 0;
+    const highest = layout.walls.reduce((m, w) => (w.items || []).reduce((mm, el) => Math.max(mm, topOf(el)), m), 0);
+    if (highest && (!room.h || room.h < highest)) room.h = highest;
     const islandWall = [...map].find(([, v]) => v === 'island');
     const island = islandWall ? { on: true, len: Math.max(24, toIn(islandWall[0].length)) } : { on: false };
 
@@ -265,10 +312,11 @@
       (w.items || []).slice().sort((a, b) => a.x - b.x).forEach(el => {
         if (el.type === 'gap') return;
         if (el.type === 'end_panel') { skipped.end = (skipped.end || 0) + 1; return; }
+        if (el.type === 'top_panel') skipped.top = (skipped.top || 0) + 1;
         const wCm = toCm(el.width), hCm = el.height != null ? toCm(el.height) : null, bCm = el.bottom != null ? toCm(el.bottom) : null;
         const d = pickItem(items, el, wCm, hCm, bCm);
         if (!d) { notes.push(`${name}: no catalog match for the ${el.type.replace(/_/g, ' ')} at ${fmt(toCm(el.x))}, left out.`); return; }
-        if (Math.abs(d.widthCm - wCm) > 1.5 && !['shelf', 'room', 'space'].includes(d.category))
+        if (Math.abs(d.widthCm - wCm) > 1.5 && !['shelf', 'room', 'space', 'panel'].includes(d.category))
           notes.push(`${name}: ${fmt(wCm)} ${el.type.replace(/_/g, ' ')} drawn, closest list size is ${fmt(d.widthCm)} (${d.code}).`);
         if (wallId === 'island' && (d.mount !== 'floor' || drawnH(d) > 102 || d.category === 'corner' || d.category === 'space')) {
           notes.push(`${name}: ${d.code} can't go on the island in the planner, left out.`); return;
@@ -276,6 +324,7 @@
         place.push({ id: d.id, wall: wallId, xIn: toIn(el.x), label: el.label || null, drawnW: wCm, drawnH: hCm, bottom: bCm, usedW: d.widthCm, wallName: name });
       });
     }
+    if (skipped.top) notes.push(`${skipped.top} top panel${skipped.top === 1 ? '' : 's'} above the wall units placed as custom panels at the drawn size.`);
     if (skipped.end) notes.push(`End panels drawn (${skipped.end}) were left out: the planner adds side panels to exposed cabinet sides by itself.`);
     if (layout.notes) notes.push(`From the drawing: ${layout.notes}`);
     const names = {}; for (const [w, v] of map) names[v] = w.label || '';
