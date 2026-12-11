@@ -455,7 +455,8 @@
         if (state.style === 'handles') {
           const H = handleModel(it); if (!H) return;
           const fw = frontsOf(d);
-          fw.forEach(w => { const p = handlePrice(w, d, it); if (p === null) unpricedFronts++; else { fronts++; handles += p; handleIds.add(H.id); } });
+          const ln = lines.find(l => l.it === it);
+          fw.forEach(w => { const p = handlePrice(w, d, it); if (p === null) unpricedFronts++; else { fronts++; handles += p; handleIds.add(H.id); if (ln) { ln.hEur = (ln.hEur || 0) + p; ln.hN = (ln.hN || 0) + 1; ln.hId = H.id; } } });
           if (d.mount === 'wall' && ['wall', 'wallhood', 'usa'].includes(d.category)) wallDeduct += HG.wallGrooveDeduct[String(Math.round(d.widthCm))] || 0;
         } else if (d.countertop) {
           grooveM.top += d.widthCm / 100;
@@ -1016,7 +1017,7 @@
         const cc = colorOfItem(l.it, l.d);
         const lv = cc ? ` · ${esc(colorName(cc))}` : l.d.matLabels ? ` · ${esc(famLabel(famOf(l.it, l.d)) || l.d.matLabels[priceIndex(l.it, l.d)])}` : hasOwn(l.it) ? ` · Price List ${l.it.level}` : '';
         const hd = ownHandle(l.it) && state.style === 'handles' ? ` · ${l.it.handle === '-' ? 'no handle' : 'handle ' + esc(l.it.handle)}` : '';
-        out.push(`<div class="kt-line${state.selected === l.it.uid ? ' on' : ''}" data-uid="${l.it.uid}"><span>${esc(l.d.code)} <em>${esc(l.d.name)}${lv}${hd}</em></span><span>${!l.d.prices ? '—' : money(u(l.eur), sym)}</span></div>`);
+        out.push(`<div class="kt-line${state.selected === l.it.uid ? ' on' : ''}" data-uid="${l.it.uid}"><span>${esc(l.d.code)} <em>${esc(l.d.name)}${lv}${hd}</em></span><span>${!l.d.prices ? '—' : money(u(l.eur + (l.hEur || 0)), sym)}${l.hN ? `<small class="kt-muted kt-line-h">incl. ${l.hN} × ${esc(l.hId)} ${money(u(l.hEur), sym)}</small>` : ''}</span></div>`);
       });
     });
     if (out.length === 1) out.push('<p class="kt-hint">No cabinets yet. Drag one from the list onto a wall.</p>');
