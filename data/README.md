@@ -9,6 +9,7 @@ Each calculator reads its prices from one file here. The page fetches a file the
 | `bathroom.json` | Bathroom (Puntotre) | Vanity, Gres and Ocritech price tables, handle and sink surcharges, dealer multipliers |
 | `door.json` | Door (Barausse) | Door price rows, frame/filling/hinge surcharges, handles, locks, dealer multipliers |
 | `floor.json` | Floor (Laguna Superfici) | Floor prices per width/grade/color, finishing add-ons, dealer multipliers |
+| `kitchen-test.json` | Kitchen (test) planner | Cabinet catalog from the Novacucina 2026 price list: code, size, depth and the catalog price (EUR) for each finish level 0–10. Add-ons (toe kick, profiles, countertop) and multipliers still come from `kitchen.json`. |
 
 To change a price, edit the number in the right file and keep it valid JSON (no trailing commas, no comments).
 New options still need a matching `<option>` in `index.html`.

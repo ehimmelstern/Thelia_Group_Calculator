@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>Calculator</title>
   <link rel="stylesheet" href="styles.css" >
+  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-11b" >
 </head>
 
 <body>
@@ -23,6 +24,7 @@
   <button class="nav-button" onclick="showCalculator('bathroom')">Bathroom</button>
   <button class="nav-button" onclick="showCalculator('door')">Door</button>
   <button class="nav-button" onclick="showCalculator('floor')">Floor</button>
+  <button class="nav-button" onclick="showCalculator('kitchen-test')">Kitchen (test)</button>
 </nav>
   
  <main>
@@ -1362,13 +1364,165 @@
    </section>
    
   <!--CLOSE OF BATHROOM CONTAINER-->
+
+  <!------------------------------- KITCHEN (TEST) PLANNER ----------------------------------->
+  <!-- Self-contained: markup here, logic in kitchen-test.js, styles in kitchen-test.css, catalog in data/kitchen-test.json. -->
+  <section class="calculator-section kt" id="kitchen-test-calculator" style="display: none;">
+    <div class="section-header">
+      <h2>Kitchen Planner (test)</h2>
+      <p class="calculator-intro">Set your room, pick a wall layout, then drag cabinets onto the walls. The elevation, floor plan and price update as you build. For general guidance only.</p>
+      <p class="kt-placeholder-note" id="kt-placeholder-note" style="display: none;"><strong>Test version:</strong> the cabinet sizes below are a placeholder list. They are not yet Thelia's confirmed standard sizes.</p>
+      <p class="kt-placeholder-note" id="kt-source-note" style="display: none;"><strong>Test version:</strong> cabinets, sizes and prices per finish level come from the Novacucina 2026 price list. List prices exclude plinth, handles and groove.</p>
+    </div>
+
+    <div class="kt-layout">
+      <!-- LEFT: cabinet catalog -->
+      <aside class="kt-left">
+        <div class="kt-panel kt-catalog-panel">
+          <h3>Cabinets</h3>
+          <p class="kt-hint">Drag a cabinet onto a wall, or click it to add it to the selected wall.</p>
+          <input type="search" id="kt-search" placeholder="Search: drawer, sink, 24, 60 cm, B3K…" autocomplete="off">
+          <div class="kt-chips" id="kt-chips"></div>
+          <div class="kt-size-filters">
+            <label><span class="kt-dim-label">Width</span><select id="kt-width"><option value="all">Any</option></select></label>
+            <label><span class="kt-dim-label">Height</span><select id="kt-height"><option value="all">Any</option></select></label>
+            <label><span class="kt-dim-label">Depth</span><select id="kt-depth">
+              <option value="std">Standard</option>
+              <option value="34">34 cm</option>
+              <option value="49">49 cm (living)</option>
+              <option value="57/61">57/61 cm</option>
+              <option value="67">67 cm</option>
+              <option value="all">Any</option>
+            </select></label>
+          </div>
+          <p class="kt-hint kt-std-hint">Standard depth: base &amp; tall 57/61 cm, wall and living 34 cm.</p>
+          <div class="kt-catalog" id="kt-catalog"><p class="kt-hint">Loading cabinets…</p></div>
+        </div>
+      </aside>
+
+      <!-- CENTER: room + finish settings, then the plan -->
+      <div class="kt-main">
+        <div class="kt-settings">
+          <div class="kt-panel">
+            <h3>Room</h3>
+            <div class="kt-dims">
+              <div class="kt-dim"><span class="kt-dim-label">Width (back wall)</span>
+                <span class="kt-ftin"><input type="number" id="kt-room-w-ft" min="4" max="60" step="1"><em>ft</em><input type="number" id="kt-room-w-in" min="0" max="11.9" step="0.5"><em>in</em></span></div>
+              <div class="kt-dim"><span class="kt-dim-label">Depth (side walls)</span>
+                <span class="kt-ftin"><input type="number" id="kt-room-d-ft" min="4" max="60" step="1"><em>ft</em><input type="number" id="kt-room-d-in" min="0" max="11.9" step="0.5"><em>in</em></span></div>
+              <div class="kt-dim"><span class="kt-dim-label">Ceiling height</span>
+                <span class="kt-ftin"><input type="number" id="kt-room-h-ft" min="7" max="14" step="1"><em>ft</em><input type="number" id="kt-room-h-in" min="0" max="11.9" step="0.5"><em>in</em></span></div>
+            </div>
+            <span class="kt-dim-label">Wall layout</span>
+            <div class="kt-layouts" id="kt-layouts"></div>
+            <label class="kt-check"><input type="checkbox" id="kt-island-on"> Add an island</label>
+            <div class="kt-dim" id="kt-island-len-row"><span class="kt-dim-label">Island length</span>
+              <span class="kt-ftin"><input type="number" id="kt-island-ft" min="2" max="30" step="1"><em>ft</em><input type="number" id="kt-island-in" min="0" max="11.9" step="0.5"><em>in</em></span></div>
+          </div>
+
+          <div class="kt-panel">
+            <h3>Finish</h3>
+            <label for="kt-level" class="kt-dim-label">Price list level</label>
+            <select id="kt-level"></select>
+            <label for="kt-style" class="kt-dim-label">Handles or groove?</label>
+            <select id="kt-style">
+              <option value="handles">Handles</option>
+              <option value="profiles">Groove (gola)</option>
+            </select>
+            <div id="kt-handle-row" style="display:none">
+              <div id="kt-handle-grid" class="kt-hgrid" role="group" aria-label="Handle model"></div>
+              <p id="kt-handle-info" class="kt-hint"></p>
+              <span class="kt-plinth"><select id="kt-handle-fin" aria-label="Handle finish"></select></span>
+            </div>
+            <div id="kt-groove-row" style="display:none">
+              <span class="kt-plinth"><select id="kt-groove-type" aria-label="Groove type"><option value="classic">Classic groove</option><option value="flat">Flat groove</option></select>
+              <select id="kt-groove-fin" aria-label="Groove finish"></select></span>
+            </div>
+            <div id="kt-plinth-row" style="display:none">
+              <label for="kt-plinth-fin" class="kt-dim-label">Plinth</label>
+              <span class="kt-plinth"><select id="kt-plinth-fin"></select>
+              <select id="kt-plinth-h" aria-label="Plinth height"><option value="6">H 6 cm</option><option value="8">H 8 cm</option><option value="10">H 10 cm</option></select></span>
+            </div>
+            <label for="kt-counter" class="kt-dim-label">Countertop</label>
+            <select id="kt-counter">
+              <option value="none">Not included</option>
+              <option value="fenix">Fenix</option>
+              <option value="glass">Glass Matte</option>
+              <option value="granite">Granite</option>
+              <option value="quartz">Quartz</option>
+              <option value="laminate">Laminate</option>
+              <option value="porcelain">Porcelain</option>
+              <option value="stainless">Stainless Steel</option>
+            </select>
+            <label for="kt-splash" class="kt-dim-label">Backsplash</label>
+            <div class="kt-inline">
+              <select id="kt-splash">
+                <option value="none">Not included</option>
+                <option value="fenix">Fenix</option>
+                <option value="glass">Glass Matte</option>
+                <option value="granite">Granite</option>
+                <option value="quartz">Quartz</option>
+                <option value="laminate">Laminate</option>
+                <option value="porcelain">Porcelain</option>
+                <option value="stainless">Stainless Steel</option>
+              </select>
+              <span class="kt-ftin"><input type="number" id="kt-splash-h" min="0" max="60" step="1"><em>in high</em></span>
+            </div>
+          </div>
+
+        </div>
+        <div class="kt-toolbar">
+          <button type="button" id="kt-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+          <label class="kt-check"><input type="checkbox" id="kt-snap" checked> Snap cabinets together</label>
+          <span class="kt-toolbar-hint">Hold Alt while dragging to place freely.</span>
+          <span class="kt-spacer"></span>
+          <button type="button" id="kt-clear">Clear plan</button>
+        </div>
+        <div class="kt-selection" id="kt-selection"></div>
+        <div class="kt-toast" id="kt-toast" role="status"></div>
+        <div class="kt-card">
+          <div class="kt-card-head"><h3>Floor plan</h3><span id="kt-footprint" class="kt-muted"></span></div>
+          <div id="kt-floorplan" class="kt-floorplan"></div>
+        </div>
+        <div id="kt-elevations"></div>
+      </div>
+
+      <!-- RIGHT: price summary -->
+      <aside class="kt-summary">
+        <h3 class="result-title">Estimate Summary</h3>
+        <p class="dealer-intro"><strong>Select your discount level below:</strong></p>
+        <label for="kt-dealer-type" class="kt-dim-label">SALE GROUP:</label>
+        <select id="kt-dealer-type">
+          <option value="retail">Suggested Retail</option>
+          <option value="designer">Suggested Designer</option>
+          <option value="builder">Suggested Builder</option>
+          <option value="advanced">Level 1 - Advanced Dealer</option>
+          <option value="preferred">Level 2 - Preferred Dealer</option>
+          <option value="elite">Level 3 - Elite Dealer</option>
+          <option value="none">Catalog Price (aka "Points" or €)</option>
+        </select>
+        <label for="kt-discount" class="kt-dim-label">Additional discount</label>
+        <span class="kt-ftin kt-discount"><input type="number" id="kt-discount" min="0" max="100" step="0.5" placeholder="0"><em>%</em></span>
+        <div class="result-card">
+          <div class="total-line"><span>Total Price</span><span id="kt-total" class="total-price">$0</span></div>
+          <div id="kt-breakdown" class="breakdown-list"></div>
+        </div>
+        <div class="kt-size-card" id="kt-size"></div>
+        <div class="kt-items" id="kt-items"></div>
+        <p class="kt-disclaimer"><strong>This is a high-level estimate. For a precise quote, contact Thelia Group with your project details.</strong></p>
+      </aside>
+    </div>
+  </section>
+  <!--CLOSE OF KITCHEN (TEST) PLANNER-->
+
   
   
 </main>
       
       
  
-<script src="script.js?v=2026-12-10b"></script> <!-- ✅ Place this last -->    
+<script src="script.js?v=2026-12-10b"></script> <!-- ✅ Place this last -->
+<script src="kitchen-test.js?v=2026-12-11c"></script> <!-- Kitchen (test) planner; loads after script.js -->    
 </body>
 </html>
     
