@@ -2028,7 +2028,7 @@
       go.disabled = true;
       setStatus('Reading the drawing. This usually takes 30 to 90 seconds…', true);
       try {
-        const layout = await KTElevation.callClaude(f, importCfg());
+        const layout = await KTElevation.callClaude(f, importCfg(), ($('kt-import-context') || {}).value || '');
         runImport(layout);
         setStatus('Done. Check the plan below and adjust anything that is off.');
       } catch (e) { setStatus(e.message || String(e), false, true); }

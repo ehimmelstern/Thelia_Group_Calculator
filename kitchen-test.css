@@ -305,3 +305,5 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt-legend i { display: inline-block; width: 18px; height: 12px; border: 1px solid; border-radius: 2px; }
 .kt-legend i.kt-lg-led { height: 4px; background: #ffd34d; border-color: #e0a800; box-shadow: 0 4px 6px rgba(255, 211, 77, 0.7); }
 @media print { .kt-legend { break-inside: avoid; } }
+.kt-import-context { display: block; margin-top: 8px; }
+.kt-import-context textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.85rem; padding: 6px 8px; border: 1px solid #d7d2ca; border-radius: 6px; resize: vertical; }

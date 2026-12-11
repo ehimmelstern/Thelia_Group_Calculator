@@ -14,7 +14,7 @@
   const API_VERSION = '2026-10-21';
 
   const TYPES = ['base', 'drawers', 'sink', 'cooktop', 'oven_under', 'range', 'dishwasher', 'fridge',
-    'tall_pantry', 'tall_oven', 'tall_oven_micro', 'wall', 'wall_lift', 'hood', 'corner_base', 'tall_corner',
+    'tall_pantry', 'tall_broom', 'tall_oven', 'tall_oven_micro', 'wall', 'wall_lift', 'hood', 'corner_base', 'tall_corner',
     'filler', 'end_panel', 'top_panel', 'appliance_space', 'open_shelf', 'window', 'door', 'gap'];
   const ROWS = ['base', 'wall', 'tall', 'top'];
 
@@ -86,7 +86,7 @@
     '- type, one of:',
     '  base (door base), drawers (drawer base), sink (base under the sink: taps or a sink drawn above it), cooktop (base under a hob), oven_under (built-in oven in a base, hob above),',
     '  range (freestanding range or cooker), dishwasher (integrated dishwasher: a base-row front that is one plain panel with no drawer or door split, usually next to the sink, often 450 or 600/610 mm wide, often with a dishwasher symbol or the letters DW),',
-    '  fridge, appliance_space (washer, dryer, stacked washer-dryer or a freestanding appliance: an open space with no cabinet), tall_pantry, tall_oven, tall_oven_micro, corner_base, tall_corner,',
+    '  fridge, appliance_space (washer, dryer, stacked washer-dryer or a freestanding appliance: an open space with no cabinet), tall_pantry, tall_broom (tall broom / utility cupboard, one full-height door, empty inside), tall_oven, tall_oven_micro, corner_base, tall_corner,',
     '  wall (wall cabinet with doors), wall_lift (flap / lift-up wall cabinet), hood (a wall cabinet above the cooktop, oven or range: it has the hood built in),',
     '  top_panel (any panel, filler or bulkhead in the top row above the wall units or tall units; report each one with its own width, height and bottom),',
     '  filler (narrow filler strip in the base or wall row), end_panel (side panel at the end of a run or beside a tall unit),',
@@ -99,6 +99,9 @@
     '- In a corner, list the corner cabinet only on the wall where its door faces; on the other wall leave that part out.',
     '- If the drawing is not a kitchen elevation, return no walls and say why in notes.',
     '- notes: one or two short sentences on anything unclear or estimated.',
+    '',
+    'NOTES FROM THE PERSON UPLOADING:',
+    '- The message may include notes from the person who uploaded the drawing (for example "the two tall units are one 60 cm broom cabinet" or "wall units over the washer are 67 deep"). Follow them: where they differ from what you read in the drawing, the notes win. Change the items to match (merge, split, resize or retype them), keep the rest as drawn, and say in notes how you applied them.',
   ].join('\n');
 
   // ---------------------------------------------------------------- reading the file
@@ -131,19 +134,20 @@
     throw new Error('Upload an image (JPG, PNG) or a PDF.');
   }
 
-  function requestBody(block) {
+  function requestBody(block, notes) {
+    const ask = 'Read this kitchen elevation and report its layout.' + (notes && notes.trim() ? '\n\nNotes from the person uploading it (follow these):\n' + notes.trim().slice(0, 2000) : '');
     return {
       model: MODEL,
       max_tokens: 16000,
       system: SYSTEM,
       output_config: { effort: 'high', format: { type: 'json_schema', schema: SCHEMA } },
-      messages: [{ role: 'user', content: [block, { type: 'text', text: 'Read this kitchen elevation and report its layout.' }] }],
+      messages: [{ role: 'user', content: [block, { type: 'text', text: ask }] }],
     };
   }
 
   // cfg: { mode: 'proxy', url, passcode } or { mode: 'key', key }
-  async function callClaude(file, cfg) {
-    const body = requestBody(await fileBlock(file));
+  async function callClaude(file, cfg, notes) {
+    const body = requestBody(await fileBlock(file), notes);
     let url, headers = { 'content-type': 'application/json' };
     if (cfg.mode === 'key') {
       if (!cfg.key) throw new Error('Add an API key in the connection settings first.');
@@ -185,6 +189,7 @@
       // The dishwasher front is the panel that covers an integrated dishwasher; prefer the plain door (SX) over door + filler (SY).
       case 'dishwasher': return { cat: ['appliance', 'usa'], kinds: ['dishwasher', 'dishwasher2'], depth: '57/61', avoid: /^SY/ };
       case 'fridge': return { cat: 'tallapp', kinds: ['fridgepanel'], depth: '57/61' };
+      case 'tall_broom': return { cat: 'tall', kinds: ['tall1'], depth: '57/61', prefer: /^SBM/ };
       case 'tall_pantry': return { cat: 'tall', kinds: wCm <= 60 ? ['tall1', 'tall2', 'pantry'] : ['tall2w', 'tall1'], depth: '57/61', avoid: /^SBM/ }; // SBM = broom unit, chosen by hand
       case 'tall_oven': return { cat: 'tallapp', kinds: ['ovencol', 'ovencol1'], depth: '57/61' };
       case 'tall_oven_micro': return { cat: 'tallapp', kinds: ['ovenmicro1', 'ovencol'], depth: '57/61' };
@@ -208,7 +213,7 @@
   const PLINTH_CM = 10;
   // Overall height of a catalog unit as it would be drawn (floor units stand on the plinth).
   const drawnH = d => d.heightCm + (d.mount === 'floor' && d.prices ? PLINTH_CM : 0);
-  const DEFAULT_H = { base: 89, drawers: 89, sink: 89, cooktop: 89, oven_under: 89, dishwasher: 89, corner_base: 89, tall_pantry: 228, tall_oven: 228, tall_oven_micro: 228, fridge: 228, tall_corner: 228, wall: 79, wall_lift: 60, hood: 60 };
+  const DEFAULT_H = { base: 89, drawers: 89, sink: 89, cooktop: 89, oven_under: 89, dishwasher: 89, corner_base: 89, tall_pantry: 228, tall_broom: 228, tall_oven: 228, tall_oven_micro: 228, fridge: 228, tall_corner: 228, wall: 79, wall_lift: 60, hood: 60 };
 
   function pickItem(items, el, wCm, hCm, bottomCm) {
     const s = spec(el.type, wCm, el.doors, el.deep);
@@ -231,6 +236,7 @@
       let score = s.reducible ? (diff >= -0.5 ? diff * 0.8 : 60 - diff * 3) : el.sized === 'estimated' && !s.free ? (diff > 0 ? diff * 2.5 : -diff * 1.5) : Math.abs(diff) * 2;
       score += s.kinds.indexOf(d.kind) * (el.doors ? 15 : 6);
       if (s.avoid && s.avoid.test(d.id)) score += 3;
+      if (s.prefer && !s.prefer.test(d.id)) score += 40;
       if (s.depth && d.depth !== s.depth) score += 20;
       if (hWant != null && !s.free) score += Math.abs(drawnH(d) - hWant) * 0.6;
       if (!d.prices && !['room', 'space', 'shelf'].includes(d.category)) score += 40;
