@@ -68,6 +68,14 @@
    "label": "End panels"
   },
   {
+   "id": "panel",
+   "label": "Panels (custom size)"
+  },
+  {
+   "id": "shelf",
+   "label": "Shelves"
+  },
+  {
    "id": "space",
    "label": "Appliance spaces"
   },
@@ -88,7 +96,9 @@
    "57/61": 60,
    "67": 67,
    "wall": 10,
-   "49": 49
+   "49": 49,
+   "27": 27,
+   "50": 50
   },
   "feetCm": 2.2,
   "hungBottomCm": 40
@@ -125,6 +135,26 @@
    "Metal / satin / vintage / matt metallic lacquer",
    "Satin stainless steel",
    "Burnished stainless steel"
+  ],
+  "shelf": [
+   "Melamine, carcass finish",
+   "Laminate band 0",
+   "Laminate band 1",
+   "Lamtec",
+   "Gloss lacquered laminate",
+   "HPL laminate",
+   "Lam-Color laminate",
+   "Fenix NTM",
+   "Excimer oak",
+   "Microtec matt lacquer",
+   "Brushed gloss lacquer",
+   "Metal / satin / vintage / matt metallic lacquer",
+   "Fenix NTA",
+   "Flamed oak veneer",
+   "Canaletto walnut / elm veneer",
+   "Thermo-treated oak / eucalyptus veneer",
+   "Barrique oak veneer",
+   "Glass, smoked or clear (8 mm)"
   ]
  },
  "plinth": {
@@ -1647,6 +1677,30 @@
      ]
     ],
     "img": "assets/handles/M804.jpg"
+   },
+   {
+    "id": "PUSHPULL",
+    "name": "Push-pull opening (no handle)",
+    "shape": "push",
+    "finishes": [
+     "Standard"
+    ],
+    "table": [
+     [
+      99999,
+      [
+       22
+      ]
+     ]
+    ],
+    "pushPull": {
+     "door": 22,
+     "lift": 31,
+     "drawer": 62
+    },
+    "page": 101,
+    "img": "assets/handles/PUSHPULL.jpg",
+    "note": "Per front: €22 swing door, €31 lift-up door, €62 drawer / deep drawer (ADTTIPON: Nova Pro, Crystal Plus, Vionaro V8)"
    }
   ],
   "grooveFinishes": [
@@ -1759,11 +1813,20 @@
  },
  "finishFamilies": [
   {
+   "id": "melamine",
+   "name": "Melamine, carcass finish (shelves only)",
+   "pl": null,
+   "cols": {
+    "shelf": 0
+   }
+  },
+  {
    "id": "lam0",
    "name": "Laminate: Opaco Soft, Materia, Beton, Intreccio",
    "pl": 0,
    "cols": {
-    "endpanel": 0
+    "endpanel": 0,
+    "shelf": 1
    }
   },
   {
@@ -1771,7 +1834,8 @@
    "name": "Laminate: Alutec, Metal, Cemento, Calce, Larch, Noce Moderno, Eucalyptus, Oak, Knotty oak",
    "pl": 1,
    "cols": {
-    "endpanel": 0
+    "endpanel": 0,
+    "shelf": 2
    }
   },
   {
@@ -1779,7 +1843,8 @@
    "name": "Lamtec soft-touch laminate",
    "pl": 2,
    "cols": {
-    "endpanel": 1
+    "endpanel": 1,
+    "shelf": 3
    }
   },
   {
@@ -1787,7 +1852,8 @@
    "name": "Gloss lacquered laminate (772 / 773)",
    "pl": 2,
    "cols": {
-    "endpanel": 1
+    "endpanel": 1,
+    "shelf": 4
    }
   },
   {
@@ -1800,20 +1866,25 @@
    "id": "hpl",
    "name": "HPL laminate",
    "pl": 3,
-   "cols": {}
+   "cols": {
+    "shelf": 5
+   }
   },
   {
    "id": "lamcolor",
    "name": "Lam-Color laminate",
    "pl": 3,
-   "cols": {}
+   "cols": {
+    "shelf": 6
+   }
   },
   {
    "id": "ntm1",
    "name": "Fenix NTM, 1 side",
    "pl": 3,
    "cols": {
-    "endpanel": 2
+    "endpanel": 2,
+    "shelf": 7
    }
   },
   {
@@ -1821,7 +1892,8 @@
    "name": "Excimer oak veneer",
    "pl": 3,
    "cols": {
-    "endpanel": 2
+    "endpanel": 2,
+    "shelf": 8
    }
   },
   {
@@ -1831,7 +1903,8 @@
    "cols": {
     "endpanel": 6,
     "endpanelR": 0,
-    "sideboard": 0
+    "sideboard": 0,
+    "shelf": 9
    }
   },
   {
@@ -1841,7 +1914,8 @@
    "cols": {
     "endpanel": 7,
     "endpanelR": 1,
-    "sideboard": 1
+    "sideboard": 1,
+    "shelf": 10
    }
   },
   {
@@ -1849,7 +1923,8 @@
    "name": "Fenix NTM, 2 sides",
    "pl": 4,
    "cols": {
-    "endpanel": 3
+    "endpanel": 3,
+    "shelf": 7
    }
   },
   {
@@ -1865,7 +1940,8 @@
    "name": "Fenix NTA, 1 side",
    "pl": 5,
    "cols": {
-    "endpanel": 4
+    "endpanel": 4,
+    "shelf": 12
    }
   },
   {
@@ -1873,7 +1949,8 @@
    "name": "Flamed oak veneer",
    "pl": 5,
    "cols": {
-    "endpanel": 9
+    "endpanel": 9,
+    "shelf": 13
    }
   },
   {
@@ -1883,7 +1960,8 @@
    "cols": {
     "endpanel": 8,
     "endpanelR": 2,
-    "sideboard": 2
+    "sideboard": 2,
+    "shelf": 11
    }
   },
   {
@@ -1893,7 +1971,8 @@
    "cols": {
     "endpanel": 8,
     "endpanelR": 2,
-    "sideboard": 3
+    "sideboard": 3,
+    "shelf": 11
    }
   },
   {
@@ -1903,7 +1982,8 @@
    "cols": {
     "endpanel": 8,
     "endpanelR": 2,
-    "sideboard": 5
+    "sideboard": 5,
+    "shelf": 11
    }
   },
   {
@@ -1913,7 +1993,8 @@
    "cols": {
     "endpanel": 8,
     "endpanelR": 2,
-    "sideboard": 4
+    "sideboard": 4,
+    "shelf": 11
    }
   },
   {
@@ -1921,7 +2002,8 @@
    "name": "Canaletto walnut veneer",
    "pl": 6,
    "cols": {
-    "endpanel": 10
+    "endpanel": 10,
+    "shelf": 14
    }
   },
   {
@@ -1929,7 +2011,8 @@
    "name": "Elm veneer",
    "pl": 6,
    "cols": {
-    "endpanel": 10
+    "endpanel": 10,
+    "shelf": 14
    }
   },
   {
@@ -1937,7 +2020,8 @@
    "name": "Fenix NTA, 2 sides",
    "pl": 7,
    "cols": {
-    "endpanel": 5
+    "endpanel": 5,
+    "shelf": 12
    }
   },
   {
@@ -1945,14 +2029,17 @@
    "name": "Thermo-treated oak / eucalyptus veneer",
    "pl": 7,
    "cols": {
-    "endpanel": 11
+    "endpanel": 11,
+    "shelf": 15
    }
   },
   {
    "id": "barrique",
    "name": "Barrique oak veneer",
    "pl": 7,
-   "cols": {}
+   "cols": {
+    "shelf": 16
+   }
   },
   {
    "id": "cannwood",
@@ -1984,6 +2071,14 @@
    "pl": null,
    "cols": {
     "endpanelR": 4
+   }
+  },
+  {
+   "id": "glass",
+   "name": "Glass, smoked or clear, 8 mm (shelves only)",
+   "pl": null,
+   "cols": {
+    "shelf": 17
    }
   }
  ],
@@ -4009,7 +4104,2170 @@
    }
   ]
  },
+ "shelves": {
+  "source": "Novacucina 2026 list pp.564-571: 22 mm shelves (8 mm glass), price per metre by depth band 170-365 / 366-645 mm, minimum charge 0.5 m",
+  "rates": [
+   [
+    72,
+    83
+   ],
+   [
+    72,
+    83
+   ],
+   [
+    83,
+    93
+   ],
+   [
+    103,
+    116
+   ],
+   [
+    103,
+    116
+   ],
+   [
+    170,
+    186
+   ],
+   [
+    156,
+    188
+   ],
+   [
+    210,
+    256
+   ],
+   [
+    156,
+    188
+   ],
+   [
+    100,
+    167
+   ],
+   [
+    138,
+    242
+   ],
+   [
+    382,
+    675
+   ],
+   [
+    361,
+    519
+   ],
+   [
+    254,
+    439
+   ],
+   [
+    273,
+    473
+   ],
+   [
+    279,
+    484
+   ],
+   [
+    308,
+    534
+   ],
+   [
+    140,
+    193
+   ]
+  ],
+  "minM": 0.5
+ },
+ "finishColors": [
+  {
+   "k": "lam0:SF01",
+   "c": "SF01",
+   "n": "Bianco alpi",
+   "f": "lam0",
+   "g": "Opaco Soft",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:SF04",
+   "c": "SF04",
+   "n": "Panna",
+   "f": "lam0",
+   "g": "Opaco Soft",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:SF02",
+   "c": "SF02",
+   "n": "Beige ardenne",
+   "f": "lam0",
+   "g": "Opaco Soft",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:SF05",
+   "c": "SF05",
+   "n": "Tortora",
+   "f": "lam0",
+   "g": "Opaco Soft",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:SF07",
+   "c": "SF07",
+   "n": "Nocciola",
+   "f": "lam0",
+   "g": "Opaco Soft",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:SF06",
+   "c": "SF06",
+   "n": "Verde abete",
+   "f": "lam0",
+   "g": "Opaco Soft",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:MA01",
+   "c": "MA01",
+   "n": "Deserto",
+   "f": "lam0",
+   "g": "Materia",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:MA02",
+   "c": "MA02",
+   "n": "Canyon",
+   "f": "lam0",
+   "g": "Materia",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:MA03",
+   "c": "MA03",
+   "n": "Licheno",
+   "f": "lam0",
+   "g": "Materia",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:MA05",
+   "c": "MA05",
+   "n": "Abisso",
+   "f": "lam0",
+   "g": "Materia",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:BE01",
+   "c": "BE01",
+   "n": "Pure",
+   "f": "lam0",
+   "g": "Beton",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:BE02",
+   "c": "BE02",
+   "n": "Gris",
+   "f": "lam0",
+   "g": "Beton",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:BE03",
+   "c": "BE03",
+   "n": "Dark",
+   "f": "lam0",
+   "g": "Beton",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam0:AP01",
+   "c": "AP01",
+   "n": "Alpaca",
+   "f": "lam0",
+   "g": "Intreccio",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:AL01",
+   "c": "AL01",
+   "n": "Magnesio",
+   "f": "lam1",
+   "g": "Alutec",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:AL02",
+   "c": "AL02",
+   "n": "Zinco",
+   "f": "lam1",
+   "g": "Alutec",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:AL04",
+   "c": "AL04",
+   "n": "Manganese",
+   "f": "lam1",
+   "g": "Alutec",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:AL05",
+   "c": "AL05",
+   "n": "Basalto",
+   "f": "lam1",
+   "g": "Alutec",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:ME03",
+   "c": "ME03",
+   "n": "Iron",
+   "f": "lam1",
+   "g": "Metal",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:CE01",
+   "c": "CE01",
+   "n": "Ivory",
+   "f": "lam1",
+   "g": "Cemento",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:CE02",
+   "c": "CE02",
+   "n": "Light grey",
+   "f": "lam1",
+   "g": "Cemento",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:CE03",
+   "c": "CE03",
+   "n": "Nude",
+   "f": "lam1",
+   "g": "Cemento",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:CE04",
+   "c": "CE04",
+   "n": "Azure",
+   "f": "lam1",
+   "g": "Cemento",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:CE05",
+   "c": "CE05",
+   "n": "Chester green",
+   "f": "lam1",
+   "g": "Cemento",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:CE06",
+   "c": "CE06",
+   "n": "Ochre",
+   "f": "lam1",
+   "g": "Cemento",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:CA01",
+   "c": "CA01",
+   "n": "Bianco luna",
+   "f": "lam1",
+   "g": "Calce",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:CA02",
+   "c": "CA02",
+   "n": "Grigio nuvola",
+   "f": "lam1",
+   "g": "Calce",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:CA03",
+   "c": "CA03",
+   "n": "Grigio ossido",
+   "f": "lam1",
+   "g": "Calce",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:CA05",
+   "c": "CA05",
+   "n": "Grigio titanio",
+   "f": "lam1",
+   "g": "Calce",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:LR01",
+   "c": "LR01",
+   "n": "Avorio",
+   "f": "lam1",
+   "g": "Larch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:LR02",
+   "c": "LR02",
+   "n": "Naturale",
+   "f": "lam1",
+   "g": "Larch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:LR03",
+   "c": "LR03",
+   "n": "Cotto",
+   "f": "lam1",
+   "g": "Larch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:S795",
+   "c": "S795",
+   "n": "Asia",
+   "f": "lam1",
+   "g": "Noce Moderno",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:S796",
+   "c": "S796",
+   "n": "America",
+   "f": "lam1",
+   "g": "Noce Moderno",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:S797",
+   "c": "S797",
+   "n": "Europa",
+   "f": "lam1",
+   "g": "Noce Moderno",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:S798",
+   "c": "S798",
+   "n": "Australia",
+   "f": "lam1",
+   "g": "Noce Moderno",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:S799",
+   "c": "S799",
+   "n": "Africa",
+   "f": "lam1",
+   "g": "Noce Moderno",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:S029",
+   "c": "S029",
+   "n": "Eucalipto scuro",
+   "f": "lam1",
+   "g": "Eucalyptus",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:S190",
+   "c": "S190",
+   "n": "Sbiancato",
+   "f": "lam1",
+   "g": "Oak",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:S191",
+   "c": "S191",
+   "n": "Miele",
+   "f": "lam1",
+   "g": "Oak",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:S192",
+   "c": "S192",
+   "n": "Brandy",
+   "f": "lam1",
+   "g": "Oak",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:S193",
+   "c": "S193",
+   "n": "Wengè",
+   "f": "lam1",
+   "g": "Oak",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:S180",
+   "c": "S180",
+   "n": "Biondo",
+   "f": "lam1",
+   "g": "Knotty oak",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lam1:S181",
+   "c": "S181",
+   "n": "Scuro",
+   "f": "lam1",
+   "g": "Knotty oak",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamtec:TE01",
+   "c": "TE01",
+   "n": "Bianco puro",
+   "f": "lamtec",
+   "g": "Lamtec soft-touch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamtec:TE07",
+   "c": "TE07",
+   "n": "Grigio luce",
+   "f": "lamtec",
+   "g": "Lamtec soft-touch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamtec:TE02",
+   "c": "TE02",
+   "n": "Beige sabbia",
+   "f": "lamtec",
+   "g": "Lamtec soft-touch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamtec:TE06",
+   "c": "TE06",
+   "n": "Verde pallido",
+   "f": "lamtec",
+   "g": "Lamtec soft-touch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamtec:TE08",
+   "c": "TE08",
+   "n": "Verde felce",
+   "f": "lamtec",
+   "g": "Lamtec soft-touch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamtec:TE04",
+   "c": "TE04",
+   "n": "Grigio ardesia",
+   "f": "lamtec",
+   "g": "Lamtec soft-touch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamtec:TE09",
+   "c": "TE09",
+   "n": "Blu indaco",
+   "f": "lamtec",
+   "g": "Lamtec soft-touch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamtec:TE05",
+   "c": "TE05",
+   "n": "Nero segnale",
+   "f": "lamtec",
+   "g": "Lamtec soft-touch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamtec:TE23",
+   "c": "TE23",
+   "n": "Gold",
+   "f": "lamtec",
+   "g": "Lamtec soft-touch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamtec:TE24",
+   "c": "TE24",
+   "n": "Glam bronze",
+   "f": "lamtec",
+   "g": "Lamtec soft-touch",
+   "cat": "Laminate"
+  },
+  {
+   "k": "glosslam:772",
+   "c": "772",
+   "n": "Bianco lucido",
+   "f": "glosslam",
+   "g": "Gloss laminate",
+   "cat": "Laminate"
+  },
+  {
+   "k": "glosslam:773",
+   "c": "773",
+   "n": "Beige lucido",
+   "f": "glosslam",
+   "g": "Gloss laminate",
+   "cat": "Laminate"
+  },
+  {
+   "k": "hpl:5720",
+   "c": "5720",
+   "n": "Bianco quarzo",
+   "f": "hpl",
+   "g": "HPL",
+   "cat": "Laminate"
+  },
+  {
+   "k": "hpl:5721",
+   "c": "5721",
+   "n": "Noisette",
+   "f": "hpl",
+   "g": "HPL",
+   "cat": "Laminate"
+  },
+  {
+   "k": "hpl:5722",
+   "c": "5722",
+   "n": "Cappuccino",
+   "f": "hpl",
+   "g": "HPL",
+   "cat": "Laminate"
+  },
+  {
+   "k": "hpl:5723",
+   "c": "5723",
+   "n": "Grigio ferro",
+   "f": "hpl",
+   "g": "HPL",
+   "cat": "Laminate"
+  },
+  {
+   "k": "hpl:5724",
+   "c": "5724",
+   "n": "Paprika",
+   "f": "hpl",
+   "g": "HPL",
+   "cat": "Laminate"
+  },
+  {
+   "k": "hpl:5713",
+   "c": "5713",
+   "n": "Calacatta",
+   "f": "hpl",
+   "g": "HPL",
+   "cat": "Laminate"
+  },
+  {
+   "k": "hpl:5710",
+   "c": "5710",
+   "n": "Rio bravo",
+   "f": "hpl",
+   "g": "HPL",
+   "cat": "Laminate"
+  },
+  {
+   "k": "hpl:5711",
+   "c": "5711",
+   "n": "Dyonisus",
+   "f": "hpl",
+   "g": "HPL",
+   "cat": "Laminate"
+  },
+  {
+   "k": "hpl:5707",
+   "c": "5707",
+   "n": "Hill",
+   "f": "hpl",
+   "g": "HPL",
+   "cat": "Laminate"
+  },
+  {
+   "k": "hpl:5704",
+   "c": "5704",
+   "n": "Forest",
+   "f": "hpl",
+   "g": "HPL",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5561",
+   "c": "5561",
+   "n": "Bianco",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5568",
+   "c": "5568",
+   "n": "Bianco pietra",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5594",
+   "c": "5594",
+   "n": "Tosca",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5605",
+   "c": "5605",
+   "n": "Blimè",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5607",
+   "c": "5607",
+   "n": "Giose",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5608",
+   "c": "5608",
+   "n": "Roma",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5604",
+   "c": "5604",
+   "n": "Damvei",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5597",
+   "c": "5597",
+   "n": "Chiba",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5598",
+   "c": "5598",
+   "n": "Akita",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5595",
+   "c": "5595",
+   "n": "Faucon",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5609",
+   "c": "5609",
+   "n": "Macao",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5610",
+   "c": "5610",
+   "n": "Marrakech",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5567",
+   "c": "5567",
+   "n": "Vulcano pietra",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5603",
+   "c": "5603",
+   "n": "Moiet",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5602",
+   "c": "5602",
+   "n": "Nero marquinia",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:5611",
+   "c": "5611",
+   "n": "Black rock",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:SC99",
+   "c": "SC99",
+   "n": "Jamir",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:SN52",
+   "c": "SN52",
+   "n": "Nero hoba",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:SC28",
+   "c": "SC28",
+   "n": "Impero",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:SC22",
+   "c": "SC22",
+   "n": "White kandia",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:SC31",
+   "c": "SC31",
+   "n": "Nero ardesia",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:SC24",
+   "c": "SC24",
+   "n": "Olympo",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:SC29",
+   "c": "SC29",
+   "n": "Sahara noir",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:SC30",
+   "c": "SC30",
+   "n": "Intì",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "lamcolor:SC32",
+   "c": "SC32",
+   "n": "Kaspio oro",
+   "f": "lamcolor",
+   "g": "Lam-Color",
+   "cat": "Laminate"
+  },
+  {
+   "k": "ntm1:FE06",
+   "c": "FE06",
+   "n": "Bianco kos",
+   "f": "ntm1",
+   "g": "Fenix NTM, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm1:FE09",
+   "c": "FE09",
+   "n": "Beige arizona",
+   "f": "ntm1",
+   "g": "Fenix NTM, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm1:FE02",
+   "c": "FE02",
+   "n": "Castoro ottawa",
+   "f": "ntm1",
+   "g": "Fenix NTM, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm1:FE07",
+   "c": "FE07",
+   "n": "Grigio efeso",
+   "f": "ntm1",
+   "g": "Fenix NTM, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm1:FE03",
+   "c": "FE03",
+   "n": "Grigio londra",
+   "f": "ntm1",
+   "g": "Fenix NTM, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm1:FE16",
+   "c": "FE16",
+   "n": "Verde kitami",
+   "f": "ntm1",
+   "g": "Fenix NTM, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm1:FE14",
+   "c": "FE14",
+   "n": "Verde comodoro",
+   "f": "ntm1",
+   "g": "Fenix NTM, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm1:FE15",
+   "c": "FE15",
+   "n": "Grigio aragona",
+   "f": "ntm1",
+   "g": "Fenix NTM, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm1:FE10",
+   "c": "FE10",
+   "n": "Cacao orinoco",
+   "f": "ntm1",
+   "g": "Fenix NTM, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm1:FE08",
+   "c": "FE08",
+   "n": "Grigio bromo",
+   "f": "ntm1",
+   "g": "Fenix NTM, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm1:FE12",
+   "c": "FE12",
+   "n": "Blu fes",
+   "f": "ntm1",
+   "g": "Fenix NTM, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm1:FE04",
+   "c": "FE04",
+   "n": "Nero ingo",
+   "f": "ntm1",
+   "g": "Fenix NTM, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm2:FE06",
+   "c": "FE06",
+   "n": "Bianco kos",
+   "f": "ntm2",
+   "g": "Fenix NTM, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm2:FE09",
+   "c": "FE09",
+   "n": "Beige arizona",
+   "f": "ntm2",
+   "g": "Fenix NTM, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm2:FE02",
+   "c": "FE02",
+   "n": "Castoro ottawa",
+   "f": "ntm2",
+   "g": "Fenix NTM, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm2:FE07",
+   "c": "FE07",
+   "n": "Grigio efeso",
+   "f": "ntm2",
+   "g": "Fenix NTM, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm2:FE03",
+   "c": "FE03",
+   "n": "Grigio londra",
+   "f": "ntm2",
+   "g": "Fenix NTM, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm2:FE16",
+   "c": "FE16",
+   "n": "Verde kitami",
+   "f": "ntm2",
+   "g": "Fenix NTM, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm2:FE14",
+   "c": "FE14",
+   "n": "Verde comodoro",
+   "f": "ntm2",
+   "g": "Fenix NTM, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm2:FE15",
+   "c": "FE15",
+   "n": "Grigio aragona",
+   "f": "ntm2",
+   "g": "Fenix NTM, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm2:FE10",
+   "c": "FE10",
+   "n": "Cacao orinoco",
+   "f": "ntm2",
+   "g": "Fenix NTM, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm2:FE08",
+   "c": "FE08",
+   "n": "Grigio bromo",
+   "f": "ntm2",
+   "g": "Fenix NTM, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm2:FE12",
+   "c": "FE12",
+   "n": "Blu fes",
+   "f": "ntm2",
+   "g": "Fenix NTM, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "ntm2:FE04",
+   "c": "FE04",
+   "n": "Nero ingo",
+   "f": "ntm2",
+   "g": "Fenix NTM, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "nta1:FE20",
+   "c": "FE20",
+   "n": "Acciaio hamilton",
+   "f": "nta1",
+   "g": "Fenix NTA, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "nta1:FE21",
+   "c": "FE21",
+   "n": "Argento dukat",
+   "f": "nta1",
+   "g": "Fenix NTA, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "nta1:FE23",
+   "c": "FE23",
+   "n": "Oro cortez",
+   "f": "nta1",
+   "g": "Fenix NTA, 1 side",
+   "cat": "Fenix"
+  },
+  {
+   "k": "nta2:FE20",
+   "c": "FE20",
+   "n": "Acciaio hamilton",
+   "f": "nta2",
+   "g": "Fenix NTA, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "nta2:FE21",
+   "c": "FE21",
+   "n": "Argento dukat",
+   "f": "nta2",
+   "g": "Fenix NTA, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "nta2:FE23",
+   "c": "FE23",
+   "n": "Oro cortez",
+   "f": "nta2",
+   "g": "Fenix NTA, 2 sides",
+   "cat": "Fenix"
+  },
+  {
+   "k": "microtec:M9016",
+   "c": "M9016",
+   "n": "Bianco traffico",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M200",
+   "c": "M200",
+   "n": "Bianco ghiaccio",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M201",
+   "c": "M201",
+   "n": "Bianco soft",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M9001",
+   "c": "M9001",
+   "n": "Crema",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M202",
+   "c": "M202",
+   "n": "Yuta",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M203",
+   "c": "M203",
+   "n": "Grigio corda",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M204",
+   "c": "M204",
+   "n": "Beige avena",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M206",
+   "c": "M206",
+   "n": "Ecrù",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M232",
+   "c": "M232",
+   "n": "Taupe",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M225",
+   "c": "M225",
+   "n": "Giallo arena",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M211",
+   "c": "M211",
+   "n": "Mandarino",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M212",
+   "c": "M212",
+   "n": "Rosso",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M213",
+   "c": "M213",
+   "n": "Bordeaux",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M222",
+   "c": "M222",
+   "n": "Rosso mattone",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M224",
+   "c": "M224",
+   "n": "Verde pastello",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M223",
+   "c": "M223",
+   "n": "Verde salvia",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M226",
+   "c": "M226",
+   "n": "Blu pastello",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M227",
+   "c": "M227",
+   "n": "Blu dark",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M228",
+   "c": "M228",
+   "n": "Grigio seta",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M229",
+   "c": "M229",
+   "n": "Grigio minerale",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M230",
+   "c": "M230",
+   "n": "Grigio polvere",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M231",
+   "c": "M231",
+   "n": "Grigio basalto",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M233",
+   "c": "M233",
+   "n": "Fango",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M234",
+   "c": "M234",
+   "n": "Tundra",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M235",
+   "c": "M235",
+   "n": "Caffè",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M220",
+   "c": "M220",
+   "n": "Ardesia",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M221",
+   "c": "M221",
+   "n": "Grigio stone",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "microtec:M9005",
+   "c": "M9005",
+   "n": "Nero profondo",
+   "f": "microtec",
+   "g": "Microtec matt",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:9016",
+   "c": "9016",
+   "n": "Bianco traffico",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:200",
+   "c": "200",
+   "n": "Bianco ghiaccio",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:201",
+   "c": "201",
+   "n": "Bianco soft",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:9001",
+   "c": "9001",
+   "n": "Crema",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:202",
+   "c": "202",
+   "n": "Yuta",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:203",
+   "c": "203",
+   "n": "Grigio corda",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:204",
+   "c": "204",
+   "n": "Beige avena",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:206",
+   "c": "206",
+   "n": "Ecrù",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:232",
+   "c": "232",
+   "n": "Taupe",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:225",
+   "c": "225",
+   "n": "Giallo arena",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:211",
+   "c": "211",
+   "n": "Mandarino",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:212",
+   "c": "212",
+   "n": "Rosso",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:213",
+   "c": "213",
+   "n": "Bordeaux",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:222",
+   "c": "222",
+   "n": "Rosso mattone",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:224",
+   "c": "224",
+   "n": "Verde pastello",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:223",
+   "c": "223",
+   "n": "Verde salvia",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:226",
+   "c": "226",
+   "n": "Blu pastello",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:227",
+   "c": "227",
+   "n": "Blu dark",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:228",
+   "c": "228",
+   "n": "Grigio seta",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:229",
+   "c": "229",
+   "n": "Grigio minerale",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:230",
+   "c": "230",
+   "n": "Grigio polvere",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:231",
+   "c": "231",
+   "n": "Grigio basalto",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:233",
+   "c": "233",
+   "n": "Fango",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:234",
+   "c": "234",
+   "n": "Tundra",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:235",
+   "c": "235",
+   "n": "Caffè",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:220",
+   "c": "220",
+   "n": "Ardesia",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:221",
+   "c": "221",
+   "n": "Grigio stone",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "gloss:9005",
+   "c": "9005",
+   "n": "Nero profondo",
+   "f": "gloss",
+   "g": "Brushed gloss",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "metal:283",
+   "c": "283",
+   "n": "Bronzo",
+   "f": "metal",
+   "g": "Metal lacquer",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "metal:284",
+   "c": "284",
+   "n": "Ferro naturale",
+   "f": "metal",
+   "g": "Metal lacquer",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "satin:SI55",
+   "c": "SI55",
+   "n": "Champagne",
+   "f": "satin",
+   "g": "Satin",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "satin:SI61",
+   "c": "SI61",
+   "n": "Oro",
+   "f": "satin",
+   "g": "Satin",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "satin:SI62",
+   "c": "SI62",
+   "n": "Nichel antico",
+   "f": "satin",
+   "g": "Satin",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "satin:SI63",
+   "c": "SI63",
+   "n": "Palladio",
+   "f": "satin",
+   "g": "Satin",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "satin:SI53",
+   "c": "SI53",
+   "n": "Ottone antico",
+   "f": "satin",
+   "g": "Satin",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "satin:SI60",
+   "c": "SI60",
+   "n": "Rame antico",
+   "f": "satin",
+   "g": "Satin",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "satin:SI57",
+   "c": "SI57",
+   "n": "Piombo",
+   "f": "satin",
+   "g": "Satin",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "metallic:HS01",
+   "c": "HS01",
+   "n": "Nichel puro",
+   "f": "metallic",
+   "g": "Matt metallic",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "metallic:HS11",
+   "c": "HS11",
+   "n": "Ottone ossidato",
+   "f": "metallic",
+   "g": "Matt metallic",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "metallic:HS12",
+   "c": "HS12",
+   "n": "Bronzo bruciato",
+   "f": "metallic",
+   "g": "Matt metallic",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "metallic:HS14",
+   "c": "HS14",
+   "n": "Magma chiaro",
+   "f": "metallic",
+   "g": "Matt metallic",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "metallic:HS03",
+   "c": "HS03",
+   "n": "Ardesia chiaro",
+   "f": "metallic",
+   "g": "Matt metallic",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "vintage:291",
+   "c": "291",
+   "n": "Ottone",
+   "f": "vintage",
+   "g": "Vintage",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "vintage:292",
+   "c": "292",
+   "n": "Rame",
+   "f": "vintage",
+   "g": "Vintage",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "vintage:293",
+   "c": "293",
+   "n": "Platino",
+   "f": "vintage",
+   "g": "Vintage",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "vintage:294",
+   "c": "294",
+   "n": "Corten",
+   "f": "vintage",
+   "g": "Vintage",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "vintage:295",
+   "c": "295",
+   "n": "Acciaio",
+   "f": "vintage",
+   "g": "Vintage",
+   "cat": "Lacquer"
+  },
+  {
+   "k": "excimer:RE01",
+   "c": "RE01",
+   "n": "Rovere clear",
+   "f": "excimer",
+   "g": "Excimer oak",
+   "cat": "Veneer"
+  },
+  {
+   "k": "flamed:400",
+   "c": "400",
+   "n": "Rovere light",
+   "f": "flamed",
+   "g": "Flamed oak",
+   "cat": "Veneer"
+  },
+  {
+   "k": "flamed:401",
+   "c": "401",
+   "n": "Rovere naturale",
+   "f": "flamed",
+   "g": "Flamed oak",
+   "cat": "Veneer"
+  },
+  {
+   "k": "flamed:408",
+   "c": "408",
+   "n": "Camoscio",
+   "f": "flamed",
+   "g": "Flamed oak",
+   "cat": "Veneer"
+  },
+  {
+   "k": "flamed:503",
+   "c": "503",
+   "n": "Rovere grigio",
+   "f": "flamed",
+   "g": "Flamed oak",
+   "cat": "Veneer"
+  },
+  {
+   "k": "flamed:406",
+   "c": "406",
+   "n": "Brown",
+   "f": "flamed",
+   "g": "Flamed oak",
+   "cat": "Veneer"
+  },
+  {
+   "k": "flamed:409",
+   "c": "409",
+   "n": "Rovere black",
+   "f": "flamed",
+   "g": "Flamed oak",
+   "cat": "Veneer"
+  },
+  {
+   "k": "walnut:456",
+   "c": "456",
+   "n": "Noce canaletto",
+   "f": "walnut",
+   "g": "Canaletto walnut",
+   "cat": "Veneer"
+  },
+  {
+   "k": "elm:491",
+   "c": "491",
+   "n": "Grigio tundra",
+   "f": "elm",
+   "g": "Elm",
+   "cat": "Veneer"
+  },
+  {
+   "k": "elm:492",
+   "c": "492",
+   "n": "Tabacco",
+   "f": "elm",
+   "g": "Elm",
+   "cat": "Veneer"
+  },
+  {
+   "k": "elm:493",
+   "c": "493",
+   "n": "Terra di siena",
+   "f": "elm",
+   "g": "Elm",
+   "cat": "Veneer"
+  },
+  {
+   "k": "elm:494",
+   "c": "494",
+   "n": "Nero pece",
+   "f": "elm",
+   "g": "Elm",
+   "cat": "Veneer"
+  },
+  {
+   "k": "thermo:451",
+   "c": "451",
+   "n": "Rovere termocotto",
+   "f": "thermo",
+   "g": "Thermo-treated oak / eucalyptus",
+   "cat": "Veneer"
+  },
+  {
+   "k": "thermo:452",
+   "c": "452",
+   "n": "Eucalipto termocotto",
+   "f": "thermo",
+   "g": "Thermo-treated oak / eucalyptus",
+   "cat": "Veneer"
+  },
+  {
+   "k": "barrique:411",
+   "c": "411",
+   "n": "Bruges",
+   "f": "barrique",
+   "g": "Barrique oak",
+   "cat": "Veneer"
+  },
+  {
+   "k": "barrique:412",
+   "c": "412",
+   "n": "Silver",
+   "f": "barrique",
+   "g": "Barrique oak",
+   "cat": "Veneer"
+  },
+  {
+   "k": "barrique:413",
+   "c": "413",
+   "n": "Smoke",
+   "f": "barrique",
+   "g": "Barrique oak",
+   "cat": "Veneer"
+  },
+  {
+   "k": "cannlam:CN01",
+   "c": "CN01",
+   "n": "Eucalipto cannetè",
+   "f": "cannlam",
+   "g": "Cannetè laminate",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M9016",
+   "c": "M9016",
+   "n": "Bianco traffico",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M200",
+   "c": "M200",
+   "n": "Bianco ghiaccio",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M201",
+   "c": "M201",
+   "n": "Bianco soft",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M9001",
+   "c": "M9001",
+   "n": "Crema",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M202",
+   "c": "M202",
+   "n": "Yuta",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M203",
+   "c": "M203",
+   "n": "Grigio corda",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M204",
+   "c": "M204",
+   "n": "Beige avena",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M206",
+   "c": "M206",
+   "n": "Ecrù",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M232",
+   "c": "M232",
+   "n": "Taupe",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M225",
+   "c": "M225",
+   "n": "Giallo arena",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M211",
+   "c": "M211",
+   "n": "Mandarino",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M212",
+   "c": "M212",
+   "n": "Rosso",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M213",
+   "c": "M213",
+   "n": "Bordeaux",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M222",
+   "c": "M222",
+   "n": "Rosso mattone",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M224",
+   "c": "M224",
+   "n": "Verde pastello",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M223",
+   "c": "M223",
+   "n": "Verde salvia",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M226",
+   "c": "M226",
+   "n": "Blu pastello",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M227",
+   "c": "M227",
+   "n": "Blu dark",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M228",
+   "c": "M228",
+   "n": "Grigio seta",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M229",
+   "c": "M229",
+   "n": "Grigio minerale",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M230",
+   "c": "M230",
+   "n": "Grigio polvere",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M231",
+   "c": "M231",
+   "n": "Grigio basalto",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M233",
+   "c": "M233",
+   "n": "Fango",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M234",
+   "c": "M234",
+   "n": "Tundra",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M235",
+   "c": "M235",
+   "n": "Caffè",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M220",
+   "c": "M220",
+   "n": "Ardesia",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M221",
+   "c": "M221",
+   "n": "Grigio stone",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmicro:M9005",
+   "c": "M9005",
+   "n": "Nero profondo",
+   "f": "cannmicro",
+   "g": "Cannetè Microtec matt",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannwood:430",
+   "c": "430",
+   "n": "Rovere light",
+   "f": "cannwood",
+   "g": "Cannetè oak / walnut",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannwood:431",
+   "c": "431",
+   "n": "Rovere naturale",
+   "f": "cannwood",
+   "g": "Cannetè oak / walnut",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannwood:437",
+   "c": "437",
+   "n": "Polvere",
+   "f": "cannwood",
+   "g": "Cannetè oak / walnut",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannwood:438",
+   "c": "438",
+   "n": "Camoscio",
+   "f": "cannwood",
+   "g": "Cannetè oak / walnut",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannwood:533",
+   "c": "533",
+   "n": "Rovere grigio",
+   "f": "cannwood",
+   "g": "Cannetè oak / walnut",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannwood:436",
+   "c": "436",
+   "n": "Brown",
+   "f": "cannwood",
+   "g": "Cannetè oak / walnut",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannwood:439",
+   "c": "439",
+   "n": "Rovere black",
+   "f": "cannwood",
+   "g": "Cannetè oak / walnut",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannwood:471",
+   "c": "471",
+   "n": "Noce",
+   "f": "cannwood",
+   "g": "Cannetè oak / walnut",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmetal:HS01",
+   "c": "HS01",
+   "n": "Nichel puro",
+   "f": "cannmetal",
+   "g": "Cannetè matt metallic",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmetal:HS11",
+   "c": "HS11",
+   "n": "Ottone ossidato",
+   "f": "cannmetal",
+   "g": "Cannetè matt metallic",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmetal:HS12",
+   "c": "HS12",
+   "n": "Bronzo bruciato",
+   "f": "cannmetal",
+   "g": "Cannetè matt metallic",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmetal:HS14",
+   "c": "HS14",
+   "n": "Magma chiaro",
+   "f": "cannmetal",
+   "g": "Cannetè matt metallic",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "cannmetal:HS03",
+   "c": "HS03",
+   "n": "Ardesia chiaro",
+   "f": "cannmetal",
+   "g": "Cannetè matt metallic",
+   "cat": "Cannetè (fluted)"
+  },
+  {
+   "k": "melamine:carcass finish",
+   "c": "",
+   "n": "Carcass finish",
+   "f": "melamine",
+   "g": "Melamine",
+   "cat": "Other"
+  },
+  {
+   "k": "glass:smoked",
+   "c": "",
+   "n": "Smoked",
+   "f": "glass",
+   "g": "Glass, 8 mm",
+   "cat": "Other"
+  },
+  {
+   "k": "glass:clear",
+   "c": "",
+   "n": "Clear",
+   "f": "glass",
+   "g": "Glass, 8 mm",
+   "cat": "Other"
+  },
+  {
+   "k": "inoxsat:satin",
+   "c": "",
+   "n": "Satin",
+   "f": "inoxsat",
+   "g": "Stainless steel",
+   "cat": "Other"
+  },
+  {
+   "k": "inoxbr:burnished",
+   "c": "",
+   "n": "Burnished",
+   "f": "inoxbr",
+   "g": "Stainless steel",
+   "cat": "Other"
+  }
+ ],
  "items":[
+  {"id":"SHELF-S","code":"Shelf","category":"shelf","name":"Shelf 17-36.5 cm deep, custom length","kind":"shelf","widthCm":90,"heightCm":2.2,"depth":"27","mount":"hung","page":564,"materials":"shelf","prices":[64.8,64.8,74.7,92.7,92.7,153.0,140.4,189.0,140.4,90.0,124.2,343.8,324.9,228.6,245.7,251.1,277.2,126.0],"shelfDeep":false,"noPlinth":true,"note":"Price per metre for its finish and depth band (min. 0.5 m). Set the length in the selected-item box; move it anywhere on the wall."},
+  {"id":"SHELF-D","code":"Shelf","category":"shelf","name":"Shelf 36.6-64.5 cm deep, custom length","kind":"shelf","widthCm":90,"heightCm":2.2,"depth":"50","mount":"hung","page":564,"materials":"shelf","prices":[74.7,74.7,83.7,104.4,104.4,167.4,169.2,230.4,169.2,150.3,217.8,607.5,467.1,395.1,425.7,435.6,480.6,173.7],"shelfDeep":true,"noPlinth":true,"note":"Price per metre for its finish and depth band (min. 0.5 m). Set the length in the selected-item box; move it anywhere on the wall."},
+  {"id":"PANEL","code":"Panel","category":"panel","name":"Panel, custom size (22 mm)","kind":"panel","widthCm":60,"heightCm":72,"depth":"wall","mount":"hung","page":408,"prices":[27,49,71,109,164,222,280,330,408,496,653],"panelPriced":true,"noPlinth":true,"note":"General 22 mm panel (list pp.408-409), priced by height x width band at the price list level. Set its width and height in the selected-item box; it can overlap cabinets and be moved anywhere on the wall."},
   {"id":"PRF18-218","code":"Panel-ready 18\"","category":"tallapp","name":"Panel-ready fridge 18\", H218 (stack box + panels)","kind":"fridgepanel","widthCm":45.7,"heightCm":218,"depth":"57/61","mount":"floor","page":363,"prices":[200.0,260.0,324.0,443.0,611.0,790.0,961.0,1120.0,1358.0,1622.0,2097.0],"note":"Priced as: stack box above fridge UMQZ3E (H36, carcass finish) + fridge front panel 182 x 45.7 cm + stack front panel 36 x 45.7 cm (general 22 mm panels, list pp.408-409). Exposed sides are added automatically. The list has no 18\" stack box: the 30\" box price is used."},
   {"id":"PRF18-218-67","code":"Panel-ready 18\"","category":"tallapp","name":"Panel-ready fridge 18\", H218 (stack box + panels)","kind":"fridgepanel","widthCm":45.7,"heightCm":218,"depth":"67","mount":"floor","page":363,"prices":[247.0,307.0,371.0,490.0,658.0,837.0,1008.0,1167.0,1405.0,1669.0,2144.0],"note":"Priced as: stack box above fridge UMQZ3E7 (H36, carcass finish) + fridge front panel 182 x 45.7 cm + stack front panel 36 x 45.7 cm (general 22 mm panels, list pp.408-409). Exposed sides are added automatically. The list has no 18\" stack box: the 30\" box price is used."},
   {"id":"PRF18-235","code":"Panel-ready 18\"","category":"tallapp","name":"Panel-ready fridge 18\", H235 (stack box + panels)","kind":"fridgepanel","widthCm":45.7,"heightCm":235,"depth":"57/61","mount":"floor","page":363,"prices":[200.0,260.0,324.0,443.0,611.0,790.0,961.0,1120.0,1358.0,1622.0,2097.0],"note":"Priced as: stack box above fridge UMQZ3E (H36, carcass finish) + fridge front panel 199 x 45.7 cm + stack front panel 36 x 45.7 cm (general 22 mm panels, list pp.408-409). Exposed sides are added automatically. The list has no 18\" stack box: the 30\" box price is used."},
