@@ -272,3 +272,8 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt-import-fields { display: grid; gap: 4px; margin: 2px 0 6px 22px; }
 .kt-import-fields input { width: 100%; max-width: 360px; }
 .kt-import-more textarea { width: 100%; font-family: monospace; font-size: 0.78rem; margin: 6px 0; box-sizing: border-box; }
+
+/* lighting */
+.kt-led-row { display: flex; flex-direction: column; gap: 3px; }
+#kt-sel-led { align-self: flex-start; padding: 6px 12px; border: 1px solid #e0a800; background: #fff8d6; border-radius: 6px; cursor: pointer; font-weight: 600; }
+#kt-sel-led.kt-led-on { background: #fff; border-color: #c9bfb4; font-weight: 500; }

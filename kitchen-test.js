@@ -816,6 +816,13 @@
         if (sel || bad) s.push(`<rect x="${it.x - 0.4}" y="${Y(top(d)) - 0.4}" width="${d.widthIn + 0.8}" height="${d.heightIn + 0.8}" fill="none" stroke="${bad ? COLORS.bad : COLORS.select}" stroke-width="${sel ? 1.1 : 0.8}" ${bad && !sel ? 'stroke-dasharray="2 1"' : ''}/>`);
         s.push('</g>');
       });
+      // LED lighting: strip on the unit's underside and a soft glow below it
+      if (catalog && catalog.lighting) items.forEach(it => {
+        const d = itemDef(it); if (!it.led || !ledAllowed(d)) return;
+        const len = ledInfo(d).mm / 25.4, x0 = it.x + (d.widthIn - len) / 2, yb = Y(d.bottomIn), drop = Math.min(14, Math.max(4, d.bottomIn * 0.35));
+        s.push(`<g class="kt-led" pointer-events="none"><polygon points="${x0},${yb} ${x0 + len},${yb} ${x0 + len + 2},${yb + drop} ${x0 - 2},${yb + drop}" fill="url(#kt-led-glow)"/>`
+          + `<rect x="${x0}" y="${yb - 0.35}" width="${len}" height="0.7" fill="#ffd34d" stroke="#e0a800" stroke-width="0.15"><title>SKY_B LED ${r1(len)}" (${r1(len * 2.54)} cm)</title></rect></g>`);
+      });
       // exposed sides that get a side panel
       if (catalog && catalog.panels) exposedSides([w]).forEach(x => {
         const sx = x.atWall ? (x.side === 'L' ? x.it.x : x.it.x + x.d.widthIn - 0.9) : x.side === 'L' ? x.it.x - 0.9 : x.it.x + x.d.widthIn;
@@ -853,7 +860,7 @@
           ${state.activeWall === w ? '<span class="kt-badge">Adding here</span>' : `<button type="button" class="kt-link" data-activate="${w}">Add cabinets here</button>`}
         </div>
         <svg class="kt-elev" data-wall="${w}" viewBox="${-padL} 0 ${vbW} ${vbH}" width="${vbW * scale}" height="${vbH * scale}" xmlns="http://www.w3.org/2000/svg">
-          <defs><pattern id="kt-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#ece6de"/><line x1="0" y1="0" x2="0" y2="3" stroke="#b7aa9c" stroke-width="0.8"/></pattern></defs>
+          <defs><linearGradient id="kt-led-glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd34d" stop-opacity="0.55"/><stop offset="1" stop-color="#ffd34d" stop-opacity="0"/></linearGradient><pattern id="kt-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#ece6de"/><line x1="0" y1="0" x2="0" y2="3" stroke="#b7aa9c" stroke-width="0.8"/></pattern></defs>
           ${s.join('')}
         </svg></div>`);
     });
@@ -1115,7 +1122,7 @@
       ${d.thick ? `<label>Depth <span class="kt-ftin"><input type="number" id="kt-sel-dp" step="0.5" min="6.7" max="47" value="${r1(d.depthCustomCm / 2.54)}"><em>in</em></span></label>
       <label>Triade brackets <span class="kt-ftin"><input type="number" id="kt-sel-tr" step="1" min="0" max="12" value="${triadeOf(it, d)}"><em>× €${catalog.thickShelves.triade}</em></span></label>
       ${thickNote(it, d)}` : ''}
-      ${ledAllowed(d) ? `<label class="kt-check"><input type="checkbox" id="kt-sel-led" ${it.led ? 'checked' : ''}> LED strip (SKY_B)${it.led ? ` <span class="kt-muted">${r1(ledInfo(d).mm / 10)} cm, ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)} + power supply</span>` : ''}</label>` : ''}
+      ${ledAllowed(d) ? `<div class="kt-led-row"><button type="button" id="kt-sel-led" class="${it.led ? 'kt-led-on' : ''}">${it.led ? '✕ Remove lighting' : '💡 Add lighting'}</button>${it.led ? `<span class="kt-muted">SKY_B LED ${r1(ledInfo(d).mm / 10)} cm: ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)}, power supply added in the summary</span>` : '<span class="kt-muted">SKY_B LED strip under this unit, €179/m</span>'}</div>` : ''}
       ${panelNote(it, d)}
       ${isLiftable(d) ? `<label>Bottom above floor <span class="kt-ftin"><input type="number" id="kt-sel-y" step="0.5" min="0" value="${r1(d.bottomIn)}"><em>in</em></span></label>
       <p class="kt-hint">Drag it up or down on the wall drawing too (Alt = no snapping).</p>` : ''}
@@ -1563,6 +1570,7 @@
     // selection panel
     const selHost = $('kt-selection');
     selHost.addEventListener('click', e => {
+      if (e.target.closest('#kt-sel-led')) { const it = state.items.find(i => i.uid === state.selected); if (!it) return; pushHistory(); it.led = it.led ? undefined : true; renderAll(); return; }
       if (e.target.id === 'kt-sel-del') removeSelected();
       if (e.target.id === 'kt-sel-dup') {
         const it = state.items.find(i => i.uid === state.selected); if (!it) return;
@@ -1624,7 +1632,6 @@
         }
         it[key] = old; pushHistory(); it[key] = key === 'y' ? v : Math.max(6, v); renderAll(); return;
       }
-      if (e.target.id === 'kt-sel-led') { pushHistory(); it.led = e.target.checked || undefined; renderAll(); return; }
       if (e.target.id === 'kt-sel-tr') { const v = parseInt(e.target.value, 10); pushHistory(); it.tr = v >= 0 ? Math.min(12, v) : undefined; renderAll(); return; }
       if (e.target.id === 'kt-sel-dp') { const v = parseFloat(e.target.value); if (!(v > 0)) { renderSelection(); return; } pushHistory(); it.dp = r1(Math.max(10, Math.min(120, v * 2.54))); renderAll(); return; }
       if (e.target.id === 'kt-sel-handle') { pushHistory(); it.handle = e.target.value || undefined; it.handleFin = 0; renderAll(); return; }
