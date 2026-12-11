@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>Calculator</title>
   <link rel="stylesheet" href="styles.css" >
-  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-11g" >
+  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-12b" >
 </head>
 
 <body>
@@ -1376,6 +1376,7 @@
     </div>
 
     <div class="kt-layout">
+    <div class="kt-toprow">
       <!-- LEFT: cabinet catalog -->
       <aside class="kt-left">
         <div class="kt-panel kt-catalog-panel">
@@ -1395,7 +1396,7 @@
               <option value="all">Any</option>
             </select></label>
           </div>
-          <p class="kt-hint kt-std-hint">Standard depth: base &amp; tall 57/61 cm, wall and living 34 cm.</p>
+          <p class="kt-hint kt-std-hint">Standard depth: base &amp; tall 57/61 cm, wall and living 34 cm, sideboards 49 cm.</p>
           <div class="kt-catalog" id="kt-catalog"><p class="kt-hint">Loading cabinets…</p></div>
         </div>
       </aside>
@@ -1460,8 +1461,8 @@
         </div>
         <div id="kt-plinth-row" style="display:none">
           <label for="kt-plinth-fin" class="kt-dim-label">Plinth</label>
-          <span class="kt-plinth"><select id="kt-plinth-fin"></select>
-          <select id="kt-plinth-h" aria-label="Plinth height"><option value="6">H 6 cm</option><option value="8">H 8 cm</option><option value="10">H 10 cm</option></select></span>
+          <span class="kt-plinth"><select id="kt-plinth-fin"></select></span>
+          <span class="kt-hint">Plinth height: 10 cm</span>
         </div>
         <label for="kt-counter" class="kt-dim-label">Countertop</label>
         <select id="kt-counter">
@@ -1491,6 +1492,7 @@
       </div>
 
       </aside>
+    </div>
 
       <!-- BOTTOM: price summary (full width) -->
       <section class="kt-summary">
@@ -1533,7 +1535,7 @@
       
  
 <script src="script.js?v=2026-12-10b"></script> <!-- ✅ Place this last -->
-<script src="kitchen-test.js?v=2026-12-11h"></script> <!-- Kitchen (test) planner; loads after script.js -->    
+<script src="kitchen-test.js?v=2026-12-12a"></script> <!-- Kitchen (test) planner; loads after script.js -->    
 </body>
 </html>
     
