@@ -98,7 +98,8 @@
    "wall": 10,
    "49": 49,
    "27": 27,
-   "50": 50
+   "50": 50,
+   "33": 33
   },
   "feetCm": 2.2,
   "hungBottomCm": 40
@@ -155,6 +156,18 @@
    "Thermo-treated oak / eucalyptus veneer",
    "Barrique oak veneer",
    "Glass, smoked or clear (8 mm)"
+  ],
+  "thick": [
+   "Laminate, 36 mm",
+   "Cannetè eucalyptus laminate, 36 mm",
+   "Excimer oak, 36 mm",
+   "Microtec matt lacquer, 40 mm",
+   "Brushed gloss lacquer, 40 mm",
+   "Metal / satin / vintage / matt metallic lacquer, 40 mm, 2 sides",
+   "Flamed oak veneer, 40 mm",
+   "Canaletto walnut / elm veneer, 40 mm",
+   "Thermo-treated oak / eucalyptus veneer, 40 mm",
+   "Barrique oak veneer, 40 mm"
   ]
  },
  "plinth": {
@@ -1826,7 +1839,8 @@
    "pl": 0,
    "cols": {
     "endpanel": 0,
-    "shelf": 1
+    "shelf": 1,
+    "thick": 0
    }
   },
   {
@@ -1835,7 +1849,8 @@
    "pl": 1,
    "cols": {
     "endpanel": 0,
-    "shelf": 2
+    "shelf": 2,
+    "thick": 0
    }
   },
   {
@@ -1860,7 +1875,9 @@
    "id": "cannlam",
    "name": "Cannetè laminate",
    "pl": 2,
-   "cols": {}
+   "cols": {
+    "thick": 1
+   }
   },
   {
    "id": "hpl",
@@ -1893,7 +1910,8 @@
    "pl": 3,
    "cols": {
     "endpanel": 2,
-    "shelf": 8
+    "shelf": 8,
+    "thick": 2
    }
   },
   {
@@ -1904,7 +1922,8 @@
     "endpanel": 6,
     "endpanelR": 0,
     "sideboard": 0,
-    "shelf": 9
+    "shelf": 9,
+    "thick": 3
    }
   },
   {
@@ -1915,7 +1934,8 @@
     "endpanel": 7,
     "endpanelR": 1,
     "sideboard": 1,
-    "shelf": 10
+    "shelf": 10,
+    "thick": 4
    }
   },
   {
@@ -1950,7 +1970,8 @@
    "pl": 5,
    "cols": {
     "endpanel": 9,
-    "shelf": 13
+    "shelf": 13,
+    "thick": 6
    }
   },
   {
@@ -1961,7 +1982,8 @@
     "endpanel": 8,
     "endpanelR": 2,
     "sideboard": 2,
-    "shelf": 11
+    "shelf": 11,
+    "thick": 5
    }
   },
   {
@@ -1972,7 +1994,8 @@
     "endpanel": 8,
     "endpanelR": 2,
     "sideboard": 3,
-    "shelf": 11
+    "shelf": 11,
+    "thick": 5
    }
   },
   {
@@ -1983,7 +2006,8 @@
     "endpanel": 8,
     "endpanelR": 2,
     "sideboard": 5,
-    "shelf": 11
+    "shelf": 11,
+    "thick": 5
    }
   },
   {
@@ -1994,7 +2018,8 @@
     "endpanel": 8,
     "endpanelR": 2,
     "sideboard": 4,
-    "shelf": 11
+    "shelf": 11,
+    "thick": 5
    }
   },
   {
@@ -2003,7 +2028,8 @@
    "pl": 6,
    "cols": {
     "endpanel": 10,
-    "shelf": 14
+    "shelf": 14,
+    "thick": 7
    }
   },
   {
@@ -2012,7 +2038,8 @@
    "pl": 6,
    "cols": {
     "endpanel": 10,
-    "shelf": 14
+    "shelf": 14,
+    "thick": 7
    }
   },
   {
@@ -2030,7 +2057,8 @@
    "pl": 7,
    "cols": {
     "endpanel": 11,
-    "shelf": 15
+    "shelf": 15,
+    "thick": 8
    }
   },
   {
@@ -2038,7 +2066,8 @@
    "name": "Barrique oak veneer",
    "pl": 7,
    "cols": {
-    "shelf": 16
+    "shelf": 16,
+    "thick": 9
    }
   },
   {
@@ -6628,7 +6657,66 @@
    ]
   }
  },
+ "thickShelves": {
+  "source": "Novacucina 2026 list pp.573-578: breakfast worktop / thick shelf boards, 2 finished sides, ABS edged, per m2 (min. 0.4 m2); Triade bracket p.572",
+  "rates": [
+   433,
+   476,
+   622,
+   530,
+   636,
+   1063,
+   832,
+   895,
+   926,
+   819
+  ],
+  "maxShortMm": [
+   2000,
+   2000,
+   1200,
+   2000,
+   2000,
+   2000,
+   1200,
+   1200,
+   1200,
+   1200
+  ],
+  "maxLongMm": 2750,
+  "minM2": 0.4,
+  "triade": 48,
+  "triadeCode": "ZMRT"
+ },
+ "lighting": {
+  "source": "Novacucina 2026 list p.635: SKY_B LED profile recessed in shelf/panel/wall-unit bottom, per metre (min 247, max 3000 mm, 11.4 W/m); power supply G (4 outputs, 20 W) EUR 42 or H (6 outputs, 60 W) EUR 65; USA plug cable ZJCAV EUR 8 per supply",
+  "code": "ZIKML",
+  "perM": 179,
+  "wPerM": 11.4,
+  "minMm": 247,
+  "maxMm": 3000,
+  "trimMm": 20,
+  "drivers": [
+   {
+    "code": "ZJAG",
+    "w": 20,
+    "out": 4,
+    "eur": 42
+   },
+   {
+    "code": "ZJAH",
+    "w": 60,
+    "out": 6,
+    "eur": 65
+   }
+  ],
+  "cable": {
+   "code": "ZJCAV",
+   "eur": 8
+  }
+ },
  "items":[
+  {"id":"SHELF-T","code":"Thick shelf","category":"shelf","name":"Thick shelf 36/40 mm, custom length and depth","kind":"shelf","widthCm":100,"heightCm":3.6,"depth":"33","depthCustomCm":33,"mount":"hung","page":573,"materials":"thick","prices":[173.2,190.4,248.8,212.0,254.4,425.2,332.8,358.0,370.4,327.6],"thick":true,"noPlinth":true,"triade":2,"note":"Breakfast-worktop board used as a shelf (laminate 36 mm, lacquer / veneer 40 mm), per m2 with a 0.4 m2 minimum. Laminate only in Materia, Beton, Oak, Knotty oak, Eucalyptus, Cemento, Noce Moderno, Alutec and Larch. Set length, depth and Triade brackets (EUR 48 each) in the selected-item box."},
   {"id":"SHELF-S","code":"Shelf","category":"shelf","name":"Shelf 17-36.5 cm deep, custom length","kind":"shelf","widthCm":90,"heightCm":2.2,"depth":"27","mount":"hung","page":564,"materials":"shelf","prices":[64.8,64.8,74.7,92.7,92.7,153.0,140.4,189.0,140.4,90.0,124.2,343.8,324.9,228.6,245.7,251.1,277.2,126.0],"shelfDeep":false,"noPlinth":true,"note":"Price per metre for its finish and depth band (min. 0.5 m). Set the length in the selected-item box; move it anywhere on the wall."},
   {"id":"SHELF-D","code":"Shelf","category":"shelf","name":"Shelf 36.6-64.5 cm deep, custom length","kind":"shelf","widthCm":90,"heightCm":2.2,"depth":"50","mount":"hung","page":564,"materials":"shelf","prices":[74.7,74.7,83.7,104.4,104.4,167.4,169.2,230.4,169.2,150.3,217.8,607.5,467.1,395.1,425.7,435.6,480.6,173.7],"shelfDeep":true,"noPlinth":true,"note":"Price per metre for its finish and depth band (min. 0.5 m). Set the length in the selected-item box; move it anywhere on the wall."},
   {"id":"PANEL","code":"Panel","category":"panel","name":"Panel, custom size","kind":"panel","widthCm":60,"heightCm":72,"depth":"wall","mount":"hung","page":408,"prices":[27,49,71,109,164,222,280,330,408,496,653],"panelPriced":true,"noPlinth":true,"note":"General 22 mm panel (list pp.408-409), priced by height x width band at the price list level. Set its width and height in the selected-item box; it can overlap cabinets and be moved anywhere on the wall."},
