@@ -1902,9 +1902,10 @@
       if (!pos.fits) notes.push(`${p.wallName}: ${codeOf(d)} does not fit and runs past the end of the wall. Move or remove it.`);
       else if (!touching.length && Math.abs(pos.x - p.xIn) > 2) notes.push(`${p.wallName}: ${codeOf(d)} moved ${inch(Math.abs(pos.x - p.xIn))} to fit next to its neighbours.`);
       it.x = pos.x; state.items.push(it);
-      rows.forEach(r => { (rowEnd[p.wall + r] = rowEnd[p.wall + r] || []).push({ a: p.xIn, b: pos.x + d.widthIn, de: p.xIn + (p.drawnW || d.widthCm) / 2.54 }); });
+      rows.forEach(r => { (rowEnd[p.wall + r] = rowEnd[p.wall + r] || []).push({ a: p.xIn, b: pos.x + d.widthIn, de: p.xIn + (p.drawnW || d.widthCm) / 2.54, wall: p.wall, uid: it.uid, wn: p.wallName }); });
       placed++;
     });
+    fillDrawnRuns(rowEnd, notes);
     state.activeWall = activeWalls()[0] === 'w2' && activeWalls().includes('w1') ? 'w1' : activeWalls()[0];
     refreshRoomInputs();
     renderAll();
@@ -1912,6 +1913,43 @@
     notes.unshift(`${placed} item${placed === 1 ? '' : 's'} placed. Walls: ${wallsUsed}.`);
     $('kt-import-notes').innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join('');
     $('kt-import-result').style.display = '';
+  }
+  // The cabinets must fill the whole run the drawing gives. A shortfall of up to 15 cm gets a filler after the end unit;
+  // a bigger one widens the end unit to the next list width up, reduced to size (special work).
+  function fillDrawnRuns(rowEnd, notes) {
+    const done = new Set();
+    Object.values(rowEnd).forEach(list => {
+      if (!list.length) return;
+      const w = list[0].wall, wn = list[0].wn;
+      const end = Math.min(wallLength(w), Math.max(...list.map(q => q.de)));
+      const last = list.reduce((m, q) => (q.b > m.b ? q : m));
+      const gap = r1(end - last.b);
+      const it = state.items.find(x => x.uid === last.uid);
+      if (gap < 0.4 || !it || done.has(it.uid)) return;
+      done.add(it.uid);
+      const d = itemDef(it), base = byId[it.id];
+      const fits = (dd, x, uid) => { const pos = placeOnWall(w, dd, x, uid, false); return !!pos && pos.fits && Math.abs(pos.x - x) < 0.1; };
+      if (gap <= 15 / 2.54 + 0.05) {
+        const f = wallFiller(d);
+        if (f) {
+          const fi = { uid: uidCounter++, id: f.id, wall: w, x: r1(last.b), w: Math.max(2 / 2.54, gap) };
+          if (d.mount === 'wall' && isLiftable(f)) fi.y = d.bottomIn;
+          if (fits(itemDef(fi), fi.x, null)) { state.items.push(fi); notes.push(`${wn}: ${Math.round(gap * 2.54)} cm filler ${codeOf(f)} added after ${codeOf(d)} so the cabinets fill the drawn run.`); return; }
+        }
+      }
+      if (canReduce(base)) {
+        const target = r1(d.widthIn + gap);
+        const c = catalog.items.filter(x => x.category === base.category && x.kind === base.kind && x.depth === base.depth && x.mount === base.mount && Math.abs(x.heightCm - base.heightCm) < 0.6 && canReduce(x) && x.widthIn >= target - 0.05)
+          .sort((p, q) => p.widthIn - q.widthIn)[0];
+        if (c) {
+          const old = { id: it.id, rw: it.rw };
+          it.id = c.id; if (c.widthIn > target + 0.05) it.rw = target; else delete it.rw;
+          if (fits(itemDef(it), it.x, it.uid)) { notes.push(`${wn}: ${codeOf(d)} widened to ${itemDef(it).widthCm} cm (${codeOf(c)}${it.rw != null ? ', reduced' : ''}) so the cabinets fill the drawn run.`); return; }
+          it.id = old.id; if (old.rw != null) it.rw = old.rw; else delete it.rw;
+        }
+      }
+      notes.push(`${wn}: the cabinets end ${inch(gap)} short of the drawn run. Widen a unit or add a filler.`);
+    });
   }
   function runImport(layoutJson) {
     if (!catalog) throw new Error('The cabinet list is still loading. Try again in a moment.');
