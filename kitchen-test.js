@@ -2227,8 +2227,8 @@
   // The cabinets must fill the whole run the drawing gives. A shortfall of up to 15 cm gets a filler after the end unit.
   // A bigger one is a design choice, so the person is asked (Elia) and the recommended answer is applied meanwhile:
   //   add  - one more unit, custom-sized to the space left (the drawn units stay standard)
-  //   equal - one more unit, and every unit in the run made the same width (all customised)
-  //   widen - the end unit (or a matching set, equally) swapped for the next list size up, reduced to fit (customised);
+  //   equal - one more unit, and every unit in the run made the same width (all customized)
+  //   widen - the end unit (or a matching set, equally) swapped for the next list size up, reduced to fit (customized);
   //           a box is never made wider than its list size, only reduced (Elia)
   //   leave - left open, to be filled by hand
   function fillDrawnRuns(rowEnd, notes, which, groups, choices, asks) {
@@ -2283,8 +2283,8 @@
       const each = reducible.length ? r1((reducible.reduce((t, o) => t + itemDef(o).widthIn, 0) + gap) / (reducible.length + 1)) : 0;
       const opts = [
         canReduce(base) ? { v: 'add', label: `Add 1 more unit, custom-sized to the ${cmIn(gap * 2.54)} left` } : null,
-        reducible.length && canReduce(base) ? { v: 'equal', label: `Add 1 more unit and make all ${reducible.length + 1} the same width, ${cmIn(each * 2.54)} each (all customised)` } : null,
-        { v: 'widen', label: 'Use the next list size up for the end unit, reduced to fit (customised)' },
+        reducible.length && canReduce(base) ? { v: 'equal', label: `Add 1 more unit and make all ${reducible.length + 1} the same width, ${cmIn(each * 2.54)} each (all customized)` } : null,
+        { v: 'widen', label: 'Use the next list size up for the end unit, reduced to fit (customized)' },
         { v: 'leave', label: 'Leave the space open (I will fill it myself)' },
       ].filter(Boolean);
       let choice = choices[k] && opts.some(o => o.v === choices[k]) ? choices[k] : opts[0].v;
@@ -2369,7 +2369,7 @@
   }
   let lastPlan = null, importChoices = {};
   // Claude's questions about the drawing: the person answers and the drawing is read again with the answers.
-  // The planner's own choices (how to fill a run) are answered on the spot; Claude's questions are typed answers.
+  // The planner's own choices (how to fill a run) are answered on the spot; Claude's questions are multiple choice and need a new reading.
   let importFile = null, importHistory = [], importQs = [];
   function showQuestions(qs, asks) {
     const box = $('kt-import-qs'); if (!box) return;
@@ -2377,7 +2377,7 @@
     box.style.display = importQs.length || asks.length ? '' : 'none';
     $('kt-import-choices').innerHTML = asks.map(a => `<li><span>${esc(a.text)}</span>${a.options.map((o, i) => `<label class="kt-check"><input type="radio" name="kt-ch-${esc(a.key)}" data-choice="${esc(a.key)}" value="${esc(o.v)}"${o.v === a.value ? ' checked' : ''}> ${esc(o.label)}${i === 0 ? ' <em>(recommended)</em>' : ''}</label>`).join('')}</li>`).join('');
     $('kt-import-qlist').start = asks.length + 1;
-    $('kt-import-qlist').innerHTML = importQs.map((q, i) => `<li><span>${esc(q)}</span><input type="text" data-q="${i}" maxlength="400" placeholder="Your answer"></li>`).join('');
+    $('kt-import-qlist').innerHTML = importQs.map((q, i) => `<li><span>${esc(q.question)}</span>${q.options.map((o, j) => `<label class="kt-check"><input type="radio" name="kt-q-${i}" data-q="${i}" value="${esc(o)}"${j === 0 ? ' checked' : ''}> ${esc(o)}${j === 0 ? ' <em>(used in this plan)</em>' : ''}</label>`).join('')}</li>`).join('');
     $('kt-import-answer').style.display = importQs.length && importFile ? '' : 'none';
   }
   // Re-plan from the same reading with the person's choices (no new request to Claude).
@@ -2420,7 +2420,7 @@
         importFile = f; importHistory = [];
         const layout = await KTElevation.callClaude(f, importCfg(), ($('kt-import-context') || {}).value || '');
         const plan = runImport(layout);
-        setStatus(plan.questions.length ? 'Done. Claude has a few questions below: answer them to redo the plan, or adjust it yourself.' : 'Done. Check the plan below and adjust anything that is off.');
+        setStatus(plan.questions.length ? 'Done. Claude has a few questions below: pick the answers to redo the plan, or adjust it yourself.' : 'Done. Check the plan below and adjust anything that is off.');
       } catch (e) { setStatus(e.message || String(e), false, true); }
       go.disabled = false;
     });
@@ -2429,8 +2429,7 @@
     const ans = $('kt-import-answer');
     if (ans) ans.addEventListener('click', async () => {
       if (!importFile || !importQs.length) return;
-      const answers = importQs.map((q, i) => ({ q, a: (root.querySelector(`#kt-import-qlist [data-q="${i}"]`) || {}).value || '' }));
-      if (!answers.some(x => x.a.trim())) { setStatus('Type at least one answer first.', false, true); return; }
+      const answers = importQs.map((q, i) => ({ q: q.question, a: (root.querySelector(`#kt-import-qlist [data-q="${i}"]:checked`) || {}).value || q.options[0] }));
       importHistory = importHistory.concat(answers);
       ans.disabled = go.disabled = true;
       setStatus('Redoing the plan with your answers. This usually takes 30 to 90 seconds…', true);
