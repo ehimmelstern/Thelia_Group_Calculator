@@ -1992,7 +1992,7 @@
     $('kt-island-len-row').style.display = state.island.on ? '' : 'none';
   }
   function applyImport(plan) {
-    importUndo = JSON.stringify(state);
+    if (!plan.redo || !importUndo) importUndo = JSON.stringify(state); // a redo after answering questions keeps the first undo point
     pushHistory();
     state.layout = plan.layout;
     state.room.w = Math.min(720, Math.ceil(plan.room.w * 2 - 0.01) / 2);
@@ -2002,7 +2002,8 @@
     state.items = []; state.selected = null;
     const notes = plan.notes.slice();
     let placed = 0;
-    const rowEnd = {}, groups = new Map(), topUids = new Set();
+    const rowEnd = {}, groups = new Map(), topUids = new Set(), asks = [];
+    plan.asks = asks;
     // Tall and base units first (then the run is filled), then wall units lined up with what is below them.
     const order = p => { const d = byId[p.id]; return d.bottomIn > 0 ? 1 : 0; };
     const list = plan.place.filter(p => byId[p.id]).sort((a, b) => order(a) - order(b) || a.xIn - b.xIn);
@@ -2124,10 +2125,13 @@
       placed++;
     };
     list.filter(p => order(p) === 0).forEach(placeOne);
-    fillDrawnRuns(rowEnd, notes, 'floor', groups);
+    fillDrawnRuns(rowEnd, notes, 'floor', groups, plan.choices || {}, asks);
     list.filter(p => order(p) === 1).forEach(placeOne);
-    fillDrawnRuns(rowEnd, notes, 'up', groups);
-    alignTops(topUids, notes);
+    fillDrawnRuns(rowEnd, notes, 'up', groups, plan.choices || {}, asks);
+    const ceil = plan.ceilIn || null;
+    if (ceil) capToCeiling(ceil, notes);
+    alignTops(topUids, notes, ceil);
+    if (ceil) fillToCeiling(plan, ceil, notes);
     state.activeWall = activeWalls()[0] === 'w2' && activeWalls().includes('w1') ? 'w1' : activeWalls()[0];
     refreshRoomInputs();
     renderAll();
@@ -2138,7 +2142,45 @@
   }
   // Wall and tall units share one top height (Elia): the tall units' top, raised to the next list height if a wall unit
   // can't come down that far (it would sit on a washer/dryer space or a base unit), else the top they need.
-  function alignTops(uids, notes) {
+  // Nothing taller than the ceiling (Elia): tall units go down to the tallest list height that fits with the plinth,
+  // wall units come down so their top is at the ceiling.
+  function capToCeiling(ceil, notes) {
+    state.items.forEach(o => {
+      const d = itemDef(o);
+      if (!d.prices || top(d) <= ceil + 0.05) return;
+      if (d.bottomIn === 0) {
+        const b = byId[o.id];
+        const c = catalog.items.filter(x => x.category === b.category && x.kind === b.kind && x.depth === b.depth && Math.abs(x.widthCm - b.widthCm) < 0.1 && x.prices && x.heightIn <= ceil + 0.05 && /^SBM/.test(x.id) === /^SBM/.test(b.id)).sort((m, n) => n.heightIn - m.heightIn)[0];
+        if (c) { o.id = c.id; notes.push(`${WALLS[o.wall].name}: ${codeOf(b)} is taller than the ${inch(ceil)} ceiling with the plinth, so ${codeOf(c)} (H${c.heightCm}) is used.`); }
+        else notes.push(`${WALLS[o.wall].name}: ${codeOf(b)} is taller than the ceiling and no lower list height exists. Check it.`);
+      } else if (isLiftable(byId[o.id])) o.y = r1(ceil - d.heightIn);
+    });
+  }
+  // A wall drawn with cabinets up to the ceiling: close the space above the wall and tall units with a filler panel
+  // (the drawn top panels are stretched to it, or new panels are added over each run, at most 270 cm each).
+  function fillToCeiling(plan, ceil, notes) {
+    Object.keys(plan.toCeiling || {}).filter(w => plan.toCeiling[w]).forEach(w => {
+      const cabs = state.items.filter(o => o.wall === w && itemDef(o).prices && itemDef(o).category !== 'panel' && (itemDef(o).bottomIn > 0 ? itemDef(o).mount === 'wall' : top(itemDef(o)) > 60));
+      if (!cabs.length) return;
+      const T = Math.max(...cabs.map(o => top(itemDef(o))));
+      const gap = r1(ceil - T);
+      if (gap < 0.4) return;
+      const panels = state.items.filter(o => o.wall === w && o.id === 'PANEL' && itemDef(o).bottomIn >= T - 8);
+      if (panels.length) { panels.forEach(o => { o.y = T; o.h = gap; }); notes.push(`${WALLS[w].name}: top panels set to ${cmIn(gap * 2.54)} high to close the space up to the ceiling.`); return; }
+      const spans = [];
+      cabs.map(o => [o.x, o.x + itemDef(o).widthIn]).sort((m, n) => m[0] - n[0]).forEach(([a, b]) => {
+        const l = spans[spans.length - 1];
+        if (l && a <= l[1] + 0.5) l[1] = Math.max(l[1], b); else spans.push([a, b]);
+      });
+      let n = 0;
+      spans.forEach(([a, b]) => {
+        const k = Math.ceil((b - a) / (270 / 2.54)), pw = r1((b - a) / k);
+        for (let i = 0; i < k; i++) { state.items.push({ uid: uidCounter++, id: 'PANEL', wall: w, x: r1(a + i * pw), w: pw, h: gap, y: T }); n++; }
+      });
+      notes.push(`${WALLS[w].name}: ${n} filler panel${n > 1 ? 's' : ''} ${cmIn(gap * 2.54)} high added above the cabinets up to the ceiling.`);
+    });
+  }
+  function alignTops(uids, notes, ceil) {
     const floorTopUnder = o => {
       const d = itemDef(o), a = o.x, b = o.x + d.widthIn;
       return Math.max(0, ...state.items.filter(f => f.wall === o.wall && itemDef(f).bottomIn === 0 && top(itemDef(f)) < 72 && f.x < b - 0.05 && f.x + itemDef(f).widthIn > a + 0.05).map(f => top(itemDef(f))));
@@ -2151,7 +2193,7 @@
       if (talls.length && need > T + 0.3) {
         const swaps = talls.map(o => {
           const d = byId[o.id];
-          const c = catalog.items.filter(x => x.category === d.category && x.kind === d.kind && x.depth === d.depth && Math.abs(x.widthCm - d.widthCm) < 0.1 && x.prices && x.heightIn > d.heightIn + 0.3 && /^SBM/.test(x.id) === /^SBM/.test(d.id)).sort((m, n) => m.heightIn - n.heightIn);
+          const c = catalog.items.filter(x => x.category === d.category && x.kind === d.kind && x.depth === d.depth && Math.abs(x.widthCm - d.widthCm) < 0.1 && x.prices && x.heightIn > d.heightIn + 0.3 && (!ceil || x.heightIn <= ceil + 0.05) && /^SBM/.test(x.id) === /^SBM/.test(d.id)).sort((m, n) => m.heightIn - n.heightIn);
           return [o, c.find(x => x.heightIn >= need - 0.3) || c[c.length - 1]];
         });
         if (swaps.every(([, c]) => c)) {
@@ -2161,9 +2203,13 @@
         }
       }
       T = Math.max(T, need);
+      if (ceil) T = Math.min(T, ceil);
       ups.forEach(o => { const d = byId[o.id]; if (isLiftable(d)) o.y = r1(T - itemDef(o).heightIn); });
       if (state.room.h < T) state.room.h = Math.min(168, Math.ceil(T * 2) / 2);
-      notes.push(`${WALLS[w].name}: wall and tall units aligned at one top height, ${cmIn(T * 2.54)} from the floor.`);
+      const tT = talls.length ? Math.max(...talls.map(o => top(itemDef(o)))) : T;
+      notes.push(T > tT + 0.3
+        ? `${WALLS[w].name}: wall units set at ${cmIn(T * 2.54)}, higher than the tall units (${cmIn(tT * 2.54)}): they can't come lower over what stands below them, and a taller list unit would not fit under the ceiling. Check this.`
+        : `${WALLS[w].name}: wall and tall units aligned at one top height, ${cmIn(T * 2.54)} from the floor.`);
     });
   }
   // Smallest list unit like `base` (same type, depth and height) at least `target` inches wide.
@@ -2172,20 +2218,28 @@
     return catalog.items.filter(x => x.category === base.category && x.kind === base.kind && x.depth === base.depth && x.mount === base.mount && Math.abs(x.heightCm - base.heightCm) < 0.6 && canReduce(x) && x.widthIn >= target - 0.05)
       .sort((p, q) => p.widthIn - q.widthIn)[0] || null;
   }
-  // The cabinets must fill the whole run the drawing gives. A shortfall of up to 15 cm gets a filler after the end unit;
-  // a bigger one widens a unit to the next list width up, reduced to size (special work), and moves the ones after it.
-  // Cabinets drawn as a matching set stay matching: a unit outside a set is widened, else the whole set, equally.
-  function fillDrawnRuns(rowEnd, notes, which, groups) {
-    Object.keys(rowEnd).filter(k => k.endsWith(which)).forEach(k => {
+  // The cabinets must fill the whole run the drawing gives. A shortfall of up to 15 cm gets a filler after the end unit.
+  // A bigger one is a design choice, so the person is asked (Elia) and the recommended answer is applied meanwhile:
+  //   add  - one more unit, custom-sized to the space left (the drawn units stay standard)
+  //   equal - one more unit, and every unit in the run made the same width (all customised)
+  //   widen - the end unit (or a matching set, equally) widened to fill it (customised)
+  //   leave - left open, to be filled by hand
+  function fillDrawnRuns(rowEnd, notes, which, groups, choices, asks) {
+    const run = k => {
       const list = rowEnd[k]; if (!list.length) return;
       const w = list[0].wall, wn = list[0].wn;
-      const end = Math.min(wallLength(w), Math.max(...list.map(q => q.de)));
+      let end = Math.min(wallLength(w), Math.max(...list.map(q => q.de)));
       const last = list.reduce((m, q) => (q.b > m.b ? q : m));
-      const gap = r1(end - last.b);
       const lastIt = state.items.find(x => x.uid === last.uid);
-      if (gap < 0.4 || !lastIt) return;
+      if (!lastIt) return;
       const d = itemDef(lastIt);
+      // Up to 60 cm of free wall after the drawn run (nothing drawn there): the room allows more, so offer to fill it.
+      const next = Math.min(wallLength(w), ...blockers(w, d, lastIt.uid).filter(z => z.a >= last.b - 0.05).map(z => z.a));
+      if (w !== 'island' && next - end > 15 / 2.54 && next - end <= 60 / 2.54) end = next; // smaller gaps at the wall get the automatic filler
+      const gap = r1(end - last.b);
+      if (gap < 0.4) return;
       const fits = (dd, x, uid) => { const pos = placeOnWall(w, dd, x, uid, false); return !!pos && pos.fits && Math.abs(pos.x - x) < 0.1; };
+      const sync = () => list.forEach(q => { const it = state.items.find(x => x.uid === q.uid); if (it) { q.pa = it.x; q.b = it.x + itemDef(it).widthIn; } });
       if (gap <= 15 / 2.54 + 0.05) {
         const f = wallFiller(d);
         if (f) {
@@ -2194,20 +2248,73 @@
           if (fits(itemDef(fi), fi.x, null)) { state.items.push(fi); notes.push(`${wn}: ${cmIn(Math.round(gap * 2.54))} filler ${codeOf(f)} added after ${codeOf(d)} so the cabinets fill the drawn run.`); return; }
         }
       }
-      const inRow = list.map(q => state.items.find(x => x.uid === q.uid)).filter(Boolean).sort((a, b) => b.x - a.x);
-      const single = inRow.find(it => !groups.get(it.uid) && widerItem(byId[it.id], itemDef(it).widthIn + gap));
-      const g = groups.get(lastIt.uid);
-      const set = single ? [single] : g ? inRow.filter(it => groups.get(it.uid) === g) : [];
-      const before = set.map(it => codeOf(itemDef(it)));
-      if (set.length && widenAll(w, set, gap / set.length, which)) {
-        list.forEach(q => { const it = state.items.find(x => x.uid === q.uid); if (it) { q.pa = it.x; q.b = it.x + itemDef(it).widthIn; } });
-        notes.push(set.length === 1
-          ? `${wn}: ${before[0]} widened to ${cmIn(itemDef(set[0]).widthCm)} (${codeOf(itemDef(set[0]))}, reduced) so the cabinets fill the drawn run.`
-          : `${wn}: the ${set.length} matching ${before[0]} units each widened to ${cmIn(itemDef(set[0]).widthCm)} so the cabinets fill the drawn run and stay equal.`);
-        return;
+      const inRow = list.map(q => state.items.find(x => x.uid === q.uid)).filter(Boolean).sort((a, b) => a.x - b.x);
+      const reducible = inRow.filter(o => canReduce(byId[o.id]) && (which === 'up' ? itemDef(o).bottomIn > 0 : true));
+      const base = byId[lastIt.id];
+      const addUnit = width => {
+        const c = canReduce(base) && (catalog.items.find(x => x.category === base.category && x.kind === base.kind && x.depth === base.depth && x.mount === base.mount && Math.abs(x.heightCm - base.heightCm) < 0.6 && x.prices && Math.abs(x.widthIn - width) < 0.06) || widerItem(base, width));
+        if (!c || width < c.widthIn * 0.5) return null;
+        const ni = { uid: uidCounter++, id: c.id, wall: w, x: r1(last.b) };
+        if (c.widthIn > width + 0.05) ni.rw = r1(width);
+        if (lastIt.y != null) ni.y = lastIt.y;
+        if (!fits(itemDef(ni), ni.x, null)) return null;
+        state.items.push(ni);
+        list.push({ a: last.de, pa: ni.x, b: ni.x + itemDef(ni).widthIn, de: last.de, wall: w, uid: ni.uid, wn });
+        return ni;
+      };
+      const each = reducible.length ? r1((reducible.reduce((t, o) => t + itemDef(o).widthIn, 0) + gap) / (reducible.length + 1)) : 0;
+      const rowName = which === 'up' ? 'wall-unit' : 'cabinet';
+      const opts = [
+        canReduce(base) ? { v: 'add', label: `Add 1 more unit, custom-sized to the ${cmIn(gap * 2.54)} left` } : null,
+        reducible.length && canReduce(base) ? { v: 'equal', label: `Add 1 more unit and make all ${reducible.length + 1} the same width, ${cmIn(each * 2.54)} each (all customised)` } : null,
+        { v: 'widen', label: 'Widen the end unit to fill it (customised)' },
+        { v: 'leave', label: 'Leave the space open (I will fill it myself)' },
+      ].filter(Boolean);
+      let choice = choices[k] && opts.some(o => o.v === choices[k]) ? choices[k] : opts[0].v;
+      asks.push({ key: k, text: `${wn}: the drawn ${rowName} run is ${cmIn(gap * 2.54)} longer than the units drawn in it. How should it be filled?`, options: opts, value: choice });
+      if (choice === 'add') {
+        const ni = addUnit(gap);
+        if (ni) { notes.push(`${wn}: ${codeOf(itemDef(ni))} at ${cmIn(itemDef(ni).widthCm)} added after ${codeOf(d)} so the cabinets fill the drawn run.`); return; }
+        choice = 'widen';
       }
-      notes.push(`${wn}: the cabinets end ${inch(gap)} short of the drawn run. Widen a unit or add a filler.`);
-    });
+      if (choice === 'equal') {
+        const snap = state.items.map(o => ({ ...o }));
+        const ni = addUnit(gap);
+        let ok = !!ni;
+        if (ok) {
+          let delta = 0;
+          state.items.filter(o => o.wall === w && inRow.concat(ni).includes(o)).sort((a, b) => a.x - b.x).forEach(o => {
+            o.x = r1(o.x + delta);
+            if (!canReduce(byId[o.id])) return;
+            const old = itemDef(o).widthIn, c = widerItem(byId[o.id], each);
+            if (!c) { ok = false; return; }
+            o.id = c.id; if (c.widthIn > each + 0.05) o.rw = each; else delete o.rw;
+            delta += itemDef(o).widthIn - old;
+          });
+          ok = ok && state.items.filter(o => o.wall === w).every(o => o.x + itemDef(o).widthIn <= wallLength(w) + 0.05);
+        }
+        if (ok) { sync(); notes.push(`${wn}: 1 unit added and all ${reducible.length + 1} made ${cmIn(each * 2.54)} wide so the cabinets fill the drawn run.`); return; }
+        state.items.length = snap.length; snap.forEach((o, i) => { state.items[i] = o; });
+        list.splice(0, list.length, ...list.filter(q => state.items.some(x => x.uid === q.uid)));
+        choice = 'widen';
+      }
+      if (choice === 'widen') {
+        const desc = inRow.slice().reverse();
+        const single = desc.find(it => !groups.get(it.uid) && widerItem(byId[it.id], itemDef(it).widthIn + gap));
+        const g = groups.get(lastIt.uid);
+        const set = single ? [single] : g ? desc.filter(it => groups.get(it.uid) === g) : [];
+        const before = set.map(it => codeOf(itemDef(it)));
+        if (set.length && widenAll(w, set, gap / set.length, which)) {
+          sync();
+          notes.push(set.length === 1
+            ? `${wn}: ${before[0]} widened to ${cmIn(itemDef(set[0]).widthCm)} (${codeOf(itemDef(set[0]))}, reduced) so the cabinets fill the drawn run.`
+            : `${wn}: the ${set.length} matching ${before[0]} units each widened to ${cmIn(itemDef(set[0]).widthCm)} so the cabinets fill the drawn run and stay equal.`);
+          return;
+        }
+      }
+      notes.push(`${wn}: the cabinets end ${inch(gap)} short of the drawn run.`);
+    };
+    Object.keys(rowEnd).filter(k => k.endsWith(which)).forEach(k => run(k));
   }
   function widenAll(w, set, each, which) {
     const snap = state.items.map(o => ({ ...o }));
@@ -2226,11 +2333,37 @@
     if (!ok) { state.items.forEach((o, i) => { Object.keys(o).forEach(k => delete o[k]); Object.assign(o, snap[i]); }); }
     return ok;
   }
-  function runImport(layoutJson) {
+  function runImport(layoutJson, redo) {
     if (!catalog) throw new Error('The cabinet list is still loading. Try again in a moment.');
     const plan = KTElevation.buildPlan(layoutJson, catalog.items);
-    if (!plan.place.length && !layoutJson.walls.length) throw new Error(layoutJson.notes || 'No kitchen walls were found in the drawing.');
+    if (!plan.place.length && !layoutJson.walls.length && !plan.questions.length) throw new Error(layoutJson.notes || 'No kitchen walls were found in the drawing.');
+    plan.redo = !!redo;
+    plan.choices = importChoices = {};
+    lastPlan = plan;
     applyImport(plan);
+    showQuestions(plan.questions, plan.asks);
+    return plan;
+  }
+  let lastPlan = null, importChoices = {};
+  // Claude's questions about the drawing: the person answers and the drawing is read again with the answers.
+  // The planner's own choices (how to fill a run) are answered on the spot; Claude's questions are typed answers.
+  let importFile = null, importHistory = [], importQs = [];
+  function showQuestions(qs, asks) {
+    const box = $('kt-import-qs'); if (!box) return;
+    importQs = qs || []; asks = asks || [];
+    box.style.display = importQs.length || asks.length ? '' : 'none';
+    $('kt-import-choices').innerHTML = asks.map(a => `<li><span>${esc(a.text)}</span>${a.options.map((o, i) => `<label class="kt-check"><input type="radio" name="kt-ch-${esc(a.key)}" data-choice="${esc(a.key)}" value="${esc(o.v)}"${o.v === a.value ? ' checked' : ''}> ${esc(o.label)}${i === 0 ? ' <em>(recommended)</em>' : ''}</label>`).join('')}</li>`).join('');
+    $('kt-import-qlist').start = asks.length + 1;
+    $('kt-import-qlist').innerHTML = importQs.map((q, i) => `<li><span>${esc(q)}</span><input type="text" data-q="${i}" maxlength="400" placeholder="Your answer"></li>`).join('');
+    $('kt-import-answer').style.display = importQs.length && importFile ? '' : 'none';
+  }
+  // Re-plan from the same reading with the person's choices (no new request to Claude).
+  function reapplyChoices() {
+    if (!lastPlan) return;
+    root.querySelectorAll('#kt-import-choices input[data-choice]:checked').forEach(r => { importChoices[r.dataset.choice] = r.value; });
+    lastPlan.choices = importChoices; lastPlan.redo = true;
+    applyImport(lastPlan);
+    showQuestions(importQs, lastPlan.asks);
   }
   function initImport() {
     if (typeof KTElevation === 'undefined' || !$('kt-import')) return;
@@ -2261,11 +2394,29 @@
       go.disabled = true;
       setStatus('Reading the drawing. This usually takes 30 to 90 seconds…', true);
       try {
+        importFile = f; importHistory = [];
         const layout = await KTElevation.callClaude(f, importCfg(), ($('kt-import-context') || {}).value || '');
-        runImport(layout);
-        setStatus('Done. Check the plan below and adjust anything that is off.');
+        const plan = runImport(layout);
+        setStatus(plan.questions.length ? 'Done. Claude has a few questions below: answer them to redo the plan, or adjust it yourself.' : 'Done. Check the plan below and adjust anything that is off.');
       } catch (e) { setStatus(e.message || String(e), false, true); }
       go.disabled = false;
+    });
+    const chs = $('kt-import-choices');
+    if (chs) chs.addEventListener('change', e => { if (e.target.matches('input[data-choice]')) reapplyChoices(); });
+    const ans = $('kt-import-answer');
+    if (ans) ans.addEventListener('click', async () => {
+      if (!importFile || !importQs.length) return;
+      const answers = importQs.map((q, i) => ({ q, a: (root.querySelector(`#kt-import-qlist [data-q="${i}"]`) || {}).value || '' }));
+      if (!answers.some(x => x.a.trim())) { setStatus('Type at least one answer first.', false, true); return; }
+      importHistory = importHistory.concat(answers);
+      ans.disabled = go.disabled = true;
+      setStatus('Redoing the plan with your answers. This usually takes 30 to 90 seconds…', true);
+      try {
+        const layout = await KTElevation.callClaude(importFile, importCfg(), ($('kt-import-context') || {}).value || '', importHistory);
+        const plan = runImport(layout, true);
+        setStatus(plan.questions.length ? 'Redone with your answers. Claude has more questions below.' : 'Redone with your answers. Check the plan below.');
+      } catch (e) { setStatus(e.message || String(e), false, true); }
+      ans.disabled = go.disabled = false;
     });
     $('kt-import-json-go').addEventListener('click', () => {
       try { runImport(JSON.parse($('kt-import-json').value)); setStatus('Built from the pasted layout.'); }
