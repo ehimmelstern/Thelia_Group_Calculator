@@ -335,3 +335,9 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt-import-context textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.85rem; padding: 6px 8px; border: 1px solid #d7d2ca; border-radius: 6px; resize: vertical; }
 .kt-cm { font-size: 0.75rem; color: #7d7065; margin-left: 4px; white-space: nowrap; }
 .kt-sel-head { margin: 6px 0 -2px; padding-top: 8px; border-top: 1px solid #ecd9a4; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #8a6d1d; }
+/* selected box: fixed-size number fields so nothing shifts as the values change */
+.kt-selection .kt-ftin { flex: none; display: inline-grid; grid-template-columns: 74px 18px 64px; align-items: center; gap: 2px; justify-items: start; }
+.kt-selection .kt-ftin input { width: 74px; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.kt-selection .kt-ftin em { margin: 0; }
+.kt-selection .kt-ftin .kt-cm { margin: 0; width: 64px; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.kt-selection label > .kt-muted { font-variant-numeric: tabular-nums; }
