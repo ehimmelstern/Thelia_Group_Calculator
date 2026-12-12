@@ -332,6 +332,7 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt .kt-selection .kt-cpick-opt.on { background: #fdf0c8; font-weight: 600; }
 .kt .kt-selection .kt-cpick-btn { background: #fff; font-weight: 400; }
 .kt-import-context { display: block; margin-top: 8px; }
+.kt-import-context .kt-hint { display: block; margin: 2px 0 6px; }
 .kt-import-context textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.85rem; padding: 6px 8px; border: 1px solid #d7d2ca; border-radius: 6px; resize: vertical; }
 .kt-cm { font-size: 0.75rem; color: #7d7065; margin-left: 4px; white-space: nowrap; }
 .kt-sel-head { margin: 6px 0 -2px; padding-top: 8px; border-top: 1px solid #ecd9a4; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #8a6d1d; }
