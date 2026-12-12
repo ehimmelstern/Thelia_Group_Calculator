@@ -56,6 +56,7 @@
       }),
     },
     notes: { type: 'string' },
+    questions: { type: 'array', items: { type: 'string' } },
   });
 
   const SYSTEM = [
@@ -99,6 +100,8 @@
     '- In a corner, list the corner cabinet only on the wall where its door faces; on the other wall leave that part out.',
     '- If the drawing is not a kitchen elevation, return no walls and say why in notes.',
     '- notes: one or two short sentences on anything unclear or estimated.',
+    '- questions: if a design decision is unclear and would change the layout (for example the ceiling height is not given, the cabinets do not fill the width and it is unclear whether to add a unit or a filler, or a unit type is ambiguous), ask up to 3 short, specific questions for the person. Still return your best layout. Leave the list empty when nothing needs asking, and do not ask again what earlier answers already settled.',
+    '- Cabinets must fit the room: with the 10 cm plinth, tall units are never taller than the ceiling, and the cabinets plus fillers fill the whole width that is drawn with cabinets.',
     '',
     'NOTES FROM THE PERSON UPLOADING:',
     '- The message may include notes from the person who uploaded the drawing (for example "the two tall units are one 60 cm broom cabinet" or "wall units over the washer are 67 deep"). Follow them: where they differ from what you read in the drawing, the notes win. Change the items to match (merge, split, resize or retype them), keep the rest as drawn, and say in notes how you applied them.',
@@ -134,8 +137,10 @@
     throw new Error('Upload an image (JPG, PNG) or a PDF.');
   }
 
-  function requestBody(block, notes) {
-    const ask = 'Read this kitchen elevation and report its layout.' + (notes && notes.trim() ? '\n\nNotes from the person uploading it (follow these):\n' + notes.trim().slice(0, 2000) : '');
+  // history: earlier questions and the person's answers, sent back so Claude can finish the layout.
+  function requestBody(block, notes, history) {
+    const ask = 'Read this kitchen elevation and report its layout.' + (notes && notes.trim() ? '\n\nNotes from the person uploading it (follow these):\n' + notes.trim().slice(0, 2000) : '')
+      + (history && history.length ? '\n\nYou asked these questions about this drawing; here are the answers (follow them):\n' + history.map(h => `Q: ${h.q}\nA: ${h.a || '(no answer)'}`).join('\n').slice(0, 4000) : '');
     return {
       model: MODEL,
       max_tokens: 16000,
@@ -146,8 +151,8 @@
   }
 
   // cfg: { mode: 'proxy', url, passcode } or { mode: 'key', key }
-  async function callClaude(file, cfg, notes) {
-    const body = requestBody(await fileBlock(file), notes);
+  async function callClaude(file, cfg, notes, history) {
+    const body = requestBody(await fileBlock(file), notes, history);
     let url, headers = { 'content-type': 'application/json' };
     if (cfg.mode === 'key') {
       if (!cfg.key) throw new Error('Add an API key in the connection settings first.');
@@ -226,6 +231,8 @@
       const m = pool.filter(d => d.mount === mount); if (m.length) pool = m;
     }
     if (!pool.length) return null;
+    // Never taller than the ceiling (with the plinth).
+    if (el.ceilCm) { const fit = pool.filter(d => d.mount !== 'floor' || drawnH(d) <= el.ceilCm + 0.5); if (fit.length) pool = fit; }
     const hWant = hCm != null ? hCm : DEFAULT_H[el.type];
     let best = null;
     pool.forEach(d => {
@@ -393,6 +400,7 @@
         if (el.type === 'end_panel') { skipped.end = (skipped.end || 0) + 1; return; }
         if (el.type === 'top_panel') skipped.top = (skipped.top || 0) + 1;
         const wCm = toCm(el.width), hCm = el.height != null ? toCm(el.height) : null, bCm = el.bottom != null ? toCm(el.bottom) : null;
+        if (layout.ceilingHeight) el.ceilCm = toCm(layout.ceilingHeight);
         const d = pickItem(items, el, wCm, hCm, bCm);
         if (!d) { notes.push(`${name}: no catalog match for the ${el.type.replace(/_/g, ' ')} at ${fmt(toCm(el.x))}, left out.`); return; }
         const reducible = isReducible(el, spec(el.type, wCm, el.doors, el.deep));
@@ -410,7 +418,11 @@
     if (skipped.end) notes.push(`End panels drawn (${skipped.end}) were left out: the planner adds side panels to exposed cabinet sides by itself.`);
     if (layout.notes) notes.push(`From the drawing: ${layout.notes}`);
     const names = {}; for (const [w, v] of map) names[v] = w.label || '';
-    return { layout: lay, room, island, place, notes, names };
+    // Walls drawn with cabinets (or top panels) up to the ceiling: the planner closes any gap left above with a filler panel.
+    const ceilIn = layout.ceilingHeight ? toIn(layout.ceilingHeight) : null;
+    const toCeiling = {};
+    if (ceilIn) for (const [w, wallId] of map) toCeiling[wallId] = (w.items || []).some(el => el.type !== 'window' && el.type !== 'door' && topOf(el) >= ceilIn - 1);
+    return { layout: lay, room, island, place, notes, names, ceilIn, toCeiling, questions: Array.isArray(layout.questions) ? layout.questions.filter(q => typeof q === 'string' && q.trim()) : [] };
   }
 
   global.KTElevation = { MODEL, SCHEMA, SYSTEM, TYPES, requestBody, callClaude, buildPlan, pickItem, assignWalls };

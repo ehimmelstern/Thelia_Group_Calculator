@@ -341,3 +341,10 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt-selection .kt-ftin em { margin: 0; }
 .kt-selection .kt-ftin .kt-cm { margin: 0; width: 64px; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .kt-selection label > .kt-muted { font-variant-numeric: tabular-nums; }
+.kt-import-qs { margin: 8px 0; padding: 10px 12px; border: 1px solid #e3c98a; background: #fdf8ec; border-radius: 8px; }
+.kt-import-qs ol { margin: 6px 0 10px; padding-left: 20px; }
+.kt-import-qs li { margin-bottom: 8px; font-size: 0.9rem; }
+.kt-import-qs li input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 5px 8px; border: 1px solid #d7d2ca; border-radius: 6px; font: inherit; font-size: 0.85rem; }
+.kt-import-choices .kt-check { display: flex; gap: 6px; align-items: flex-start; margin: 4px 0 0 2px; font-size: 0.85rem; text-align: left; }
+.kt-import-choices .kt-check input { width: auto; flex: none; margin: 3px 0 0; }
+.kt-import-choices em { color: #8a6d2a; font-style: normal; font-size: 0.8rem; }

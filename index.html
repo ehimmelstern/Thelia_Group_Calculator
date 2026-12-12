@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>Calculator</title>
   <link rel="stylesheet" href="styles.css" >
-  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-22a" >
+  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-22q" >
 </head>
 
 <body>
@@ -1483,6 +1483,12 @@
             </div>
             <label class="kt-import-context"><span class="kt-dim-label">Notes for Claude (optional)</span><textarea id="kt-import-context" rows="3" maxlength="2000" placeholder="e.g. The two tall units are one 60 cm broom cabinet. Wall units over the washer are 67 cm deep."></textarea></label>
             <p class="kt-import-status" id="kt-import-status" role="status"></p>
+            <div class="kt-import-qs" id="kt-import-qs" style="display: none;">
+              <strong>A few choices to make</strong>
+              <ol id="kt-import-choices" class="kt-import-choices"></ol>
+              <ol id="kt-import-qlist"></ol>
+              <button type="button" id="kt-import-answer" class="kt-primary">Answer and redo the plan</button>
+            </div>
             <div class="kt-import-result" id="kt-import-result" style="display: none;">
               <div class="kt-import-head"><strong>Built from the drawing</strong><button type="button" id="kt-import-undo" class="kt-link">Undo import</button></div>
               <ul id="kt-import-notes"></ul>
@@ -1584,8 +1590,8 @@
       
  
 <script src="script.js?v=2026-12-10b"></script> <!-- ✅ Place this last -->
-<script src="kitchen-elevation.js?v=2026-12-21u"></script> <!-- Kitchen (test): read an elevation drawing -->
-<script src="kitchen-test.js?v=2026-12-22c"></script> <!-- Kitchen (test) planner; loads after script.js -->    
+<script src="kitchen-elevation.js?v=2026-12-22q"></script> <!-- Kitchen (test): read an elevation drawing -->
+<script src="kitchen-test.js?v=2026-12-22q"></script> <!-- Kitchen (test) planner; loads after script.js -->    
 </body>
 </html>
     
