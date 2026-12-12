@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>Calculator</title>
   <link rel="stylesheet" href="styles.css" >
-  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-22q" >
+  <link rel="stylesheet" href="kitchen-test.css?v=2026-12-22r" >
 </head>
 
 <body>
@@ -1481,7 +1481,9 @@
               <input type="file" id="kt-import-file" accept="image/*,application/pdf,.pdf">
               <button type="button" id="kt-import-go" class="kt-primary" disabled>Read drawing</button>
             </div>
-            <label class="kt-import-context"><span class="kt-dim-label">Notes for Claude (optional)</span><textarea id="kt-import-context" rows="3" maxlength="2000" placeholder="e.g. The two tall units are one 60 cm broom cabinet. Wall units over the washer are 67 cm deep."></textarea></label>
+            <label class="kt-import-context"><span class="kt-dim-label">Notes for Claude (optional)</span>
+              <span class="kt-hint">Add what the drawing doesn't show: where the dishwasher, trash/recycling pull-out or other built-ins go; appliance sizes and models if you know them (range, cooktop, oven, fridge, hood, washer/dryer); and anything that should be different from the drawing (sizes, unit types, ceiling height).</span>
+              <textarea id="kt-import-context" rows="4" maxlength="2000" placeholder="e.g. Dishwasher left of the sink, 24&quot;. Trash pull-out right of the sink. 30&quot; range, 36&quot; panel-ready fridge. The two tall units are one 60 cm broom cabinet. Ceiling is 8 ft."></textarea></label>
             <p class="kt-import-status" id="kt-import-status" role="status"></p>
             <div class="kt-import-qs" id="kt-import-qs" style="display: none;">
               <strong>A few choices to make</strong>
