@@ -2038,8 +2038,11 @@
       const common = sets[0].filter(v => sets.every(st => st.includes(v)));
       const tol = (ms.some(p => p.est) ? 4 : 0.5) / 2.54;
       const near = common.filter(v => Math.abs(v - mean) <= tol).sort((a, b) => Math.abs(a - mean) - Math.abs(b - mean))[0];
-      groupW.set(g, near != null ? near : r1(mean));
-      notes.push(`${ms[0].wallName}: ${ms.length} units drawn the same width kept equal at ${cmIn(groupW.get(g) * 2.54)}${near != null ? '' : ' (reduced to size, special work)'}.`);
+      const maxW = Math.min(...sets.map(st => Math.max(...st)));
+      groupW.set(g, near != null ? near : Math.min(r1(mean), maxW));
+      notes.push(mean > maxW + 0.05
+        ? `${ms[0].wallName}: ${ms.length} units drawn the same width, ${cmIn(mean * 2.54)}, more than the largest list size; placed at ${cmIn(maxW * 2.54)} for now.`
+        : `${ms[0].wallName}: ${ms.length} units drawn the same width kept equal at ${cmIn(groupW.get(g) * 2.54)}${near != null ? '' : ' (reduced to size, special work)'}.`);
     });
     const placeOne = p => {
       let d = byId[p.id];
@@ -2269,10 +2272,10 @@
       const inRow = list.map(q => state.items.find(x => x.uid === q.uid)).filter(Boolean).sort((a, b) => a.x - b.x);
       const reducible = inRow.filter(o => canReduce(byId[o.id]) && (which === 'up' ? itemDef(o).bottomIn > 0 : true));
       const base = byId[lastIt.id];
-      const addUnit = width => {
+      const addUnit = (width, at = last.b) => {
         const c = canReduce(base) && (catalog.items.find(x => x.category === base.category && x.kind === base.kind && x.depth === base.depth && x.mount === base.mount && Math.abs(x.heightCm - base.heightCm) < 0.6 && x.prices && Math.abs(x.widthIn - width) < 0.06) || widerItem(base, width));
         if (!c || width < c.widthIn * 0.5) return null;
-        const ni = { uid: uidCounter++, id: c.id, wall: w, x: r1(last.b) };
+        const ni = { uid: uidCounter++, id: c.id, wall: w, x: r1(at) };
         if (c.widthIn > width + 0.05) ni.rw = r1(width);
         if (lastIt.y != null) ni.y = lastIt.y;
         if (!fits(itemDef(ni), ni.x, null)) return null;
@@ -2280,10 +2283,15 @@
         list.push({ a: last.de, pa: ni.x, b: ni.x + itemDef(ni).widthIn, de: last.de, wall: w, uid: ni.uid, wn });
         return ni;
       };
-      const each = reducible.length ? r1((reducible.reduce((t, o) => t + itemDef(o).widthIn, 0) + gap) / (reducible.length + 1)) : 0;
+      const n = reducible.length, total = reducible.reduce((t, o) => t + itemDef(o).widthIn, 0) + gap;
+      const down = v => Math.floor(v * 10 + 1e-6) / 10; // round down so the units never run past the wall
+      const each = n ? down(total / (n + 1)) : 0, half = n ? down(total / (2 * n)) : 0;
+      // Units drawn wider than the largest list size: they were placed at that size and the run came up short.
+      const capped = list.filter(q => { const o = state.items.find(x => x.uid === q.uid); return o && !o.rw && (q.de - q.a) - (q.b - q.pa) > 2 / 2.54 && canReduce(byId[o.id]); });
       const opts = [
+        capped.length && n >= 2 && canReduce(base) && half >= 30 / 2.54 ? { v: 'split', label: `Use ${2 * n} units instead of ${n}, ${cmIn(half * 2.54)} each (each list size reduced to fit, customized)` } : null,
         canReduce(base) ? { v: 'add', label: `Add 1 more unit, custom-sized to the ${cmIn(gap * 2.54)} left` } : null,
-        reducible.length && canReduce(base) ? { v: 'equal', label: `Add 1 more unit and make all ${reducible.length + 1} the same width, ${cmIn(each * 2.54)} each (all customized)` } : null,
+        n && canReduce(base) ? { v: 'equal', label: `Use ${n + 1} units instead of ${n}, all the same width, ${cmIn(each * 2.54)} each (customized)` } : null,
         { v: 'widen', label: 'Use the next list size up for the end unit, reduced to fit (customized)' },
         { v: 'leave', label: 'Leave the space open (I will fill it myself)' },
       ].filter(Boolean);
@@ -2293,31 +2301,45 @@
         below.text = below.text.replace('How should that space be filled?', 'The wall units above have the same space and will follow your choice. How should it be filled?');
       }
       const rowLabel = which === 'up' ? 'wall units' : 'base and tall units';
-      const why = end > drawnEnd + 0.05 ? `there is ${cmIn(gap * 2.54)} of free wall after them, up to ${inch(end)}` : `the drawing has them running to ${inch(end)}, ${cmIn(gap * 2.54)} further`;
-      if (!below) asks.push({ key: k, wall: w, row: which, from: last.b, to: end, text: `${wn}, ${rowLabel}: the cabinets end ${inch(last.b)} from the left, but ${why}. How should that space be filled?`, options: opts, value: choice });
+      const why = capped.length ? `${capped.length === 1 ? 'one unit is' : capped.length + ' units are'} drawn about ${cmIn((capped[0].de - capped[0].a) * 2.54)} wide, more than the largest list size, ${cmIn((capped[0].b - capped[0].pa) * 2.54)}. At that size they end ${cmIn(gap * 2.54)} short of the drawn run, which goes to ${inch(end)}` : end > drawnEnd + 0.05 ? `there is ${cmIn(gap * 2.54)} of free wall after them, up to ${inch(end)}` : `the drawing has them running to ${inch(end)}, ${cmIn(gap * 2.54)} further`;
+      if (!below) asks.push({ key: k, wall: w, row: which, from: last.b, to: end, text: capped.length ? `${wn}, ${rowLabel}: ${why}. How should the run be made up?` : `${wn}, ${rowLabel}: the cabinets end ${inch(last.b)} from the left, but ${why}. How should that space be filled?`, options: opts, value: choice });
+      if (below && choice !== 'leave') {
+        // Follow the bases below: one wall unit over each base unit in the space, same position and width.
+        const snap = state.items.map(o => ({ ...o }));
+        const under = state.items.filter(o => o.wall === w && itemDef(o).bottomIn === 0 && o.x >= last.b - 0.05 && o.x < end - 0.4 && canReduce(byId[o.id])).sort((m, o) => m.x - o.x);
+        const stop = state.items.filter(o => o.wall === w && itemDef(o).bottomIn === 0 && o.x >= last.b - 0.05 && itemDef(o).heightIn > 60).map(o => o.x);
+        const over = under.filter(o => !stop.some(x => x <= o.x + 0.05));
+        const added = [];
+        if (over.length && over.every(o => { const ni = addUnit(itemDef(o).widthIn, o.x); if (ni) added.push(ni); return !!ni; })) {
+          sync(); notes.push(`${wn}: ${added.length} wall unit${added.length > 1 ? 's' : ''} added over the base units so the two rows stay aligned.`); return;
+        }
+        state.items.length = snap.length; snap.forEach((o, i) => { const cur = state.items[i]; Object.keys(cur).forEach(z => delete cur[z]); Object.assign(cur, o); });
+        list.splice(0, list.length, ...list.filter(q => state.items.some(x => x.uid === q.uid)));
+      }
       if (choice === 'add') {
         const ni = addUnit(gap);
         if (ni) { notes.push(`${wn}: ${codeOf(itemDef(ni))} at ${cmIn(itemDef(ni).widthCm)} added after ${codeOf(d)} so the cabinets fill the drawn run.`); return; }
         choice = 'widen';
       }
-      if (choice === 'equal') {
+      if (choice === 'equal' || choice === 'split') {
+        const count = choice === 'split' ? 2 * n : n + 1, size = choice === 'split' ? half : each;
         const snap = state.items.map(o => ({ ...o }));
-        const ni = addUnit(gap);
-        let ok = !!ni;
-        if (ok) {
-          let delta = 0;
-          state.items.filter(o => o.wall === w && inRow.concat(ni).includes(o)).sort((a, b) => a.x - b.x).forEach(o => {
-            o.x = r1(o.x + delta);
-            if (!canReduce(byId[o.id])) return;
-            const old = itemDef(o).widthIn, c = widerItem(byId[o.id], each);
+        // Resize the units already there to the common width (list size reduced to fit), then add the rest at the end of the run.
+        let ok = true, delta = 0, at = 0;
+        inRow.forEach(o => {
+          o.x = r1(o.x + delta);
+          if (reducible.includes(o)) {
+            const old = itemDef(o).widthIn, c = widerItem(byId[o.id], size);
             if (!c) { ok = false; return; }
-            o.id = c.id; if (c.widthIn > each + 0.05) o.rw = each; else delete o.rw;
+            o.id = c.id; if (c.widthIn > size + 0.05) o.rw = size; else delete o.rw;
             delta += itemDef(o).widthIn - old;
-          });
-          ok = ok && state.items.filter(o => o.wall === w).every(o => o.x + itemDef(o).widthIn <= wallLength(w) + 0.05);
-        }
-        if (ok) { sync(); notes.push(`${wn}: 1 unit added and all ${reducible.length + 1} made ${cmIn(each * 2.54)} wide so the cabinets fill the drawn run.`); return; }
-        state.items.length = snap.length; snap.forEach((o, i) => { state.items[i] = o; });
+          }
+          at = Math.max(at, o.x + itemDef(o).widthIn);
+        });
+        for (let i = n; ok && i < count; i++) { const ni = addUnit(size, at); if (!ni) ok = false; else at = ni.x + itemDef(ni).widthIn; }
+        ok = ok && state.items.filter(o => o.wall === w).every(o => o.x + itemDef(o).widthIn <= wallLength(w) + 0.05);
+        if (ok) { sync(); notes.push(`${wn}: the run made up of ${count} units of ${cmIn(size * 2.54)} each (list sizes reduced to fit) so the cabinets fill the drawn run.`); return; }
+        state.items.length = snap.length; snap.forEach((o, i) => { const cur = state.items[i]; Object.keys(cur).forEach(z => delete cur[z]); Object.assign(cur, o); });
         list.splice(0, list.length, ...list.filter(q => state.items.some(x => x.uid === q.uid)));
         choice = 'widen';
       }
