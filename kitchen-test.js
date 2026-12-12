@@ -160,6 +160,11 @@
   }
   function withOverrides(d, w, h, y, dp) {
     const o = Object.create(d);
+    // A cabinet box is never made wider or taller than its list size, only reduced (Elia). Fillers, panels, spaces
+    // and shelves are cut to size.
+    const box = !!d.prices && !isResizable(d) && d.category !== 'filler' && !d.thick && d.materials !== 'shelf';
+    if (box && w != null && +w > d.widthIn + 0.05) w = null;
+    if (box && h != null && +h > d.heightIn + 0.05) h = null;
     if (w != null) { o.widthIn = +w; o.widthCm = r1(w * 2.54); }
     if (h != null) { o.heightIn = +h; o.heightCm = r1(h * 2.54); }
     if (y != null && isLiftable(d)) o.bottomIn = +y;
@@ -1307,7 +1312,7 @@
       <label>Triade brackets <span class="kt-ftin"><input type="number" id="kt-sel-tr" step="1" min="0" max="12" value="${triadeOf(it, d)}"><em>× ${px(catalog.thickShelves.triade)}</em></span></label>
       ${thickNote(it, d)}` : ''}
       ${canReduce(byId[it.id]) && catalog.specialWorks ? `<label>Width <span class="kt-ftin"><input type="number" id="kt-sel-rw" step="0.1" min="${r1(byId[it.id].widthIn / 2)}" max="${r1(byId[it.id].widthIn)}" value="${r1(d.widthIn)}"><em>in</em><small class="kt-cm">${cmOf(d.widthIn)} cm</small></span></label>
-      <p class="kt-hint">${d.reducedFromCm ? `Reduced from the ${cmIn(d.reducedFromCm)} list width to ${cmIn(d.widthCm)}, special work +${px(specialWorks(it, d).parts[0].eur)}.` : `List width ${cmIn(d.widthCm)}. A narrower width is made to order: +${px(catalog.specialWorks.widthReduction)}${/^drawers/.test(d.kind) ? ` + ${px(catalog.specialWorks.drawerReduction)} per drawer` : ''}.`}</p>` : ''}
+      <p class="kt-hint">${d.reducedFromCm ? `Reduced from the ${cmIn(d.reducedFromCm)} list width to ${cmIn(d.widthCm)}, special work +${px(specialWorks(it, d).parts[0].eur)}. Cabinets can only be reduced, never made wider.` : `List width ${cmIn(d.widthCm)}, the most this unit can be. A narrower width is made to order: +${px(catalog.specialWorks.widthReduction)}${/^drawers/.test(d.kind) ? ` + ${px(catalog.specialWorks.drawerReduction)} per drawer` : ''}.`}</p>` : ''}
       ${canHood(d) && catalog.specialWorks ? `<label class="kt-check"><input type="checkbox" id="kt-sel-hood" ${it.hoodPrep ? 'checked' : ''}> Prepared for the client's own hood <span class="kt-muted">+${px(catalog.specialWorks.clientHood)}</span></label>` : ''}
       ${hasHood(d) && d.mount === 'wall' && catalog.lighting ? '<p class="kt-hint">No lighting: this unit has a hood.</p>' : ''}
       ${ledAllowed(d) ? `<div class="kt-led-row"><button type="button" id="kt-sel-led" class="${ledOn(it, d) ? 'kt-led-on' : ''}">${ledOn(it, d) ? '✕ Remove lighting' : '💡 Add lighting'}</button>${ledOn(it, d) ? `<span class="kt-muted">SKY_B LED ${cmIn(ledInfo(d).mm / 10)}: ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)}, power supply added in the summary${ledAuto(it, d) && it.led !== true ? ' (standard on wall units)' : ''}</span>` : `<span class="kt-muted">SKY_B LED strip under this unit, ${px(catalog.lighting ? catalog.lighting.perM || 179 : 179)}/m</span>`}</div>` : ''}
@@ -1896,6 +1901,7 @@
       if (e.target.id === 'kt-sel-rw') {
         const full = byId[it.id], v = parseFloat(e.target.value);
         if (!(v > 0)) { renderSelection(); return; }
+        if (v > full.widthIn + 0.05) toast(`A cabinet can only be reduced, never made wider: the most is its list width, ${cmIn(full.widthCm)}. For more, choose the next size up and reduce it.`);
         const rw = v >= full.widthIn - 0.05 ? undefined : Math.max(r1(full.widthIn / 2), v);
         const old = it.rw; it.rw = rw;
         const d = itemDef(it);
@@ -2053,7 +2059,7 @@
       if (!gw && p.reduce && canReduce(d) && p.drawnW / 2.54 < d.widthIn - 0.05) it.rw = r1(p.drawnW / 2.54);
       if (p.hoodPrep && canHood(d)) it.hoodPrep = true;
       const rows = isPanel(d) || d.category === 'room' ? [] : p.row === 'tall' ? ['floor', 'up'] : p.row === 'base' ? ['floor'] : p.row ? ['up'] : d.bottomIn > 0 ? ['up'] : top(d) > 60 ? ['floor', 'up'] : ['floor'];
-      // Wall units: line them up with the floor units below (same edges as drawn), widening or reducing them to match.
+      // Wall units: line them up with the floor units below (same edges as drawn), using the list size that covers the width, reduced to match (a box is never made wider).
       let mapped = null;
       if (p.aligned && rows.length === 1 && rows[0] === 'up' && d.mount === 'wall' && (rowEnd[p.wall + 'floor'] || []).length && p.drawnW) {
         const L = r1(mapX(p.wall, p.xIn)), R = r1(mapX(p.wall, p.xIn + p.drawnW / 2.54)), target = r1(R - L);
@@ -2222,7 +2228,8 @@
   // A bigger one is a design choice, so the person is asked (Elia) and the recommended answer is applied meanwhile:
   //   add  - one more unit, custom-sized to the space left (the drawn units stay standard)
   //   equal - one more unit, and every unit in the run made the same width (all customised)
-  //   widen - the end unit (or a matching set, equally) widened to fill it (customised)
+  //   widen - the end unit (or a matching set, equally) swapped for the next list size up, reduced to fit (customised);
+  //           a box is never made wider than its list size, only reduced (Elia)
   //   leave - left open, to be filled by hand
   function fillDrawnRuns(rowEnd, notes, which, groups, choices, asks) {
     const run = k => {
@@ -2267,7 +2274,7 @@
       const opts = [
         canReduce(base) ? { v: 'add', label: `Add 1 more unit, custom-sized to the ${cmIn(gap * 2.54)} left` } : null,
         reducible.length && canReduce(base) ? { v: 'equal', label: `Add 1 more unit and make all ${reducible.length + 1} the same width, ${cmIn(each * 2.54)} each (all customised)` } : null,
-        { v: 'widen', label: 'Widen the end unit to fill it (customised)' },
+        { v: 'widen', label: 'Use the next list size up for the end unit, reduced to fit (customised)' },
         { v: 'leave', label: 'Leave the space open (I will fill it myself)' },
       ].filter(Boolean);
       let choice = choices[k] && opts.some(o => o.v === choices[k]) ? choices[k] : opts[0].v;
@@ -2307,8 +2314,8 @@
         if (set.length && widenAll(w, set, gap / set.length, which)) {
           sync();
           notes.push(set.length === 1
-            ? `${wn}: ${before[0]} widened to ${cmIn(itemDef(set[0]).widthCm)} (${codeOf(itemDef(set[0]))}, reduced) so the cabinets fill the drawn run.`
-            : `${wn}: the ${set.length} matching ${before[0]} units each widened to ${cmIn(itemDef(set[0]).widthCm)} so the cabinets fill the drawn run and stay equal.`);
+            ? `${wn}: ${before[0]} replaced by the next list size up, ${codeOf(itemDef(set[0]))}, reduced to ${cmIn(itemDef(set[0]).widthCm)} so the cabinets fill the drawn run.`
+            : `${wn}: the ${set.length} matching ${before[0]} units each replaced by the next list size up, reduced to ${cmIn(itemDef(set[0]).widthCm)}, so the cabinets fill the drawn run and stay equal.`);
           return;
         }
       }
