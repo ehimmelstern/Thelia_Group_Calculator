@@ -160,6 +160,11 @@
   }
   function withOverrides(d, w, h, y, dp) {
     const o = Object.create(d);
+    // A cabinet box is never made wider or taller than its list size, only reduced (Elia). Fillers, panels, spaces
+    // and shelves are cut to size.
+    const box = !!d.prices && !isResizable(d) && d.category !== 'filler' && !d.thick && d.materials !== 'shelf';
+    if (box && w != null && +w > d.widthIn + 0.05) w = null;
+    if (box && h != null && +h > d.heightIn + 0.05) h = null;
     if (w != null) { o.widthIn = +w; o.widthCm = r1(w * 2.54); }
     if (h != null) { o.heightIn = +h; o.heightCm = r1(h * 2.54); }
     if (y != null && isLiftable(d)) o.bottomIn = +y;
@@ -1307,7 +1312,7 @@
       <label>Triade brackets <span class="kt-ftin"><input type="number" id="kt-sel-tr" step="1" min="0" max="12" value="${triadeOf(it, d)}"><em>× ${px(catalog.thickShelves.triade)}</em></span></label>
       ${thickNote(it, d)}` : ''}
       ${canReduce(byId[it.id]) && catalog.specialWorks ? `<label>Width <span class="kt-ftin"><input type="number" id="kt-sel-rw" step="0.1" min="${r1(byId[it.id].widthIn / 2)}" max="${r1(byId[it.id].widthIn)}" value="${r1(d.widthIn)}"><em>in</em><small class="kt-cm">${cmOf(d.widthIn)} cm</small></span></label>
-      <p class="kt-hint">${d.reducedFromCm ? `Reduced from the ${cmIn(d.reducedFromCm)} list width to ${cmIn(d.widthCm)}, special work +${px(specialWorks(it, d).parts[0].eur)}.` : `List width ${cmIn(d.widthCm)}. A narrower width is made to order: +${px(catalog.specialWorks.widthReduction)}${/^drawers/.test(d.kind) ? ` + ${px(catalog.specialWorks.drawerReduction)} per drawer` : ''}.`}</p>` : ''}
+      <p class="kt-hint">${d.reducedFromCm ? `Reduced from the ${cmIn(d.reducedFromCm)} list width to ${cmIn(d.widthCm)}, special work +${px(specialWorks(it, d).parts[0].eur)}. Cabinets can only be reduced, never made wider.` : `List width ${cmIn(d.widthCm)}, the most this unit can be. A narrower width is made to order: +${px(catalog.specialWorks.widthReduction)}${/^drawers/.test(d.kind) ? ` + ${px(catalog.specialWorks.drawerReduction)} per drawer` : ''}.`}</p>` : ''}
       ${canHood(d) && catalog.specialWorks ? `<label class="kt-check"><input type="checkbox" id="kt-sel-hood" ${it.hoodPrep ? 'checked' : ''}> Prepared for the client's own hood <span class="kt-muted">+${px(catalog.specialWorks.clientHood)}</span></label>` : ''}
       ${hasHood(d) && d.mount === 'wall' && catalog.lighting ? '<p class="kt-hint">No lighting: this unit has a hood.</p>' : ''}
       ${ledAllowed(d) ? `<div class="kt-led-row"><button type="button" id="kt-sel-led" class="${ledOn(it, d) ? 'kt-led-on' : ''}">${ledOn(it, d) ? '✕ Remove lighting' : '💡 Add lighting'}</button>${ledOn(it, d) ? `<span class="kt-muted">SKY_B LED ${cmIn(ledInfo(d).mm / 10)}: ${money(ledInfo(d).eur * multipliers().cab * discountFactor(), multipliers().sym)}, power supply added in the summary${ledAuto(it, d) && it.led !== true ? ' (standard on wall units)' : ''}</span>` : `<span class="kt-muted">SKY_B LED strip under this unit, ${px(catalog.lighting ? catalog.lighting.perM || 179 : 179)}/m</span>`}</div>` : ''}
@@ -1896,6 +1901,7 @@
       if (e.target.id === 'kt-sel-rw') {
         const full = byId[it.id], v = parseFloat(e.target.value);
         if (!(v > 0)) { renderSelection(); return; }
+        if (v > full.widthIn + 0.05) toast(`A cabinet can only be reduced, never made wider: the most is its list width, ${cmIn(full.widthCm)}. For more, choose the next size up and reduce it.`);
         const rw = v >= full.widthIn - 0.05 ? undefined : Math.max(r1(full.widthIn / 2), v);
         const old = it.rw; it.rw = rw;
         const d = itemDef(it);
@@ -2053,7 +2059,7 @@
       if (!gw && p.reduce && canReduce(d) && p.drawnW / 2.54 < d.widthIn - 0.05) it.rw = r1(p.drawnW / 2.54);
       if (p.hoodPrep && canHood(d)) it.hoodPrep = true;
       const rows = isPanel(d) || d.category === 'room' ? [] : p.row === 'tall' ? ['floor', 'up'] : p.row === 'base' ? ['floor'] : p.row ? ['up'] : d.bottomIn > 0 ? ['up'] : top(d) > 60 ? ['floor', 'up'] : ['floor'];
-      // Wall units: line them up with the floor units below (same edges as drawn), widening or reducing them to match.
+      // Wall units: line them up with the floor units below (same edges as drawn), using the list size that covers the width, reduced to match (a box is never made wider).
       let mapped = null;
       if (p.aligned && rows.length === 1 && rows[0] === 'up' && d.mount === 'wall' && (rowEnd[p.wall + 'floor'] || []).length && p.drawnW) {
         const L = r1(mapX(p.wall, p.xIn)), R = r1(mapX(p.wall, p.xIn + p.drawnW / 2.54)), target = r1(R - L);
@@ -2221,8 +2227,9 @@
   // The cabinets must fill the whole run the drawing gives. A shortfall of up to 15 cm gets a filler after the end unit.
   // A bigger one is a design choice, so the person is asked (Elia) and the recommended answer is applied meanwhile:
   //   add  - one more unit, custom-sized to the space left (the drawn units stay standard)
-  //   equal - one more unit, and every unit in the run made the same width (all customised)
-  //   widen - the end unit (or a matching set, equally) widened to fill it (customised)
+  //   equal - one more unit, and every unit in the run made the same width (all customized)
+  //   widen - the end unit (or a matching set, equally) swapped for the next list size up, reduced to fit (customized);
+  //           a box is never made wider than its list size, only reduced (Elia)
   //   leave - left open, to be filled by hand
   function fillDrawnRuns(rowEnd, notes, which, groups, choices, asks) {
     const run = k => {
@@ -2233,9 +2240,20 @@
       const lastIt = state.items.find(x => x.uid === last.uid);
       if (!lastIt) return;
       const d = itemDef(lastIt);
+      // The wall-unit row ending on a tall unit is the floor row's question, not a second one.
+      if (which === 'up' && d.bottomIn === 0) return;
       // Up to 60 cm of free wall after the drawn run (nothing drawn there): the room allows more, so offer to fill it.
       const next = Math.min(wallLength(w), ...blockers(w, d, lastIt.uid).filter(z => z.a >= last.b - 0.05).map(z => z.a));
-      if (w !== 'island' && next - end > 15 / 2.54 && next - end <= 60 / 2.54) end = next; // smaller gaps at the wall get the automatic filler
+      const drawnEnd = end;
+      // (floor row only: free wall after the wall units is usually meant to be open, e.g. a window or a hood)
+      if (which === 'floor' && w !== 'island' && next - end > 15 / 2.54 && next - end <= 60 / 2.54) end = next; // smaller gaps at the wall get the automatic filler
+      // The wall units over the same space follow the answer for the bases below, so the two rows stay aligned (one question per wall):
+      // they run to where the bases now end.
+      const below = which === 'up' && w !== 'island' && drawnEnd - last.b > 15 / 2.54 + 0.05 && asks.find(a => a.wall === w && a.row === 'floor' && a.to > last.b + 0.4);
+      if (below) {
+        const floorEnd = Math.max(...(rowEnd[w + 'floor'] || []).map(q => q.b), 0);
+        if (below.value !== 'leave' && floorEnd > last.b + 0.4) end = Math.min(next, floorEnd);
+      }
       const gap = r1(end - last.b);
       if (gap < 0.4) return;
       const fits = (dd, x, uid) => { const pos = placeOnWall(w, dd, x, uid, false); return !!pos && pos.fits && Math.abs(pos.x - x) < 0.1; };
@@ -2263,15 +2281,20 @@
         return ni;
       };
       const each = reducible.length ? r1((reducible.reduce((t, o) => t + itemDef(o).widthIn, 0) + gap) / (reducible.length + 1)) : 0;
-      const rowName = which === 'up' ? 'wall-unit' : 'cabinet';
       const opts = [
         canReduce(base) ? { v: 'add', label: `Add 1 more unit, custom-sized to the ${cmIn(gap * 2.54)} left` } : null,
-        reducible.length && canReduce(base) ? { v: 'equal', label: `Add 1 more unit and make all ${reducible.length + 1} the same width, ${cmIn(each * 2.54)} each (all customised)` } : null,
-        { v: 'widen', label: 'Widen the end unit to fill it (customised)' },
+        reducible.length && canReduce(base) ? { v: 'equal', label: `Add 1 more unit and make all ${reducible.length + 1} the same width, ${cmIn(each * 2.54)} each (all customized)` } : null,
+        { v: 'widen', label: 'Use the next list size up for the end unit, reduced to fit (customized)' },
         { v: 'leave', label: 'Leave the space open (I will fill it myself)' },
       ].filter(Boolean);
       let choice = choices[k] && opts.some(o => o.v === choices[k]) ? choices[k] : opts[0].v;
-      asks.push({ key: k, text: `${wn}: the drawn ${rowName} run is ${cmIn(gap * 2.54)} longer than the units drawn in it. How should it be filled?`, options: opts, value: choice });
+      if (below) {
+        choice = below.value === 'leave' ? 'leave' : 'add';
+        below.text = below.text.replace('How should that space be filled?', 'The wall units above have the same space and will follow your choice. How should it be filled?');
+      }
+      const rowLabel = which === 'up' ? 'wall units' : 'base and tall units';
+      const why = end > drawnEnd + 0.05 ? `there is ${cmIn(gap * 2.54)} of free wall after them, up to ${inch(end)}` : `the drawing has them running to ${inch(end)}, ${cmIn(gap * 2.54)} further`;
+      if (!below) asks.push({ key: k, wall: w, row: which, from: last.b, to: end, text: `${wn}, ${rowLabel}: the cabinets end ${inch(last.b)} from the left, but ${why}. How should that space be filled?`, options: opts, value: choice });
       if (choice === 'add') {
         const ni = addUnit(gap);
         if (ni) { notes.push(`${wn}: ${codeOf(itemDef(ni))} at ${cmIn(itemDef(ni).widthCm)} added after ${codeOf(d)} so the cabinets fill the drawn run.`); return; }
@@ -2307,8 +2330,8 @@
         if (set.length && widenAll(w, set, gap / set.length, which)) {
           sync();
           notes.push(set.length === 1
-            ? `${wn}: ${before[0]} widened to ${cmIn(itemDef(set[0]).widthCm)} (${codeOf(itemDef(set[0]))}, reduced) so the cabinets fill the drawn run.`
-            : `${wn}: the ${set.length} matching ${before[0]} units each widened to ${cmIn(itemDef(set[0]).widthCm)} so the cabinets fill the drawn run and stay equal.`);
+            ? `${wn}: ${before[0]} replaced by the next list size up, ${codeOf(itemDef(set[0]))}, reduced to ${cmIn(itemDef(set[0]).widthCm)} so the cabinets fill the drawn run.`
+            : `${wn}: the ${set.length} matching ${before[0]} units each replaced by the next list size up, reduced to ${cmIn(itemDef(set[0]).widthCm)}, so the cabinets fill the drawn run and stay equal.`);
           return;
         }
       }
@@ -2346,7 +2369,7 @@
   }
   let lastPlan = null, importChoices = {};
   // Claude's questions about the drawing: the person answers and the drawing is read again with the answers.
-  // The planner's own choices (how to fill a run) are answered on the spot; Claude's questions are typed answers.
+  // The planner's own choices (how to fill a run) are answered on the spot; Claude's questions are multiple choice and need a new reading.
   let importFile = null, importHistory = [], importQs = [];
   function showQuestions(qs, asks) {
     const box = $('kt-import-qs'); if (!box) return;
@@ -2354,7 +2377,7 @@
     box.style.display = importQs.length || asks.length ? '' : 'none';
     $('kt-import-choices').innerHTML = asks.map(a => `<li><span>${esc(a.text)}</span>${a.options.map((o, i) => `<label class="kt-check"><input type="radio" name="kt-ch-${esc(a.key)}" data-choice="${esc(a.key)}" value="${esc(o.v)}"${o.v === a.value ? ' checked' : ''}> ${esc(o.label)}${i === 0 ? ' <em>(recommended)</em>' : ''}</label>`).join('')}</li>`).join('');
     $('kt-import-qlist').start = asks.length + 1;
-    $('kt-import-qlist').innerHTML = importQs.map((q, i) => `<li><span>${esc(q)}</span><input type="text" data-q="${i}" maxlength="400" placeholder="Your answer"></li>`).join('');
+    $('kt-import-qlist').innerHTML = importQs.map((q, i) => `<li><span>${esc(q.question)}</span>${q.options.map((o, j) => `<label class="kt-check"><input type="radio" name="kt-q-${i}" data-q="${i}" value="${esc(o)}"${j === 0 ? ' checked' : ''}> ${esc(o)}${j === 0 ? ' <em>(used in this plan)</em>' : ''}</label>`).join('')}</li>`).join('');
     $('kt-import-answer').style.display = importQs.length && importFile ? '' : 'none';
   }
   // Re-plan from the same reading with the person's choices (no new request to Claude).
@@ -2397,7 +2420,7 @@
         importFile = f; importHistory = [];
         const layout = await KTElevation.callClaude(f, importCfg(), ($('kt-import-context') || {}).value || '');
         const plan = runImport(layout);
-        setStatus(plan.questions.length ? 'Done. Claude has a few questions below: answer them to redo the plan, or adjust it yourself.' : 'Done. Check the plan below and adjust anything that is off.');
+        setStatus(plan.questions.length ? 'Done. Claude has a few questions below: pick the answers to redo the plan, or adjust it yourself.' : 'Done. Check the plan below and adjust anything that is off.');
       } catch (e) { setStatus(e.message || String(e), false, true); }
       go.disabled = false;
     });
@@ -2406,8 +2429,7 @@
     const ans = $('kt-import-answer');
     if (ans) ans.addEventListener('click', async () => {
       if (!importFile || !importQs.length) return;
-      const answers = importQs.map((q, i) => ({ q, a: (root.querySelector(`#kt-import-qlist [data-q="${i}"]`) || {}).value || '' }));
-      if (!answers.some(x => x.a.trim())) { setStatus('Type at least one answer first.', false, true); return; }
+      const answers = importQs.map((q, i) => ({ q: q.question, a: (root.querySelector(`#kt-import-qlist [data-q="${i}"]:checked`) || {}).value || q.options[0] }));
       importHistory = importHistory.concat(answers);
       ans.disabled = go.disabled = true;
       setStatus('Redoing the plan with your answers. This usually takes 30 to 90 seconds…', true);

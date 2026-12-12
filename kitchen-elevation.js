@@ -56,7 +56,7 @@
       }),
     },
     notes: { type: 'string' },
-    questions: { type: 'array', items: { type: 'string' } },
+    questions: { type: 'array', items: obj({ question: { type: 'string' }, options: { type: 'array', items: { type: 'string' } } }) },
   });
 
   const SYSTEM = [
@@ -100,7 +100,8 @@
     '- In a corner, list the corner cabinet only on the wall where its door faces; on the other wall leave that part out.',
     '- If the drawing is not a kitchen elevation, return no walls and say why in notes.',
     '- notes: one or two short sentences on anything unclear or estimated.',
-    '- questions: if a design decision is unclear and would change the layout (for example the ceiling height is not given, the cabinets do not fill the width and it is unclear whether to add a unit or a filler, or a unit type is ambiguous), ask up to 3 short, specific questions for the person. Still return your best layout. Leave the list empty when nothing needs asking, and do not ask again what earlier answers already settled.',
+    '- questions: if a design decision is unclear and would change the layout (for example the ceiling height is not given, or a unit type is ambiguous), ask up to 3 short, specific multiple-choice questions. Each has a question and 2 to 4 options: short, distinct answers the person can pick, with the one you used in your layout first. Never ask an open question. Still return your best layout. Leave the list empty when nothing needs asking, and do not ask again what earlier answers already settled.',
+    '- Do not ask whether to add fillers or panels for the height when cabinets reach it on their own (the planner closes any space above cabinets drawn to the ceiling automatically). Ask about height only when a real gap remains that the drawing does not explain. Do not ask how to fill the width either: the planner asks that itself.',
     '- Cabinets must fit the room: with the 10 cm plinth, tall units are never taller than the ceiling, and the cabinets plus fillers fill the whole width that is drawn with cabinets.',
     '',
     'NOTES FROM THE PERSON UPLOADING:',
@@ -422,7 +423,7 @@
     const ceilIn = layout.ceilingHeight ? toIn(layout.ceilingHeight) : null;
     const toCeiling = {};
     if (ceilIn) for (const [w, wallId] of map) toCeiling[wallId] = (w.items || []).some(el => el.type !== 'window' && el.type !== 'door' && topOf(el) >= ceilIn - 1);
-    return { layout: lay, room, island, place, notes, names, ceilIn, toCeiling, questions: Array.isArray(layout.questions) ? layout.questions.filter(q => typeof q === 'string' && q.trim()) : [] };
+    return { layout: lay, room, island, place, notes, names, ceilIn, toCeiling, questions: Array.isArray(layout.questions) ? layout.questions.map(q => (typeof q === 'string' ? { question: q, options: [] } : q)).filter(q => q && q.question && Array.isArray(q.options) && q.options.filter(o => typeof o === 'string' && o.trim()).length >= 2).map(q => ({ question: q.question, options: q.options.filter(o => typeof o === 'string' && o.trim()).slice(0, 4) })) : [] };
   }
 
   global.KTElevation = { MODEL, SCHEMA, SYSTEM, TYPES, requestBody, callClaude, buildPlan, pickItem, assignWalls };
