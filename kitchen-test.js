@@ -2240,9 +2240,13 @@
       const lastIt = state.items.find(x => x.uid === last.uid);
       if (!lastIt) return;
       const d = itemDef(lastIt);
+      // The wall-unit row ending on a tall unit is the floor row's question, not a second one.
+      if (which === 'up' && d.bottomIn === 0) return;
       // Up to 60 cm of free wall after the drawn run (nothing drawn there): the room allows more, so offer to fill it.
       const next = Math.min(wallLength(w), ...blockers(w, d, lastIt.uid).filter(z => z.a >= last.b - 0.05).map(z => z.a));
-      if (w !== 'island' && next - end > 15 / 2.54 && next - end <= 60 / 2.54) end = next; // smaller gaps at the wall get the automatic filler
+      const drawnEnd = end;
+      // (floor row only: free wall after the wall units is usually meant to be open, e.g. a window or a hood)
+      if (which === 'floor' && w !== 'island' && next - end > 15 / 2.54 && next - end <= 60 / 2.54) end = next; // smaller gaps at the wall get the automatic filler
       const gap = r1(end - last.b);
       if (gap < 0.4) return;
       const fits = (dd, x, uid) => { const pos = placeOnWall(w, dd, x, uid, false); return !!pos && pos.fits && Math.abs(pos.x - x) < 0.1; };
@@ -2270,7 +2274,6 @@
         return ni;
       };
       const each = reducible.length ? r1((reducible.reduce((t, o) => t + itemDef(o).widthIn, 0) + gap) / (reducible.length + 1)) : 0;
-      const rowName = which === 'up' ? 'wall-unit' : 'cabinet';
       const opts = [
         canReduce(base) ? { v: 'add', label: `Add 1 more unit, custom-sized to the ${cmIn(gap * 2.54)} left` } : null,
         reducible.length && canReduce(base) ? { v: 'equal', label: `Add 1 more unit and make all ${reducible.length + 1} the same width, ${cmIn(each * 2.54)} each (all customised)` } : null,
@@ -2278,7 +2281,9 @@
         { v: 'leave', label: 'Leave the space open (I will fill it myself)' },
       ].filter(Boolean);
       let choice = choices[k] && opts.some(o => o.v === choices[k]) ? choices[k] : opts[0].v;
-      asks.push({ key: k, text: `${wn}: the drawn ${rowName} run is ${cmIn(gap * 2.54)} longer than the units drawn in it. How should it be filled?`, options: opts, value: choice });
+      const rowLabel = which === 'up' ? 'wall units' : 'base and tall units';
+      const why = end > drawnEnd + 0.05 ? `there is ${cmIn(gap * 2.54)} of free wall after them, up to ${inch(end)}` : `the drawing has them running to ${inch(end)}, ${cmIn(gap * 2.54)} further`;
+      asks.push({ key: k, text: `${wn}, ${rowLabel}: the cabinets end ${inch(last.b)} from the left, but ${why}. How should that space be filled?`, options: opts, value: choice });
       if (choice === 'add') {
         const ni = addUnit(gap);
         if (ni) { notes.push(`${wn}: ${codeOf(itemDef(ni))} at ${cmIn(itemDef(ni).widthCm)} added after ${codeOf(d)} so the cabinets fill the drawn run.`); return; }
