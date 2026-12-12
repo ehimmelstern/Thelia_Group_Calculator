@@ -21,6 +21,7 @@
 
   const $ = id => document.getElementById(id);
   const STORAGE_KEY = 'thelia-kitchen-test-plan-v2';
+  const CLEAR_KEY = 'thelia-kitchen-test-before-clear', REOPEN_KEY = 'thelia-kitchen-test-reopen';
   const SNAP_IN = 6;            // snap when an edge is within this many inches
   const CORNER_STRIP_IN = 23.6; // depth of the band along a wall used to detect corner overlaps (standard base depth)
   const ISLAND_DEPTH_IN = 36;   // footprint depth of the island on the floor plan
@@ -1569,7 +1570,14 @@
     renderAll();
   }
   function undo() {
-    if (!history.length) { toast('Nothing to undo.'); return; }
+    if (!history.length) {
+      let before = null; try { before = sessionStorage.getItem(CLEAR_KEY); } catch (e) { /* blocked */ }
+      if (before) {
+        try { localStorage.setItem(STORAGE_KEY, before); sessionStorage.removeItem(CLEAR_KEY); sessionStorage.setItem(REOPEN_KEY, 'restored'); } catch (e) { /* blocked */ }
+        location.reload(); return;
+      }
+      toast('Nothing to undo.'); return;
+    }
     state.items = JSON.parse(history.pop());
     if (!state.items.some(i => i.uid === state.selected)) state.selected = null;
     renderAll();
@@ -1768,10 +1776,15 @@
     const snap = $('kt-snap'); snap.checked = state.snap;
     snap.addEventListener('change', () => { state.snap = snap.checked; save(); });
     $('kt-undo').addEventListener('click', undo);
+    // Clear plan resets the whole page: room, finish and every other input, the drawing, notes and questions.
+    // The plan before it is kept for this browser tab so Undo can bring it back. Connection settings stay.
     $('kt-clear').addEventListener('click', () => {
-      if (!state.items.length) return;
-      pushHistory(); state.items = []; state.selected = null; renderAll();
-      toast('Plan cleared. Use Undo to bring it back.');
+      try {
+        sessionStorage.setItem(CLEAR_KEY, JSON.stringify(Object.assign({}, state, { selected: null })));
+        sessionStorage.setItem(REOPEN_KEY, 'cleared');
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) { /* storage blocked: the reload still resets the page */ }
+      location.reload();
     });
 
     ['kt-width:widthFilter', 'kt-height:heightFilter'].forEach(pair => {
@@ -2521,6 +2534,18 @@
   initControls();
   initFloatingSelection();
   initImport();
+  // After Clear plan (or undoing it) the page reloads: open this tab again, with empty drawing inputs.
+  let reopen = null; try { reopen = sessionStorage.getItem(REOPEN_KEY); sessionStorage.removeItem(REOPEN_KEY); } catch (e) { /* blocked */ }
+  if (reopen) {
+    ['kt-import-file', 'kt-import-context', 'kt-import-json'].forEach(id => { const el = $(id); if (el) el.value = ''; });
+    window.addEventListener('load', () => {
+      ['kt-import-file', 'kt-import-context', 'kt-import-json'].forEach(id => { const el = $(id); if (el) el.value = ''; });
+      const go = $('kt-import-go'); if (go) go.disabled = true;
+      const btn = document.querySelector('.nav-button[onclick*="kitchen-test"]'); if (btn) btn.click();
+      window.scrollTo(0, 0);
+      toast(reopen === 'cleared' ? 'Plan cleared and the page reset. Use Undo to bring the plan back.' : 'Plan brought back.');
+    });
+  }
   if (typeof PriceData !== 'undefined') {
     // Opening the tab calls PriceData.load('kitchen-test'); this applier receives the catalog.
     PriceData.register('kitchen-test', d => { catalog = d; onData(); });
