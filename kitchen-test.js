@@ -2562,7 +2562,10 @@
     $('kt-import-choices').innerHTML = asks.map(a => `<li><span>${esc(a.text)}</span>${a.options.map((o, i) => `<label class="kt-check"><input type="radio" name="kt-ch-${esc(a.key)}" data-choice="${esc(a.key)}" value="${esc(o.v)}"${o.v === a.value ? ' checked' : ''}> ${esc(o.label)}${i === 0 ? ' <em>(recommended)</em>' : ''}</label>`).join('')}</li>`).join('');
     $('kt-import-qlist').start = asks.length + 1;
     $('kt-import-qlist').innerHTML = importQs.map((q, i) => `<li><span>${esc(q.question)}</span>${q.options.map((o, j) => `<label class="kt-check"><input type="radio" name="kt-q-${i}" data-q="${i}" value="${esc(o)}"${j === 0 ? ' checked' : ''}> ${esc(o)}${j === 0 ? ' <em>(used in this plan)</em>' : ''}</label>`).join('')}</li>`).join('');
-    $('kt-import-answer').style.display = importQs.length && importFile ? '' : 'none';
+    // Claude's questions need a new reading; the planner's own choices are already applied, so the button just confirms them.
+    const ab = $('kt-import-answer');
+    ab.style.display = (importQs.length && importFile) || asks.length ? '' : 'none';
+    ab.textContent = importQs.length && importFile ? 'Redo the plan with these answers' : 'Done, use these choices';
   }
   // Re-plan from the same reading with the person's choices (no new request to Claude).
   function reapplyChoices() {
@@ -2574,11 +2577,14 @@
   }
   // Elia: once a drawing has been read, fold the section away (the plan is what matters now). The header says what
   // was built and whether there are choices to review; clicking it opens the section again.
-  function collapseImport(src) {
+  let importSrc = 'the drawing';
+  const pendingChoices = () => (lastPlan && lastPlan.asks ? lastPlan.asks.length : 0) + (importQs ? importQs.length : 0);
+  // Elia: fold only once there is nothing left to answer (force = the person just answered).
+  function collapseImport(src, force) {
     const box = $('kt-import'); if (!box) return;
+    if (!force && pendingChoices()) return;
     const n = state.items.filter(it => activeWalls().includes(it.wall)).length;
-    const choices = (lastPlan && lastPlan.asks ? lastPlan.asks.length : 0) + (importQs ? importQs.length : 0);
-    $('kt-import-sum').innerHTML = `Plan built from ${esc(src)}: ${n} item${n === 1 ? '' : 's'}.${choices ? ` <b>${choices} choice${choices === 1 ? '' : 's'} to review.</b>` : ''} <u>Open</u>`;
+    $('kt-import-sum').innerHTML = `Plan built from ${esc(src)}: ${n} item${n === 1 ? '' : 's'}. <u>Open</u>`;
     box.open = false;
   }
   function initImport() {
@@ -2614,7 +2620,7 @@
         const layout = await KTElevation.callClaude(f, importCfg(), ($('kt-import-context') || {}).value || '');
         const plan = runImport(layout);
         setStatus(plan.questions.length ? 'Done. Claude has a few questions below: pick the answers to redo the plan, or adjust it yourself.' : 'Done. Check the plan below and adjust anything that is off.');
-        collapseImport(f.name);
+        importSrc = f.name; collapseImport(f.name);
       } catch (e) { setStatus(e.message || String(e), false, true); }
       go.disabled = false;
     });
@@ -2622,7 +2628,11 @@
     if (chs) chs.addEventListener('change', e => { if (e.target.matches('input[data-choice]')) reapplyChoices(); });
     const ans = $('kt-import-answer');
     if (ans) ans.addEventListener('click', async () => {
-      if (!importFile || !importQs.length) return;
+      if (!importQs.length || !importFile) {  // only the planner's choices: they are applied already
+        root.querySelectorAll('#kt-import-choices input[data-choice]:checked').forEach(r => { importChoices[r.dataset.choice] = r.value; });
+        setStatus('Choices applied. Check the plan below.');
+        collapseImport(importSrc, true); return;
+      }
       const answers = importQs.map((q, i) => ({ q: q.question, a: (root.querySelector(`#kt-import-qlist [data-q="${i}"]:checked`) || {}).value || q.options[0] }));
       importHistory = importHistory.concat(answers);
       ans.disabled = go.disabled = true;
@@ -2631,12 +2641,12 @@
         const layout = await KTElevation.callClaude(importFile, importCfg(), ($('kt-import-context') || {}).value || '', importHistory);
         const plan = runImport(layout, true);
         setStatus(plan.questions.length ? 'Redone with your answers. Claude has more questions below.' : 'Redone with your answers. Check the plan below.');
-        collapseImport(importFile.name);
+        collapseImport(importFile.name, !importQs.length);
       } catch (e) { setStatus(e.message || String(e), false, true); }
       ans.disabled = go.disabled = false;
     });
     $('kt-import-json-go').addEventListener('click', () => {
-      try { runImport(JSON.parse($('kt-import-json').value)); setStatus('Built from the pasted layout.'); collapseImport('the pasted layout'); }
+      try { runImport(JSON.parse($('kt-import-json').value)); setStatus('Built from the pasted layout.'); importSrc = 'the pasted layout'; collapseImport(importSrc); }
       catch (e) { setStatus(e instanceof SyntaxError ? 'That text is not valid JSON.' : (e.message || String(e)), false, true); }
     });
     $('kt-import-undo').addEventListener('click', () => {
