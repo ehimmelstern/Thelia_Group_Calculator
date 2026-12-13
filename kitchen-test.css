@@ -349,3 +349,20 @@ body.kt-dragging, body.kt-dragging * { cursor: grabbing !important; user-select:
 .kt-import-choices .kt-check, #kt-import-qlist .kt-check { display: flex; gap: 6px; align-items: flex-start; margin: 4px 0 0 2px; font-size: 0.85rem; text-align: left; }
 .kt-import-choices .kt-check input, #kt-import-qlist .kt-check input { width: auto; flex: none; margin: 3px 0 0; }
 .kt-import-choices em, #kt-import-qlist em { color: #8a6d2a; font-style: normal; font-size: 0.8rem; }
+
+/* Room (right column, above the selected box) and "Start from a drawing": collapsible panels */
+.kt-room > summary, .kt-import > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.kt-room > summary::-webkit-details-marker, .kt-import > summary::-webkit-details-marker { display: none; }
+.kt-room > summary h3, .kt-import > summary h3 { margin: 0; }
+.kt-room > summary h3::before, .kt-import > summary h3::before { content: '▸'; display: inline-block; width: 1em; color: #9a7413; transition: transform 0.15s; }
+.kt-room[open] > summary h3::before, .kt-import[open] > summary h3::before { transform: rotate(90deg); }
+.kt-room[open] > summary, .kt-import[open] > summary { margin-bottom: 8px; }
+.kt-room-sum, .kt-import-sum { font-size: 0.82rem; color: #7d7065; }
+.kt-room[open] .kt-room-sum { display: none; }
+.kt-import[open] .kt-import-sum { display: none; }
+.kt-import-sum b { color: #9a7413; }
+.kt-import-sum u { color: #9a7413; font-weight: 600; }
+.kt-right .kt-room .kt-dims { grid-template-columns: 1fr; }
+.kt-right .kt-room .kt-layouts { grid-template-columns: repeat(4, 1fr); }
+.kt-right .kt-room .kt-layout-btn span { font-size: 0.66rem; }
+#kitchen-test-calculator #kt-counter-edge { max-width: 560px; }
