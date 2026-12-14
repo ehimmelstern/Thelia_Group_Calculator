@@ -1404,22 +1404,6 @@
       <!-- CENTER: room + finish settings, then the plan -->
       <div class="kt-main">
         <div class="kt-settings">
-          <div class="kt-panel">
-            <h3>Room</h3>
-            <div class="kt-dims">
-              <div class="kt-dim"><span class="kt-dim-label">Width (back wall)</span>
-                <span class="kt-ftin"><input type="number" id="kt-room-w-ft" min="4" max="60" step="1"><em>ft</em><input type="number" id="kt-room-w-in" min="0" max="11.9" step="0.5"><em>in</em></span><small class="kt-cm" data-cm-of="room-w"></small></div>
-              <div class="kt-dim"><span class="kt-dim-label">Depth (side walls)</span>
-                <span class="kt-ftin"><input type="number" id="kt-room-d-ft" min="4" max="60" step="1"><em>ft</em><input type="number" id="kt-room-d-in" min="0" max="11.9" step="0.5"><em>in</em></span><small class="kt-cm" data-cm-of="room-d"></small></div>
-              <div class="kt-dim"><span class="kt-dim-label">Ceiling height</span>
-                <span class="kt-ftin"><input type="number" id="kt-room-h-ft" min="7" max="14" step="1"><em>ft</em><input type="number" id="kt-room-h-in" min="0" max="11.9" step="0.5"><em>in</em></span><small class="kt-cm" data-cm-of="room-h"></small></div>
-            </div>
-            <span class="kt-dim-label">Wall layout</span>
-            <div class="kt-layouts" id="kt-layouts"></div>
-            <label class="kt-check"><input type="checkbox" id="kt-island-on"> Add an island</label>
-            <div class="kt-dim" id="kt-island-len-row"><span class="kt-dim-label">Island length</span>
-              <span class="kt-ftin"><input type="number" id="kt-island-ft" min="2" max="30" step="1"><em>ft</em><input type="number" id="kt-island-in" min="0" max="11.9" step="0.5"><em>in</em></span><small class="kt-cm" data-cm-of="island"></small></div>
-          </div>
           <div class="kt-panel kt-finish-panel">
             <h3>Finish</h3>
             <label for="kt-level" class="kt-dim-label">Door color / material</label>
@@ -1448,34 +1432,22 @@
               <span class="kt-hint">Plinth height: 10 cm (3.9"). Length is worked out from every base, tall and on-feet unit on the plan.</span>
             </div>
             <h4 class="kt-sub">Countertop &amp; backsplash</h4>
-            <label for="kt-counter" class="kt-dim-label">Countertop</label>
-            <select id="kt-counter">
-              <option value="none">Not included</option>
-              <option value="fenix">Fenix</option>
-              <option value="glass">Glass Matte</option>
-              <option value="granite">Granite</option>
-              <option value="quartz">Quartz</option>
-              <option value="laminate">Laminate</option>
-              <option value="porcelain">Porcelain</option>
-              <option value="stainless">Stainless Steel</option>
-            </select>
-            <label for="kt-splash" class="kt-dim-label">Backsplash</label>
-            <div class="kt-inline">
-              <select id="kt-splash">
-                <option value="none">Not included</option>
-                <option value="fenix">Fenix</option>
-                <option value="glass">Glass Matte</option>
-                <option value="granite">Granite</option>
-                <option value="quartz">Quartz</option>
-                <option value="laminate">Laminate</option>
-                <option value="porcelain">Porcelain</option>
-                <option value="stainless">Stainless Steel</option>
-              </select>
+            <label for="kt-counter" class="kt-dim-label">Countertop color / material</label>
+            <select id="kt-counter" data-ph="Search: calacatta, fenix, dekton, marble, 5720"><option value="none">Not included</option></select>
+            <p class="kt-hint" id="kt-counter-info"></p>
+            <div id="kt-counter-edge-row" style="display:none">
+              <label for="kt-counter-edge" class="kt-dim-label">Edge &amp; thickness</label>
+              <select id="kt-counter-edge"></select>
+            </div>
+            <label for="kt-splash" class="kt-dim-label">Backsplash color / material</label>
+            <select id="kt-splash" data-ph="Search: glass, marble, fenix, laminate"><option value="none">Not included</option></select>
+            <div class="kt-inline" id="kt-splash-h-row"><span class="kt-dim-label" style="margin:6px 0">Height</span>
               <span class="kt-ftin"><input type="number" id="kt-splash-h" min="0" max="60" step="1"><em>in high</em><small class="kt-cm" data-cm-of="splash"></small></span>
             </div>
+            <p class="kt-hint" id="kt-splash-info"></p>
           </div>
-          <div class="kt-panel kt-import" id="kt-import">
-            <h3>Start from a drawing <span class="kt-beta">beta</span></h3>
+          <details class="kt-panel kt-import" id="kt-import" open>
+            <summary><h3>Start from a drawing <span class="kt-beta">beta</span></h3><span class="kt-import-sum" id="kt-import-sum"></span></summary>
             <p class="kt-hint">Upload a kitchen elevation (photo, image or PDF). Claude reads the walls, sizes and cabinets and draws a matching plan below, using the closest cabinets from the price list. You can then adjust it. This replaces the current plan (you can undo it).</p>
             <div class="kt-import-row">
               <input type="file" id="kt-import-file" accept="image/*,application/pdf,.pdf">
@@ -1514,7 +1486,7 @@
               <textarea id="kt-import-json" rows="6" placeholder='{"units":"cm","layout":"L","walls":[...]}'></textarea>
               <button type="button" id="kt-import-json-go">Build from layout</button>
             </details>
-          </div>
+          </details>
 
         </div>
         <div class="kt-toolbar">
@@ -1542,6 +1514,23 @@
 
       <!-- RIGHT: selected cabinet + finish -->
       <aside class="kt-right">
+        <details class="kt-panel kt-room" id="kt-room">
+          <summary><h3>Room</h3><span class="kt-room-sum" id="kt-room-sum"></span></summary>
+          <p class="kt-hint">Optional: reading a drawing sets these for you.</p>
+          <div class="kt-dims">
+            <div class="kt-dim"><span class="kt-dim-label">Width (back wall)</span>
+              <span class="kt-ftin"><input type="number" id="kt-room-w-ft" min="4" max="60" step="1"><em>ft</em><input type="number" id="kt-room-w-in" min="0" max="11.9" step="0.5"><em>in</em></span><small class="kt-cm" data-cm-of="room-w"></small></div>
+            <div class="kt-dim"><span class="kt-dim-label">Depth (side walls)</span>
+              <span class="kt-ftin"><input type="number" id="kt-room-d-ft" min="4" max="60" step="1"><em>ft</em><input type="number" id="kt-room-d-in" min="0" max="11.9" step="0.5"><em>in</em></span><small class="kt-cm" data-cm-of="room-d"></small></div>
+            <div class="kt-dim"><span class="kt-dim-label">Ceiling height</span>
+              <span class="kt-ftin"><input type="number" id="kt-room-h-ft" min="7" max="14" step="1"><em>ft</em><input type="number" id="kt-room-h-in" min="0" max="11.9" step="0.5"><em>in</em></span><small class="kt-cm" data-cm-of="room-h"></small></div>
+          </div>
+          <span class="kt-dim-label">Wall layout</span>
+          <div class="kt-layouts" id="kt-layouts"></div>
+          <label class="kt-check"><input type="checkbox" id="kt-island-on"> Add an island</label>
+          <div class="kt-dim" id="kt-island-len-row"><span class="kt-dim-label">Island length</span>
+            <span class="kt-ftin"><input type="number" id="kt-island-ft" min="2" max="30" step="1"><em>ft</em><input type="number" id="kt-island-in" min="0" max="11.9" step="0.5"><em>in</em></span><small class="kt-cm" data-cm-of="island"></small></div>
+        </details>
         <div id="kt-sel-anchor"></div>
         <div class="kt-selection" id="kt-selection"></div>
 

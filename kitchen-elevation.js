@@ -85,7 +85,7 @@
     '- x: distance from the LEFT end of the wall to the item\'s left edge. width: its width.',
     '- height: overall height (floor units include the plinth / toe kick, not the countertop). bottom: height of its underside above the floor (0 for floor units). null only if truly unknown.',
     '- type, one of:',
-    '  base (door base), drawers (drawer base), sink (base under the sink: taps or a sink drawn above it), cooktop (base under a hob), oven_under (built-in oven in a base, hob above),',
+    '  base (door base; a thin base about 1 ft / 30 cm wide or less is still a base, not a filler), drawers (drawer base), sink (base under the sink: taps or a sink drawn above it), cooktop (base under a hob), oven_under (built-in oven in a base, hob above),',
     '  range (freestanding range or cooker), dishwasher (integrated dishwasher: a base-row front that is one plain panel with no drawer or door split, usually next to the sink, often 450 or 600/610 mm wide, often with a dishwasher symbol or the letters DW),',
     '  fridge, appliance_space (washer, dryer, stacked washer-dryer or a freestanding appliance: an open space with no cabinet), tall_pantry, tall_broom (tall broom / utility cupboard, one full-height door, empty inside), tall_oven, tall_oven_micro, corner_base, tall_corner,',
     '  wall (wall cabinet with doors), wall_lift (flap / lift-up wall cabinet), hood (a wall cabinet above the cooktop, oven or range: it has the hood built in),',
@@ -183,10 +183,13 @@
 
   // ---------------------------------------------------------------- layout -> catalog cabinets
   // For each drawn type: catalog category, preferred kinds (best first), standard depth.
+  const PULLOUT_MAX_CM = 36;
   function spec(type, wCm, doors, deep) {
     const narrow = doors ? doors === 1 : wCm <= 50;
     switch (type) {
-      case 'base': return { cat: 'base', kinds: narrow ? ['door1', 'door2'] : ['door2', 'door1'], depth: '57/61' };
+      // Elia: a very thin base (about 1 ft, up to 36 cm / 14") is a pull-out (basket) unit, at the nearest list width.
+      case 'base': return wCm <= PULLOUT_MAX_CM ? { cat: 'base', kinds: ['pullout'], depth: '57/61', avoid: /^D[KR]/, snap: true }
+        : { cat: 'base', kinds: narrow ? ['door1', 'door2'] : ['door2', 'door1'], depth: '57/61' };
       case 'drawers': return { cat: 'drawers', kinds: ['drawers3', 'drawers2', 'drawers2b', 'drawers4'], depth: '57/61' };
       case 'sink': return { cat: 'sink', kinds: narrow ? ['door1', 'door2'] : ['door2', 'door1', 'drawers2'], depth: '57/61' };
       case 'cooktop': return { cat: 'hob', kinds: ['drawers2', 'drawers3', 'door2', 'door1'], depth: '57/61' };
@@ -224,7 +227,7 @@
   function pickItem(items, el, wCm, hCm, bottomCm) {
     const s = spec(el.type, wCm, el.doors, el.deep);
     if (!s) return null;
-    s.reducible = isReducible(el, s);
+    s.reducible = isReducible(el, s) && !s.snap;
     const cats = [].concat(s.cat);
     let pool = items.filter(d => cats.includes(d.category) && s.kinds.includes(d.kind) && (!s.only || d.id === s.only));
     if (el.type === 'filler') {
@@ -404,7 +407,8 @@
         if (layout.ceilingHeight) el.ceilCm = toCm(layout.ceilingHeight);
         const d = pickItem(items, el, wCm, hCm, bCm);
         if (!d) { notes.push(`${name}: no catalog match for the ${el.type.replace(/_/g, ' ')} at ${fmt(toCm(el.x))}, left out.`); return; }
-        const reducible = isReducible(el, spec(el.type, wCm, el.doors, el.deep));
+        const sp = spec(el.type, wCm, el.doors, el.deep), reducible = isReducible(el, sp) && !sp.snap;
+        if (d.kind === 'pullout' && el.type === 'base') notes.push(`${name}: the ${fmt(wCm)} base is a thin unit, so it is planned as a pull-out (${d.code}).`);
         if (el.group || el.aligned) { /* sized in the planner to keep the drawing's symmetry */ }
         else if (reducible && d.widthCm > wCm + 0.5) notes.push(`${name}: ${d.code} (${fmt(d.widthCm)}) reduced to the drawn ${fmt(wCm)} (special work).`);
         else if (Math.abs(d.widthCm - wCm) > 1.5 && !['shelf', 'room', 'space', 'panel'].includes(d.category))

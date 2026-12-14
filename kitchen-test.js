@@ -69,7 +69,8 @@
     grooveType: 'classic',
     grooveFin: 2,
     plinthH: 10,
-    counter: 'none',
+    counter: 'none',     // worktop color key (material:code:group), or 'none'
+    counterEdge: '',     // edge + thickness, e.g. BD20
     splash: 'none',
     splashH: 18,
     dealer: 'retail',
@@ -125,12 +126,30 @@
   // Catalog entry for a placed item, with the item's own size / height-from-floor overrides applied.
   function itemDef(it) {
     const d = byId[it.id];
-    if (!d || (it.w == null && it.h == null && it.y == null && it.dp == null && it.rw == null && !it.hoodPrep)) return d;
+    if (!d || (it.w == null && it.h == null && it.y == null && it.dp == null && it.rw == null && !it.hoodPrep && it.fh == null)) return d;
     const o = withOverrides(d, it.w, it.h, it.y, it.dp);
+    if (it.fh != null && d.fridge) fridgeHeight(o, d, +it.fh);
     // Width reduction (special work): a standard cabinet made narrower than its list width.
     if (it.rw != null && canReduce(d) && it.rw < d.widthIn - 0.05) { o.widthIn = +it.rw; o.widthCm = r1(it.rw * 2.54); o.reducedFromCm = d.widthCm; }
     if (it.hoodPrep && canHood(d)) o.hoodPrep = true;
     return o;
+  }
+  // Panel-ready fridge: the fridge front panel can be set to any height (the stack box above stays 36 cm). The price is
+  // rebuilt from its parts: stack box (flat) + fridge front panel(s) + stack front panel, 22 mm panels (list pp.408-409).
+  const fridgeFrontCm = d => d.heightCm - d.fridge.stackCm;
+  const FRIDGE_FRONT = { min: 100, max: 275 };   // cm: the 22 mm panel table's range; the ceiling usually stops it first
+  function fridgePrices(d, frontCm) {
+    const F = d.fridge, n = F.fronts;
+    return [...Array(11).keys()].map(l => F.stackEur + n * panelPrice(frontCm, d.widthCm / n, l) + panelPrice(F.stackCm, d.widthCm, l));
+  }
+  function fridgeHeight(o, d, frontCm) {
+    const F = d.fridge;
+    o.heightCm = r1(frontCm + F.stackCm);
+    o.heightIn = o.heightCm / 2.54 + (d.toeIn || 0);
+    o.prices = fridgePrices(d, frontCm);
+    o.name = d.name.replace(/H\d+(\.\d)?/, 'H' + Math.round(o.heightCm));
+    o.note = d.note.replace(/fridge front panels? \d+(\.\d)?/, m => m.replace(/\d+(\.\d)?$/, String(r1(frontCm))));
+    o.fridgeCustom = true;
   }
   const canReduce = d => !!d.prices && !isResizable(d) && !['endpanel', 'filler', 'usa', 'tallapp'].includes(d.category) && d.kind !== 'fridgepanel';
   const canHood = d => d.category === 'wall';
@@ -449,7 +468,7 @@
     const w = d.widthCm, half = w / 2;
     const n = (k, ww) => Array(k).fill(ww);
     switch (d.kind) {
-      case 'door1': case 'tall1': case 'wdoor1': case 'wlift': case 'stack': case 'hood': case 'hoodlift': case 'dishwasher': case 'pantry': case 'fridgecol1': case 'ovenbase': return [w];
+      case 'door1': case 'tall1': case 'wdoor1': case 'wlift': case 'stack': case 'hood': case 'hoodlift': case 'dishwasher': case 'pantry': case 'fridgecol1': case 'ovenbase': case 'pullout': return [w];
       case 'door2': case 'sink': case 'wdoor2': case 'hood2': case 'tall2w': return w >= 60 ? n(2, half) : [w];
       case 'drawers2': case 'drawers2b': case 'dishwasher2': case 'wlift2': case 'tall2': case 'fridgecol': case 'ovencol1': case 'ovenmicro1': return n(2, w);
       case 'drawers3': case 'tall4': case 'ovencol': case 'cooktop': return n(3, w);
@@ -671,9 +690,13 @@
     } else profiles = kitchenReady && state.style === 'profiles' ? Math.ceil(floorInches * 1.2) * profilePrice : 0;
     const islandPanel = kitchenReady && islandRun > 0 ? islandRun * dims.islandBackPanelHeightIn * (fridgePanels[lvl] || 0) : 0;
     const counterSq = counterRun * dims.countertopDepthIn;
-    const counter = kitchenReady && state.counter !== 'none' ? counterSq * (countertopPrices[state.counter] || 0) : 0;
     const splashSq = splashRun * (+state.splashH || 0);
-    const splash = kitchenReady && state.splash !== 'none' ? splashSq * (backsplashPrices[state.splash] || 0) : 0;
+    // Worktops at the Novacucina list price of the chosen colour (price group) and edge.
+    const cw = wtColor(state.counter), cr = topRow(cw), counterM = counterRun * 0.0254;
+    const counterPieces = walls.filter(w => placed.some(it => it.wall === w && itemDef(it).countertop)).length;
+    const counter = counterEuro(cw, cr, counterM, counterPieces);
+    const sw2 = wtColor(state.splash), splashM = splashRun * 0.0254, splashMm = (+state.splashH || 0) * 25.4, sr = splashRow(sw2, splashMm);
+    const splash = splashEuro(sw2, sr, splashM, splashMm);
 
     const sides = catalog && catalog.panels ? exposedSides(walls) : [];
     sides.forEach(x => {
@@ -698,7 +721,7 @@
     const dutyHigh = dutyLow;
     const inEuro = state.dealer === 'none';
     return {
-      ready: !!t, lines, lin, floorInches, plinthM, counterSq, splashSq, islandRun,
+      ready: !!t, lines, lin, floorInches, plinthM, counterSq, splashSq, islandRun, top: { w: cw, r: cr, m: counterM, pieces: counterPieces }, sp: { w: sw2, r: sr, m: splashM, mm: splashMm },
       plinthCorners, niche, nicheEur, euro: { cabinets, toeKick, plinthCornerEur, profiles, handles, wallDeduct, islandPanel, sidePanels, counter, splash, ledEur, power: power.eur }, led: { n: ledN, mm: ledMm, w: ledW, power }, sides, fronts, unpricedFronts, grooveM, handleIds: [...handleIds],
       m, f, cabLow, cabHigh, surface, dutyLow, dutyHigh, inEuro,
       totalLow: cabLow + surface + (inEuro ? 0 : dutyLow),
@@ -712,7 +735,101 @@
     front: '#f3eee6', frontStroke: '#5b4d43', carcass: '#d9d1c6', toe: '#3b3430', appliance: '#c8ccd2',
     applianceDark: '#59606a', glass: '#cfe6f3', select: '#E1B12C', bad: '#c0392b',
   };
-  const COUNTER_COLORS = { none: '#d7d2ca', fenix: '#3d3d3d', glass: '#bcd4dc', granite: '#8a8580', quartz: '#ece9e4', laminate: '#c9b79c', porcelain: '#e3dfd8', stainless: '#b5b9bd' };
+  const COUNTER_NONE = '#d7d2ca';
+  // ---------------------------------------------------------------- worktops (Novacucina 2026 list pp. 471-544)
+  // catalog.worktops: one entry per material, with its colours (code, name, price group), countertop rows
+  // (edge + thickness, price per running metre for tops up to 64 cm deep, or per m2) and backsplash rows.
+  const WT = () => (catalog && catalog.worktops) || [];
+  const wtKey = (m, c) => `${m.id}:${c.c}:${c.g}`;
+  function wtColor(k) {
+    if (!k || k === 'none') return null;
+    const [id, code, g] = String(k).split(':');
+    const m = WT().find(x => x.id === id); if (!m) return null;
+    const c = m.colors.find(x => x.c === code && x.g === g); if (!c) return null;
+    return { m, c, gi: Math.max(0, m.cols.indexOf(c.g)) };
+  }
+  const EDGE_NAMES = { BD: 'Straight edge', BMT: 'Half-round edge', BB: 'Bevelled edge', BSG: 'Drip-stop edge', K01S: 'K01S profile', K01D: 'K01D profile', K01I: 'K01I profile', K02: 'K02 profile', K03: 'K03 profile' };
+  const edgeId = r => r.e + r.th;
+  const edgeLabel = r => `${EDGE_NAMES[r.e] || r.e}, ${r.th} mm (${Math.round(r.th / 25.4 * 100) / 100}")`;
+  // Countertop rows a colour can have: priced in its group and not marked unavailable for it.
+  const topRows = w => w ? w.m.tops.filter(r => r.p[w.gi] != null && !(w.c.no || []).includes(edgeId(r))) : [];
+  function topRow(w) {
+    const rows = topRows(w); if (!rows.length) return null;
+    return rows.find(r => edgeId(r) === state.counterEdge) || rows.find(r => edgeId(r) === 'BD20') || rows.find(r => r.e === 'BD') || rows[0];
+  }
+  const TOP_DEPTH_M = 0.64; // standard top on 57/61 cm cabinets (list p. 473)
+  // List (EUR) price of a countertop run: per running metre, or per m2 for glass (0.5 m2 minimum per piece),
+  // plus any fixed charge per piece (stainless 10/10).
+  function counterEuro(w, r, metres, pieces) {
+    if (!w || !r || !(metres > 0)) return 0;
+    const rate = r.p[w.gi] || 0;
+    const base = w.m.topUnit === 'm2' ? Math.max(metres * TOP_DEPTH_M, (w.m.minM2 || 0) * pieces) * rate : metres * rate;
+    return base + (r.fix || 0) * pieces;
+  }
+  // Backsplash: per running metre by height band (laminate, Fenix) or per m2 (stone, porcelain, steel, glass).
+  // Takes the cheapest row that covers the height, preferring the countertop's thickness for per-m2 materials.
+  function splashRow(w, hMm) {
+    if (!w || !w.m.splash) return null;
+    const S = w.m.splash, ok = S.rows.filter(r => r.p[w.gi] != null);
+    if (!ok.length) return null;
+    if (S.unit === 'm2') {
+      const tr = state.counter === state.splash ? topRow(w) : null;
+      return (tr && ok.find(r => r.th === tr.th)) || ok.slice().sort((a, b) => a.p[w.gi] - b.p[w.gi])[0];
+    }
+    const fit = ok.filter(r => r.h >= hMm - 0.5).sort((a, b) => a.p[w.gi] - b.p[w.gi]);
+    return fit[0] || ok.slice().sort((a, b) => b.h - a.h)[0];
+  }
+  function splashEuro(w, r, metres, hMm) {
+    if (!w || !r || !(metres > 0) || !(hMm > 0)) return 0;
+    const rate = r.p[w.gi] || 0;
+    if (w.m.splash.unit === 'm2') return metres * hMm / 1000 * rate;
+    return metres * rate * (r.h && hMm > r.h + 0.5 ? Math.ceil(hMm / r.h) : 1);
+  }
+  // Worktop colour dropdown, grouped like the door colours (by material family).
+  function worktopOptions(sel, splashOnly) {
+    let html = '<option value="none">Not included</option>', cat = null;
+    WT().forEach(m => {
+      if (splashOnly && !m.splash) return;
+      m.colors.forEach(c => {
+        if (m.cat !== cat) { if (cat !== null) html += '</optgroup>'; cat = m.cat; html += `<optgroup label="${esc(cat)}">`; }
+        const k = wtKey(m, c);
+        const q = fold(`${c.c} ${c.n} ${m.name} ${m.cat}`);
+        html += `<option value="${esc(k)}" data-img="assets/tops/${esc(c.img)}" data-q="${esc(q)}" ${k === sel ? 'selected' : ''}>${esc(m.name)}: ${esc(c.c.startsWith('INOX') ? '' : c.c + ' ')}${esc(c.n)}</option>`;
+      });
+    });
+    return html + (cat !== null ? '</optgroup>' : '');
+  }
+  function fillWorktopUI() {
+    if (!WT().length) return;
+    if (state.counter !== 'none' && !wtColor(state.counter)) state.counter = 'none';  // older plans used generic materials
+    if (state.splash !== 'none' && !wtColor(state.splash)) state.splash = 'none';
+    const cs = $('kt-counter'), ss = $('kt-splash');
+    cs.innerHTML = worktopOptions(state.counter, false); cs.value = state.counter;
+    ss.innerHTML = worktopOptions(state.splash, true); ss.value = state.splash;
+    colorPicker(cs); colorPicker(ss);
+    showWorktopInfo();
+  }
+  // Worktops use the Kitchen tab's countertop (smaller) sale-group multipliers.
+  const pxs = eur => money(eur * multipliers().small * discountFactor(), multipliers().sym);
+  const perFt = eurPerM => `${pxs(eurPerM * 0.3048)}/ft`;
+  function showWorktopInfo() {
+    const w = wtColor(state.counter), er = $('kt-counter-edge'), row = $('kt-counter-edge-row');
+    if (!w) { $('kt-counter-info').textContent = ''; row.style.display = 'none'; }
+    else {
+      const r = topRow(w), rows = topRows(w);
+      er.innerHTML = rows.map(x => {
+        const rate = w.m.topUnit === 'm2' ? x.p[w.gi] * TOP_DEPTH_M : x.p[w.gi];
+        return `<option value="${edgeId(x)}" ${x === r ? 'selected' : ''}>${esc(edgeLabel(x))} · ${perFt(rate)}${x.fix ? ` + ${pxs(x.fix)} per piece` : ''}</option>`;
+      }).join('');
+      row.style.display = rows.length ? '' : 'none';
+      $('kt-counter-info').textContent = `${w.m.name} · price group ${w.c.g} · list p. ${w.m.page}${r ? ` · ${r.code}` : ''}. Priced per running foot for tops up to ${cmIn(64)} deep${w.m.topUnit === 'm2' ? ' (glass: per m², 0.5 m² minimum per piece)' : ''}.`;
+    }
+    const s = wtColor(state.splash), hMm = (+state.splashH || 0) * 25.4;
+    $('kt-splash-h-row').style.display = s ? '' : 'none';
+    if (!s) { $('kt-splash-info').textContent = ''; return; }
+    const sr = splashRow(s, hMm);
+    $('kt-splash-info').textContent = sr ? `${s.m.name} · price group ${s.c.g} · list p. ${s.m.page} · ${sr.code}, ${sr.th} mm, ${s.m.splash.unit === 'm2' ? `${pxs(sr.p[s.gi])}/m² (${pxs(sr.p[s.gi] * 0.092903)}/sq ft)` : `up to ${cmIn(sr.h / 10)} high, ${perFt(sr.p[s.gi])}`}.` : '';
+  }
 
   // Returns SVG markup for one cabinet. Coordinates: x, y in inches with y measured up from the floor;
   // Y() converts to SVG space.
@@ -760,6 +877,7 @@
 
     switch (k) {
       case 'door1': doorRow(x, fy, w, fh, 1, true); break;
+      case 'pullout': drawers(x, fy, w, fh, [1]); break;
       case 'door2': case 'sink': doorRow(x, fy, w, fh, 2, true); break;
       case 'drawers3': drawers(x, fy, w, fh, [1, 1.6, 1.6]); break;
       case 'drawers2': case 'cooktop': drawers(x, fy, w, fh, [1, 1]); break;
@@ -943,9 +1061,9 @@
         const d = itemDef(it);
         if (!d.countertop) return;
         const ct = catalog.dimensions.countertopCm / 2.54;
-        s.push(`<rect x="${it.x - 0.2}" y="${Y(top(d) + ct)}" width="${d.widthIn + 0.4}" height="${ct}" fill="${COUNTER_COLORS[state.counter] || COUNTER_COLORS.none}" stroke="#6f6760" stroke-width="0.25"/>`);
-        if (state.splash !== 'none' && w !== 'island' && +state.splashH > 0) {
-          s.push(`<rect x="${it.x}" y="${Y(top(d) + ct + +state.splashH)}" width="${d.widthIn}" height="${+state.splashH}" fill="${COUNTER_COLORS[state.splash]}" opacity="0.45"/>`);
+        s.push(`<rect x="${it.x - 0.2}" y="${Y(top(d) + ct)}" width="${d.widthIn + 0.4}" height="${ct}" fill="${(wtColor(state.counter) || { c: { hex: COUNTER_NONE } }).c.hex}" stroke="#6f6760" stroke-width="0.25"/>`);
+        if (wtColor(state.splash) && w !== 'island' && +state.splashH > 0) {
+          s.push(`<rect x="${it.x}" y="${Y(top(d) + ct + +state.splashH)}" width="${d.widthIn}" height="${+state.splashH}" fill="${wtColor(state.splash).c.hex}" opacity="0.6"/>`);
         }
         if (d.kind === 'sink') s.push(`<path d="M ${it.x + d.widthIn / 2 - 1} ${Y(top(d) + ct)} L ${it.x + d.widthIn / 2 - 1} ${Y(top(d) + ct + 9)} Q ${it.x + d.widthIn / 2 + 4} ${Y(top(d) + ct + 11)} ${it.x + d.widthIn / 2 + 5} ${Y(top(d) + ct + 6)}" fill="none" stroke="#6f7680" stroke-width="0.9"/>`);
         if (d.kind === 'cooktop') rect2(s, it.x + 3, Y(top(d) + ct + 0.8), d.widthIn - 6, 0.8, '#222');
@@ -1248,8 +1366,9 @@
     if (T.euro.islandPanel) rows.push(sub(`Island back panel (${inch(T.islandRun)} × ${inch(30)})`, money(u(T.euro.islandPanel), sym)));
     if (state.style === 'handles' && !(catalog && catalog.handles) && T.lines.some(l => l.d.prices)) rows.push(sub('Handles', 'not included'));
     rows.push(row('Countertop & Backsplash', money(T.surface, sym)));
-    if (T.counterSq && state.counter !== 'none') rows.push(sub(`Countertop ${Math.round(T.counterSq).toLocaleString()} sq in (${(T.counterSq * 0.00064516).toFixed(2)} m²)`, ''));
-    if (T.splashSq && state.splash !== 'none') rows.push(sub(`Backsplash ${Math.round(T.splashSq).toLocaleString()} sq in (${(T.splashSq * 0.00064516).toFixed(2)} m²)`, ''));
+    const us = eur => eur * T.m.small * T.f;
+    if (T.top.w && T.top.r && T.top.m > 0) rows.push(sub(`Countertop: ${esc(T.top.w.m.name)} ${esc(T.top.w.c.c.startsWith('INOX') ? '' : T.top.w.c.c + ' ')}${esc(T.top.w.c.n)}, ${esc(edgeLabel(T.top.r))} (${T.top.r.code}), ${mFt(T.top.m)}${T.top.pieces > 1 ? ` in ${T.top.pieces} pieces` : ''}`, money(us(T.euro.counter), sym)));
+    if (T.sp.w && T.sp.r && T.sp.m > 0 && T.sp.mm > 0) rows.push(sub(`Backsplash: ${esc(T.sp.w.m.name)} ${esc(T.sp.w.c.c.startsWith('INOX') ? '' : T.sp.w.c.c + ' ')}${esc(T.sp.w.c.n)} (${T.sp.r.code}), ${mFt(T.sp.m)} × ${cmIn(T.sp.mm / 10)}`, money(us(T.euro.splash), sym)));
     if (T.f < 1) rows.push(row('Additional discount', `${r1((1 - T.f) * 100)}% applied`));
     rows.push(row(T.inEuro ? 'Est. Custom Duties (not in catalog total)' : 'Estimated Custom Duties', `$${Math.round(T.dutyLow).toLocaleString()}`));
     $('kt-breakdown').innerHTML = rows.join('');
@@ -1306,7 +1425,8 @@
       <div class="kt-sel-name"><b>${esc(codeOf(d))}</b> ${esc(d.name)}<br><span class="kt-muted">W ${cmIn(d.widthCm)} × H ${cmIn(hCmOf(d))}${d.prices ? `, D ${esc(depthTxt(d.depth))}` : ''}; ${inch(d.heightIn)} high incl. plinth · ${esc(WALLS[it.wall].name)}${d.page ? ` · list p. ${d.page}` : ''}${d.note ? ` · ${esc(d.note)}` : ''}</span></div>
       <label>From left <span class="kt-ftin"><input type="number" id="kt-sel-x" step="0.5" min="0" value="${r1(it.x)}"><em>in</em><small class="kt-cm">${cmOf(it.x)} cm</small></span></label>
       <label>Gap to right <span class="kt-muted">${inch(Math.max(0, L - it.x - d.widthIn))}</span></label>
-      ${isResizable(d) || d.thick || (canReduce(byId[it.id]) && catalog.specialWorks) || (canHood(d) && catalog.specialWorks) ? `<div class="kt-sel-head">Customization</div>` : ''}
+      ${isResizable(d) || d.thick || d.fridge || (canReduce(byId[it.id]) && catalog.specialWorks) || (canHood(d) && catalog.specialWorks) ? `<div class="kt-sel-head">Customization</div>` : ''}
+      ${d.fridge ? fridgeRow(it, d) : ''}
       ${isResizable(d) ? `<label>${d.category === 'shelf' ? 'Length' : 'Width'} <span class="kt-ftin"><input type="number" id="kt-sel-w" step="0.5" min="6" value="${r1(d.widthIn)}"><em>in</em><small class="kt-cm">${cmOf(d.widthIn)} cm</small></span></label>
       ${d.category === 'shelf' ? '' : `<label>Height <span class="kt-ftin"><input type="number" id="kt-sel-h" step="0.5" min="6" value="${r1(d.heightIn)}"><em>in</em><small class="kt-cm">${cmOf(d.heightIn)} cm</small></span></label>`}` : ''}
       ${d.thick ? `<label>Depth <span class="kt-ftin"><input type="number" id="kt-sel-dp" step="0.5" min="6.7" max="47" value="${r1(d.depthCustomCm / 2.54)}"><em>in</em><small class="kt-cm">${r1(d.depthCustomCm)} cm</small></span></label>
@@ -1440,7 +1560,10 @@
     const cmv = { 'room-w': state.room.w, 'room-d': state.room.d, 'room-h': state.room.h, island: state.island && state.island.len, splash: +state.splashH || 0 };
     document.querySelectorAll('[data-cm-of]').forEach(el => { const v = cmv[el.dataset.cmOf]; el.textContent = v ? `= ${cmOf(v)} cm` : ''; });
     syncBaseHeights();
+    const rs = $('kt-room-sum'), lay = LAYOUTS.find(l => l.id === state.layout);
+    if (rs) rs.textContent = `${ftinRaw(state.room.w)} × ${ftinRaw(state.room.d)}, ${ftinRaw(state.room.h)} ceiling · ${lay ? lay.label : ''}${state.island && state.island.on ? ' + island' : ''}`;
     if (catalog && catalog.handles && state.style === 'handles') fillHandleUI();
+    if (WT().length) showWorktopInfo();
     renderCatalog();
     renderFloorPlan();
     renderElevations();
@@ -1466,7 +1589,8 @@
       ['Handles or groove', state.style === 'handles' ? (H ? `${H.id}: ${H.name}${H.finishes.length > 1 ? ', ' + (H.finishes[Math.min(+state.handleFin, H.finishes.length - 1)] || '') : ''}` : 'Handles (not selected)') : `${state.grooveType === 'flat' ? 'Flat groove' : 'Classic groove'}, ${txt('kt-groove-fin')}`],
       ['Plinth', catalog && catalog.plinth ? `${cmIn(10)}, ${txt('kt-plinth-fin')}` : ''],
       ['Countertop', txt('kt-counter')],
-      ['Backsplash', txt('kt-splash') + (state.splash !== 'none' ? `, ${state.splashH}" high` : '')],
+      ['Countertop edge', wtColor(state.counter) ? txt('kt-counter-edge') : ''],
+      ['Backsplash', txt('kt-splash') + (wtColor(state.splash) ? `, ${state.splashH}" high` : '')],
       ['Sale group', txt('kt-dealer-type') + (+state.discount ? `, extra ${state.discount}% off` : '')],
     ].filter(r => r[1]);
     const hasItems = w => state.items.some(it => it.wall === w && itemDef(it) && itemDef(it).category !== 'room');
@@ -1512,6 +1636,12 @@
     const on = k => have.some(x => (k === 'T' ? x.kind === 'top' : x.side === k));
     const btn = (k, label) => `<button type="button" class="kt-sel-sp${on(k) ? ' kt-led-on' : ''}" data-np="${k}">${on(k) ? `✕ ${label}` : `＋ ${label}`}</button>`;
     return `<div class="kt-led-row"><span class="kt-dim-label" style="margin:4px 0 0">Panels around this gap</span><div class="kt-sp-btns">${btn('L', 'Left')}${btn('T', 'Top')}${btn('R', 'Right')}</div><span class="kt-muted">22 mm Smart panels, ${catalog.specialWorks.nicheDepthCm} cm deep. ${have.length ? `${have.length} on this gap.` : 'None on this gap.'}</span></div>`;
+  }
+  // Fridge front panel height, in inches (cm shown beside it), with the whole unit's height and what it changes.
+  function fridgeRow(it, d) {
+    const fIn = fridgeFrontCm(d) / 2.54, std = fridgeFrontCm(byId[it.id]);
+    return `<label>Fridge front panel height <span class="kt-ftin"><input type="number" id="kt-sel-fh" step="0.25" min="${r1(FRIDGE_FRONT.min / 2.54)}" max="${r1(FRIDGE_FRONT.max / 2.54)}" value="${Math.round(fIn * 8) / 8}"><em>in</em><small class="kt-cm">${r1(fridgeFrontCm(d))} cm</small></span></label>
+      <p class="kt-hint">Match the fridge's panel height from its spec sheet. The ${cmIn(d.fridge.stackCm)} stack box and its panel sit on top, so the unit is ${cmIn(d.heightCm)} high (${inch(d.heightIn)} with the plinth). The price follows the list's panel size bands.${it.fh != null ? ` <button type="button" class="kt-link" id="kt-sel-fh-reset">Back to ${cmIn(std)}</button>` : ''}</p>`;
   }
   function initFloatingSelection() {
     const anchor = $('kt-sel-anchor'), box = $('kt-selection');
@@ -1753,7 +1883,10 @@
       const c = colorBy(lvl.value), f = c && famById(c.f); if (!f) return;
       state.color = c.k; state.level = f.pl; fillColorSelect(); renderAll();
     });
-    const simple = [['kt-counter', 'counter'], ['kt-splash', 'splash'], ['kt-dealer-type', 'dealer']];
+    $('kt-counter').addEventListener('change', e => { state.counter = e.target.value || 'none'; fillWorktopUI(); renderAll(); });
+    $('kt-splash').addEventListener('change', e => { state.splash = e.target.value || 'none'; fillWorktopUI(); renderAll(); });
+    $('kt-counter-edge').addEventListener('change', e => { state.counterEdge = e.target.value; showWorktopInfo(); renderAll(); });
+    const simple = [['kt-dealer-type', 'dealer']];
     simple.forEach(([id, key]) => { const el = $(id); el.value = state[key]; el.addEventListener('change', () => { state[key] = el.value; renderAll(); }); });
     // One dropdown: Handles, Classic groove or Flat groove (state.style + state.grooveType underneath).
     const st = $('kt-style');
@@ -1769,7 +1902,7 @@
     const pf = $('kt-plinth-fin');
     pf.addEventListener('change', () => { state.plinthFin = +pf.value; renderAll(); });
     const sh = $('kt-splash-h'); sh.value = state.splashH;
-    sh.addEventListener('input', () => { state.splashH = Math.max(0, parseFloat(sh.value) || 0); renderAll(); });
+    sh.addEventListener('input', () => { state.splashH = Math.max(0, parseFloat(sh.value) || 0); showWorktopInfo(); renderAll(); });
     const disc = $('kt-discount'); disc.value = state.discount || '';
     disc.addEventListener('input', () => { state.discount = Math.max(0, Math.min(100, parseFloat(disc.value) || 0)); renderAll(); });
 
@@ -1864,6 +1997,7 @@
         const on = exposedSides([it.wall]).some(x => x.it === it && x.side === side);
         pushHistory(); it.sp = Object.assign({}, it.sp, { [side]: !on }); renderAll(); return; }
       if (e.target.closest('#kt-sel-led')) { const it = state.items.find(i => i.uid === state.selected); if (!it) return; const d = itemDef(it); pushHistory(); const auto = ledAuto(it, d); it.led = ledOn(it, d) ? (auto ? false : undefined) : (auto ? undefined : true); renderAll(); return; }
+      if (e.target.id === 'kt-sel-fh-reset') { const it = state.items.find(i => i.uid === state.selected); if (!it) return; pushHistory(); it.fh = undefined; renderAll(); return; }
       if (e.target.id === 'kt-sel-del') removeSelected();
       if (e.target.id === 'kt-sel-dup') {
         const it = state.items.find(i => i.uid === state.selected); if (!it) return;
@@ -1871,7 +2005,7 @@
         const pos = placeOnWall(it.wall, d, it.x + d.widthIn, null, false);
         if (!pos) { toast('No room for a copy on this wall.'); return; }
         pushHistory();
-        const n = { uid: uidCounter++, id: it.id, wall: it.wall, x: pos.x, level: it.level, finish: it.finish, color: it.color, handle: it.handle, handleFin: it.handleFin, led: it.led, sp: it.sp ? { ...it.sp } : undefined, np: it.np ? { ...it.np } : undefined, tr: it.tr, dp: it.dp, w: it.w, h: it.h, y: it.y };
+        const n = { uid: uidCounter++, id: it.id, wall: it.wall, x: pos.x, level: it.level, finish: it.finish, color: it.color, handle: it.handle, handleFin: it.handleFin, led: it.led, sp: it.sp ? { ...it.sp } : undefined, np: it.np ? { ...it.np } : undefined, tr: it.tr, dp: it.dp, w: it.w, h: it.h, y: it.y, fh: it.fh, rw: it.rw, hoodPrep: it.hoodPrep };
         state.items.push(n); state.selected = n.uid; renderAll();
       }
     });
@@ -1909,6 +2043,21 @@
           it[key] = old; toast(msg); renderSelection(); return;
         }
         it[key] = old; pushHistory(); it[key] = key === 'y' ? v : Math.max(6, v); renderAll(); return;
+      }
+      if (e.target.id === 'kt-sel-fh') {
+        const v = parseFloat(e.target.value), full = byId[it.id];
+        if (!(v > 0) || !full.fridge) { renderSelection(); return; }
+        let cm = r1(v * 2.54);
+        if (cm < FRIDGE_FRONT.min || cm > FRIDGE_FRONT.max) { toast(`The fridge front panel can be ${cmIn(FRIDGE_FRONT.min)} to ${cmIn(FRIDGE_FRONT.max)} high.`); cm = Math.min(FRIDGE_FRONT.max, Math.max(FRIDGE_FRONT.min, cm)); }
+        const fh = Math.abs(cm - fridgeFrontCm(full)) < 0.05 ? undefined : cm;
+        const old = it.fh; it.fh = fh;
+        const d = itemDef(it);
+        if (top(d) > state.room.h + 0.05) {
+          it.fh = old;
+          toast(`Too tall for the ceiling: the front panel can be at most ${cmIn(Math.max(0, (state.room.h - d.toeIn) * 2.54 - full.fridge.stackCm))} here.`);
+          renderSelection(); return;
+        }
+        it.fh = old; pushHistory(); it.fh = fh; renderAll(); return;
       }
       if (e.target.id === 'kt-sel-hood') { pushHistory(); it.hoodPrep = e.target.checked || undefined; renderAll(); return; }
       if (e.target.id === 'kt-sel-rw') {
@@ -2413,7 +2562,10 @@
     $('kt-import-choices').innerHTML = asks.map(a => `<li><span>${esc(a.text)}</span>${a.options.map((o, i) => `<label class="kt-check"><input type="radio" name="kt-ch-${esc(a.key)}" data-choice="${esc(a.key)}" value="${esc(o.v)}"${o.v === a.value ? ' checked' : ''}> ${esc(o.label)}${i === 0 ? ' <em>(recommended)</em>' : ''}</label>`).join('')}</li>`).join('');
     $('kt-import-qlist').start = asks.length + 1;
     $('kt-import-qlist').innerHTML = importQs.map((q, i) => `<li><span>${esc(q.question)}</span>${q.options.map((o, j) => `<label class="kt-check"><input type="radio" name="kt-q-${i}" data-q="${i}" value="${esc(o)}"${j === 0 ? ' checked' : ''}> ${esc(o)}${j === 0 ? ' <em>(used in this plan)</em>' : ''}</label>`).join('')}</li>`).join('');
-    $('kt-import-answer').style.display = importQs.length && importFile ? '' : 'none';
+    // Claude's questions need a new reading; the planner's own choices are already applied, so the button just confirms them.
+    const ab = $('kt-import-answer');
+    ab.style.display = (importQs.length && importFile) || asks.length ? '' : 'none';
+    ab.textContent = importQs.length && importFile ? 'Redo the plan with these answers' : 'Done, use these choices';
   }
   // Re-plan from the same reading with the person's choices (no new request to Claude).
   function reapplyChoices() {
@@ -2422,6 +2574,18 @@
     lastPlan.choices = importChoices; lastPlan.redo = true;
     applyImport(lastPlan);
     showQuestions(importQs, lastPlan.asks);
+  }
+  // Elia: once a drawing has been read, fold the section away (the plan is what matters now). The header says what
+  // was built and whether there are choices to review; clicking it opens the section again.
+  let importSrc = 'the drawing';
+  const pendingChoices = () => (lastPlan && lastPlan.asks ? lastPlan.asks.length : 0) + (importQs ? importQs.length : 0);
+  // Elia: fold only once there is nothing left to answer (force = the person just answered).
+  function collapseImport(src, force) {
+    const box = $('kt-import'); if (!box) return;
+    if (!force && pendingChoices()) return;
+    const n = state.items.filter(it => activeWalls().includes(it.wall)).length;
+    $('kt-import-sum').innerHTML = `Plan built from ${esc(src)}: ${n} item${n === 1 ? '' : 's'}. <u>Open</u>`;
+    box.open = false;
   }
   function initImport() {
     if (typeof KTElevation === 'undefined' || !$('kt-import')) return;
@@ -2456,6 +2620,7 @@
         const layout = await KTElevation.callClaude(f, importCfg(), ($('kt-import-context') || {}).value || '');
         const plan = runImport(layout);
         setStatus(plan.questions.length ? 'Done. Claude has a few questions below: pick the answers to redo the plan, or adjust it yourself.' : 'Done. Check the plan below and adjust anything that is off.');
+        importSrc = f.name; collapseImport(f.name);
       } catch (e) { setStatus(e.message || String(e), false, true); }
       go.disabled = false;
     });
@@ -2463,7 +2628,11 @@
     if (chs) chs.addEventListener('change', e => { if (e.target.matches('input[data-choice]')) reapplyChoices(); });
     const ans = $('kt-import-answer');
     if (ans) ans.addEventListener('click', async () => {
-      if (!importFile || !importQs.length) return;
+      if (!importQs.length || !importFile) {  // only the planner's choices: they are applied already
+        root.querySelectorAll('#kt-import-choices input[data-choice]:checked').forEach(r => { importChoices[r.dataset.choice] = r.value; });
+        setStatus('Choices applied. Check the plan below.');
+        collapseImport(importSrc, true); return;
+      }
       const answers = importQs.map((q, i) => ({ q: q.question, a: (root.querySelector(`#kt-import-qlist [data-q="${i}"]:checked`) || {}).value || q.options[0] }));
       importHistory = importHistory.concat(answers);
       ans.disabled = go.disabled = true;
@@ -2472,11 +2641,12 @@
         const layout = await KTElevation.callClaude(importFile, importCfg(), ($('kt-import-context') || {}).value || '', importHistory);
         const plan = runImport(layout, true);
         setStatus(plan.questions.length ? 'Redone with your answers. Claude has more questions below.' : 'Redone with your answers. Check the plan below.');
+        collapseImport(importFile.name, !importQs.length);
       } catch (e) { setStatus(e.message || String(e), false, true); }
       ans.disabled = go.disabled = false;
     });
     $('kt-import-json-go').addEventListener('click', () => {
-      try { runImport(JSON.parse($('kt-import-json').value)); setStatus('Built from the pasted layout.'); }
+      try { runImport(JSON.parse($('kt-import-json').value)); setStatus('Built from the pasted layout.'); importSrc = 'the pasted layout'; collapseImport(importSrc); }
       catch (e) { setStatus(e instanceof SyntaxError ? 'That text is not valid JSON.' : (e.message || String(e)), false, true); }
     });
     $('kt-import-undo').addEventListener('click', () => {
@@ -2485,6 +2655,7 @@
       importUndo = null;
       refreshRoomInputs(); renderAll();
       $('kt-import-result').style.display = 'none';
+      $('kt-import-sum').textContent = ''; $('kt-import').open = true;
       setStatus('Import undone.');
     });
   }
@@ -2516,6 +2687,7 @@
     state.items = state.items.filter(it => byId[it.id]);
     fillColorSelect();
     fillHandleUI();
+    fillWorktopUI();
     const pf = $('kt-plinth-fin'), prow = $('kt-plinth-row');
     if (catalog.plinth) {
       const pm = catalog.plinth.perMetre[String(state.plinthH)] || [], base = Math.min(...pm.filter(x => x > 0));
